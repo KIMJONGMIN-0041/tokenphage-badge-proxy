@@ -4,7 +4,7 @@ Show your TokenPhage usage in your GitHub profile README with two animated badge
 
 ## Preview
 
-**Usage card** (`claude`) shows your total tokens, cache hit rate, usage over the last 30 days, and top five models.
+**Usage card** (`claude`) shows your cumulative Agent runtime in hours, total tokens, cache hit rate, usage over the last 30 days, and top five models.
 
 ![Example usage card with an animated character beside the token statistics](docs/previews/claude.svg)
 

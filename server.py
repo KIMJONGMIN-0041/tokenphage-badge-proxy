@@ -48,7 +48,18 @@ def gray_color(value):
     return "#" + f"{gray:02x}" * 3
 
 
-def customize_svg(payload, pet):
+def runtime_hours(odometer):
+    root = ET.fromstring(odometer)
+    # Each reel settles at zero translation, with its final digit at y=40.
+    digits = root.findall(
+        f".//{svg_tag('g')}[@clip-path]/{svg_tag('g')}/{svg_tag('text')}[@y='40']"
+    )
+    if not digits or any(not re.fullmatch(r"[0-9]", digit.text or "") for digit in digits):
+        raise ValueError("Unexpected upstream odometer digits")
+    return int("".join(digit.text for digit in digits))
+
+
+def customize_svg(payload, pet, odometer):
     root = ET.fromstring(payload)
     if root.tag != svg_tag("svg") or root.get("viewBox") != "0 0 540 210":
         raise ValueError("Unexpected upstream Claude badge layout")
@@ -114,10 +125,19 @@ def customize_svg(payload, pet):
         if (label.text or "").startswith("@"):
             label.set("font-size", "22")
             label.set("y", "42")
-            # Keep long handles inside the column beside the cache statistic.
-            if len(label.text) > 29:
-                label.set("textLength", "360")
-                label.set("lengthAdjust", "spacingAndGlyphs")
+        # Reserve the space starting at x=295 for the two usage statistics.
+        font_size = int(label.get("font-size", "10"))
+        if len(label.text or "") * font_size * 0.61 > 250:
+            label.set("textLength", "250")
+            label.set("lengthAdjust", "spacingAndGlyphs")
+    for y, value, size, weight, color in (
+        ("38", "🕒 AGENT USAGE TIME", "10", "500", "#afafb4"),
+        ("62", f"{runtime_hours(odometer)}h", "22", "700", "#e0e0e3"),
+    ):
+        ET.SubElement(stats, svg_tag("text"), {
+            "x": "385", "y": y, "text-anchor": "end",
+            "font-size": size, "font-weight": weight, "fill": color,
+        }).text = value
     card.append(stats)
     if mascot is not None:
         card.remove(mascot)
@@ -226,15 +246,21 @@ def finish_card(root, card, width, original_colors):
     return ET.tostring(root, encoding="utf-8")
 
 
-def render_badge(username, pet, theme="claude"):
+def fetch_badge(username, theme):
     upstream = f"https://api.tokenphage.com/badge/{username}?theme={theme}&mode=dark"
     request = Request(upstream, headers={
         "Accept": "image/svg+xml",
         "User-Agent": "TokenPhageBadgeProxy/1.0",
     })
     with urlopen(request, timeout=10) as response:
-        render = customize_grass if theme == "grass-claude" else customize_svg
-        return render(response.read(), pet)
+        return response.read()
+
+
+def render_badge(username, pet, theme="claude"):
+    payload = fetch_badge(username, theme)
+    if theme == "grass-claude":
+        return customize_grass(payload, pet)
+    return customize_svg(payload, pet, fetch_badge(username, "odometer-claude"))
 
 
 class BadgeHandler(BaseHTTPRequestHandler):
