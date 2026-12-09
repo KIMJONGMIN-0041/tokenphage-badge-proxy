@@ -72,9 +72,9 @@ STAGE_META = {
         "ko": "전설의 각성",
         "accent": "#ffd166",
         "glow": "#D08BF5",
-        "fill_ratio": 0.72,
-        "y_offset": 4,
-        "walk_fill": 0.80,
+        "fill_ratio": 0.90,
+        "y_offset": 2,
+        "walk_fill": 0.88,
         "walk_y": 4,
     },
 }
@@ -225,60 +225,8 @@ def build_card_patrol_animation() -> tuple[str, str]:
 
 
 def stage5_character_attachments_svg() -> tuple[str, str]:
-    """Return (behind_sprite_svg, over_sprite_svg) attached to Chiikawa LV.5's moving group."""
-    # Attached wings + royal cape + blazing golden/lavender aura flames move WITH Chiikawa!
-    behind = """
-      <g opacity="0.95">
-        <!-- Blazing golden & lavender-pink awakened anime flames (twin sweeping flame tongues framing the crown) -->
-        <path d="M40 152 Q20 124 34 96 Q20 72 42 50 Q44 26 64 42 Q76 32 90 36 Q104 32 116 42 Q136 26 138 50 Q160 72 146 96 Q160 124 140 152 Q114 164 90 161 Q66 164 40 152 Z"
-          fill="url(#chiikawaFlameOuter5)" stroke="#ffd166" stroke-width="1.6" stroke-linejoin="round" opacity="0.84">
-          <animateTransform attributeName="transform" type="translate"
-            values="0 2;0 -3;0 1;0 -2;0 2" dur="1.3s" repeatCount="indefinite"/>
-          <animate attributeName="opacity" values="0.74;0.95;0.80;0.94;0.74" dur="1.3s" repeatCount="indefinite"/>
-        </path>
-        <path d="M52 149 Q36 124 48 100 Q40 80 56 62 Q64 44 76 54 Q90 46 104 54 Q116 44 124 62 Q140 80 132 100 Q144 124 128 149 Q108 158 90 157 Q72 158 52 149 Z"
-          fill="url(#chiikawaFlameInner5)" opacity="0.88">
-          <animateTransform attributeName="transform" type="translate"
-            values="0 1;0 -4;0 2;0 1" dur="1.0s" repeatCount="indefinite"/>
-        </path>
-      </g>
-      <!-- Left & right flapping celestial angel wings -->
-      <g>
-        <g>
-          <path d="M62 98 C44 82 22 72 14 82 C10 88 22 96 34 98 C20 100 16 110 24 114 C32 117 44 111 52 108 C42 115 38 123 46 125 C54 126 62 116 66 108 Z"
-            fill="url(#chiikawaWingGrad5)" stroke="#231c2b" stroke-width="2.2" stroke-linejoin="round"/>
-          <path d="M58 99 C44 88 28 83 22 86" fill="none" stroke="#ffd166" stroke-width="1.4" stroke-linecap="round" opacity="0.9"/>
-          <animateTransform attributeName="transform" type="rotate"
-            values="0 62 102;-11 62 102;3 62 102;0 62 102" dur="1.6s" repeatCount="indefinite"/>
-        </g>
-        <g>
-          <path d="M118 98 C136 82 158 72 166 82 C170 88 158 96 146 98 C160 100 164 110 156 114 C148 117 136 111 128 108 C138 115 142 123 134 125 C126 126 118 116 114 108 Z"
-            fill="url(#chiikawaWingGrad5)" stroke="#231c2b" stroke-width="2.2" stroke-linejoin="round"/>
-          <path d="M122 99 C136 88 152 83 158 86" fill="none" stroke="#ffd166" stroke-width="1.4" stroke-linecap="round" opacity="0.9"/>
-          <animateTransform attributeName="transform" type="rotate"
-            values="0 118 102;11 118 102;-3 118 102;0 118 102" dur="1.6s" repeatCount="indefinite"/>
-        </g>
-      </g>
-      <!-- Billowing royal lavender-purple & gold-trimmed velvet cape -->
-      <g>
-        <path d="M56 102 C44 118 32 138 34 152 C52 160 72 156 90 158 C108 156 128 160 146 152 C148 138 136 118 124 102 Z"
-          fill="url(#chiikawaCapeGrad5)" stroke="#231c2b" stroke-width="2.2" stroke-linejoin="round"/>
-        <path d="M36 148 C54 156 72 152 90 154 C108 152 126 156 144 148"
-          fill="none" stroke="#ffd166" stroke-width="2.6" stroke-linecap="round"/>
-        <animateTransform attributeName="transform" type="rotate"
-          values="-1.5 90 102;1.5 90 102;-1.5 90 102" dur="2.0s" repeatCount="indefinite"/>
-      </g>"""
-    over = """
-      <!-- Sparkling crown jewels & starlight glint on Chiikawa's golden crown -->
-      <g>
-        <circle cx="90" cy="40.5" r="2.2" fill="#ff5c9c" stroke="#231c2b" stroke-width="0.9"/>
-        <circle cx="83" cy="41.5" r="1.5" fill="#d08bf5"/>
-        <circle cx="97" cy="41.5" r="1.5" fill="#d08bf5"/>
-        <path d="M100 22 L101.6 26.4 L106 28 L101.6 29.6 L100 34 L98.4 29.6 L94 28 L98.4 26.4 Z" fill="#ffffff" opacity="0.95">
-          <animate attributeName="opacity" values="0.2;1;0.2" dur="1.2s" repeatCount="indefinite"/>
-        </path>
-      </g>"""
-    return behind, over
+    """Brand-new Nano Banana LV.5 artwork already includes crown, wings, cape, staff, and flames."""
+    return "", ""
 
 
 def stage_effects_svg(stage: int) -> tuple[str, str]:
