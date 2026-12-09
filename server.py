@@ -243,10 +243,8 @@ def customize_svg(payload, pet, odometer, stage_override=None):
         original_colors.update(add_stage_panel(card, effort, character=pet_kind))
     else:
         add_pet(card, pet_data, 19, 27, 144, 156)
-    if pet_kind == "hachiware":
-        accent = HACHIWARE_BLUE
-    elif pet_kind == "usagi":
-        accent = USAGI_GOLD
+    if pet_kind in CHARACTERS:
+        accent = CHARACTERS[pet_kind].brand_accent
     else:
         accent = PURPLE
     return finish_card(root, card, width, original_colors, accent_color=accent)
@@ -268,10 +266,9 @@ def customize_grass(payload, pet, stage_override=None):
     width = 700
     root.set("height", "222")
     root.set("viewBox", "0 0 700 222")
-    if pet_kind == "hachiware":
-        accent, levels = HACHIWARE_BLUE, HACHIWARE_GRASS_LEVELS
-    elif pet_kind == "usagi":
-        accent, levels = USAGI_GOLD, USAGI_GRASS_LEVELS
+    if pet_kind in CHARACTERS:
+        spec = CHARACTERS[pet_kind]
+        accent, levels = spec.brand_accent, spec.grass_levels
     else:
         accent, levels = PURPLE, PURPLE_GRASS_LEVELS
     for child in list(card):

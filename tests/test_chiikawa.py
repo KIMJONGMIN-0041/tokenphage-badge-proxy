@@ -155,6 +155,12 @@ class ChiikawaTests(unittest.TestCase):
             el.text for el in root_claude.findall(f".//{{{SVG_NS}}}g[@id='chiikawa-level-badge']/{{{SVG_NS}}}text")
         ]
         self.assertEqual(badge_texts, ["LV.5"])
+        badge_boxes = root_claude.findall(f".//{{{SVG_NS}}}g[@id='chiikawa-level-badge']/{{{SVG_NS}}}rect")
+        self.assertEqual(badge_boxes, [])  # Borderless LV.X without box
+        badge_fills = [
+            el.get("fill") for el in root_claude.findall(f".//{{{SVG_NS}}}g[@id='chiikawa-level-badge']/{{{SVG_NS}}}text")
+        ]
+        self.assertEqual(badge_fills, ["#ff9eb5"])  # Character signature color only
         panel_texts = [
             el.text for el in root_claude.findall(f".//{{{SVG_NS}}}g[@id='chiikawa-effort-panel']/{{{SVG_NS}}}text")
         ]
