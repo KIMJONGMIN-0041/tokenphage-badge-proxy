@@ -224,6 +224,63 @@ def build_card_patrol_animation() -> tuple[str, str]:
     return outer_anim, inner_anim
 
 
+def stage5_character_attachments_svg() -> tuple[str, str]:
+    """Return (behind_sprite_svg, over_sprite_svg) attached to Chiikawa LV.5's moving group."""
+    # Attached wings + royal cape + blazing golden/lavender aura flames move WITH Chiikawa!
+    behind = """
+      <g opacity="0.95">
+        <!-- Blazing golden & lavender-pink awakened anime flames (twin sweeping flame tongues framing the crown) -->
+        <path d="M40 152 Q20 124 34 96 Q20 72 42 50 Q44 26 64 42 Q76 32 90 36 Q104 32 116 42 Q136 26 138 50 Q160 72 146 96 Q160 124 140 152 Q114 164 90 161 Q66 164 40 152 Z"
+          fill="url(#chiikawaFlameOuter5)" stroke="#ffd166" stroke-width="1.6" stroke-linejoin="round" opacity="0.84">
+          <animateTransform attributeName="transform" type="translate"
+            values="0 2;0 -3;0 1;0 -2;0 2" dur="1.3s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="0.74;0.95;0.80;0.94;0.74" dur="1.3s" repeatCount="indefinite"/>
+        </path>
+        <path d="M52 149 Q36 124 48 100 Q40 80 56 62 Q64 44 76 54 Q90 46 104 54 Q116 44 124 62 Q140 80 132 100 Q144 124 128 149 Q108 158 90 157 Q72 158 52 149 Z"
+          fill="url(#chiikawaFlameInner5)" opacity="0.88">
+          <animateTransform attributeName="transform" type="translate"
+            values="0 1;0 -4;0 2;0 1" dur="1.0s" repeatCount="indefinite"/>
+        </path>
+      </g>
+      <!-- Left & right flapping celestial angel wings -->
+      <g>
+        <g>
+          <path d="M62 98 C44 82 22 72 14 82 C10 88 22 96 34 98 C20 100 16 110 24 114 C32 117 44 111 52 108 C42 115 38 123 46 125 C54 126 62 116 66 108 Z"
+            fill="url(#chiikawaWingGrad5)" stroke="#231c2b" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M58 99 C44 88 28 83 22 86" fill="none" stroke="#ffd166" stroke-width="1.4" stroke-linecap="round" opacity="0.9"/>
+          <animateTransform attributeName="transform" type="rotate"
+            values="0 62 102;-11 62 102;3 62 102;0 62 102" dur="1.6s" repeatCount="indefinite"/>
+        </g>
+        <g>
+          <path d="M118 98 C136 82 158 72 166 82 C170 88 158 96 146 98 C160 100 164 110 156 114 C148 117 136 111 128 108 C138 115 142 123 134 125 C126 126 118 116 114 108 Z"
+            fill="url(#chiikawaWingGrad5)" stroke="#231c2b" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M122 99 C136 88 152 83 158 86" fill="none" stroke="#ffd166" stroke-width="1.4" stroke-linecap="round" opacity="0.9"/>
+          <animateTransform attributeName="transform" type="rotate"
+            values="0 118 102;11 118 102;-3 118 102;0 118 102" dur="1.6s" repeatCount="indefinite"/>
+        </g>
+      </g>
+      <!-- Billowing royal lavender-purple & gold-trimmed velvet cape -->
+      <g>
+        <path d="M56 102 C44 118 32 138 34 152 C52 160 72 156 90 158 C108 156 128 160 146 152 C148 138 136 118 124 102 Z"
+          fill="url(#chiikawaCapeGrad5)" stroke="#231c2b" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M36 148 C54 156 72 152 90 154 C108 152 126 156 144 148"
+          fill="none" stroke="#ffd166" stroke-width="2.6" stroke-linecap="round"/>
+        <animateTransform attributeName="transform" type="rotate"
+          values="-1.5 90 102;1.5 90 102;-1.5 90 102" dur="2.0s" repeatCount="indefinite"/>
+      </g>"""
+    over = """
+      <!-- Sparkling crown jewels & starlight glint on Chiikawa's golden crown -->
+      <g>
+        <circle cx="90" cy="40.5" r="2.2" fill="#ff5c9c" stroke="#231c2b" stroke-width="0.9"/>
+        <circle cx="83" cy="41.5" r="1.5" fill="#d08bf5"/>
+        <circle cx="97" cy="41.5" r="1.5" fill="#d08bf5"/>
+        <path d="M100 22 L101.6 26.4 L106 28 L101.6 29.6 L100 34 L98.4 29.6 L94 28 L98.4 26.4 Z" fill="#ffffff" opacity="0.95">
+          <animate attributeName="opacity" values="0.2;1;0.2" dur="1.2s" repeatCount="indefinite"/>
+        </path>
+      </g>"""
+    return behind, over
+
+
 def stage_effects_svg(stage: int) -> tuple[str, str]:
     """Return (back_layer_svg, front_layer_svg) in 180x180 coordinates."""
     if stage == 1:
@@ -306,53 +363,131 @@ def stage_effects_svg(stage: int) -> tuple[str, str]:
     </g>"""
         return back, front
 
+    # Stage 5: ULTRA-FLASHY AWAKENED — dual celestial magic-circle halo, 24 god-rays, orbiting gems, star shower!
     rays = []
-    for angle in range(0, 360, 30):
-        long_ray = angle % 60 == 0
-        y1 = 10 if long_ray else 16
-        y2 = 25 if long_ray else 27
-        color = "#ffd166" if long_ray else "#D08BF5"
-        width = "2.2" if long_ray else "1.6"
+    for angle in range(0, 360, 15):
+        if angle % 45 == 0:
+            y1, y2, color, width, op = 4, 24, "#ffd166", "2.6", "0.95"
+        elif angle % 30 == 0:
+            y1, y2, color, width, op = 9, 25, "#ff82c8", "1.9", "0.85"
+        else:
+            y1, y2, color, width, op = 14, 26, "#D08BF5", "1.4", "0.72"
         rays.append(
             f'      <line x1="90" y1="{y1}" x2="90" y2="{y2}" stroke="{color}" '
-            f'stroke-width="{width}" stroke-linecap="round" transform="rotate({angle} 90 92)"/>'
+            f'stroke-width="{width}" stroke-linecap="round" opacity="{op}" transform="rotate({angle} 90 92)"/>'
         )
     rays_markup = "\n".join(rays)
+    orbit_gems = []
+    for angle, gem_color in ((0, "#ffd166"), (45, "#ffffff"), (90, "#ff82c8"), (135, "#D08BF5"),
+                             (180, "#ffd166"), (225, "#ffffff"), (270, "#ff82c8"), (315, "#D08BF5")):
+        orbit_gems.append(
+            f'      <polygon points="90,15 93,19 90,23 87,19" fill="{gem_color}" transform="rotate({angle} 90 92)"/>'
+        )
+    orbit_gems_markup = "\n".join(orbit_gems)
     back = f"""
-    <circle cx="90" cy="92" r="76" fill="url(#chiikawaGlow5)" opacity="0.70">
-      <animate attributeName="r" values="70;80;70" dur="2.0s" repeatCount="indefinite"/>
-      <animate attributeName="opacity" values="0.56;0.82;0.56" dur="2.0s" repeatCount="indefinite"/>
+    <circle cx="90" cy="92" r="82" fill="url(#chiikawaGlow5)" opacity="0.88">
+      <animate attributeName="r" values="76;85;76" dur="1.9s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0.72;0.96;0.72" dur="1.9s" repeatCount="indefinite"/>
     </circle>
-    <g opacity="0.9">
-      <circle cx="90" cy="92" r="61" fill="none" stroke="#D08BF5" stroke-width="2.4" stroke-dasharray="22 8 6 8"/>
-      <animateTransform attributeName="transform" type="rotate" from="0 90 92" to="360 90 92" dur="16s" repeatCount="indefinite"/>
-    </g>
-    <g opacity="0.88">
+    <circle cx="90" cy="92" r="56" fill="url(#chiikawaCoreGlow5)" opacity="0.78">
+      <animate attributeName="r" values="50;60;50" dur="1.3s" repeatCount="indefinite"/>
+    </circle>
+    <g opacity="0.92">
 {rays_markup}
-      <animateTransform attributeName="transform" type="rotate" from="360 90 92" to="0 90 92" dur="28s" repeatCount="indefinite"/>
+      <animateTransform attributeName="transform" type="rotate" from="360 90 92" to="0 90 92" dur="24s" repeatCount="indefinite"/>
+    </g>
+    <g opacity="0.95">
+      <circle cx="90" cy="92" r="73" fill="none" stroke="#ffd166" stroke-width="1.6" stroke-dasharray="18 7 4 7"/>
+{orbit_gems_markup}
+      <animateTransform attributeName="transform" type="rotate" from="0 90 92" to="360 90 92" dur="14s" repeatCount="indefinite"/>
+    </g>
+    <g opacity="0.92">
+      <circle cx="90" cy="92" r="63" fill="none" stroke="#D08BF5" stroke-width="2.4" stroke-dasharray="26 8 6 8"/>
+      <circle cx="90" cy="92" r="59" fill="none" stroke="#ff82c8" stroke-width="1.0" stroke-dasharray="6 10" opacity="0.8"/>
+      <animateTransform attributeName="transform" type="rotate" from="360 90 92" to="0 90 92" dur="18s" repeatCount="indefinite"/>
     </g>"""
     front = """
     <g>
-      <path d="M27 36 L30 43 L37 46 L30 49 L27 56 L24 49 L17 46 L24 43 Z" fill="#ffd166">
-        <animate attributeName="opacity" values="0.3;1;0.3" dur="1.4s" repeatCount="indefinite"/>
+      <!-- Big twinkling 4-point celestial stars -->
+      <path d="M22 30 L25.5 38.5 L34 42 L25.5 45.5 L22 54 L18.5 45.5 L10 42 L18.5 38.5 Z" fill="#ffd166">
+        <animate attributeName="opacity" values="0.3;1;0.3" dur="1.2s" repeatCount="indefinite"/>
       </path>
-      <path d="M153 34 L156 41 L163 44 L156 47 L153 54 L150 47 L143 44 L150 41 Z" fill="#ffd166">
-        <animate attributeName="opacity" values="0.3;1;0.3" dur="1.4s" begin="0.7s" repeatCount="indefinite"/>
+      <path d="M158 28 L161.5 36.5 L170 40 L161.5 43.5 L158 52 L154.5 43.5 L146 40 L154.5 36.5 Z" fill="#ffd166">
+        <animate attributeName="opacity" values="0.3;1;0.3" dur="1.2s" begin="0.6s" repeatCount="indefinite"/>
       </path>
-      <path d="M26 132 L28.2 137.2 L33.5 139.5 L28.2 141.8 L26 147 L23.8 141.8 L18.5 139.5 L23.8 137.2 Z" fill="#D08BF5">
-        <animate attributeName="opacity" values="0.25;1;0.25" dur="1.6s" begin="0.3s" repeatCount="indefinite"/>
+      <path d="M20 132 L22.8 138.2 L29 141 L22.8 143.8 L20 150 L17.2 143.8 L11 141 L17.2 138.2 Z" fill="#ff82c8">
+        <animate attributeName="opacity" values="0.25;1;0.25" dur="1.4s" begin="0.3s" repeatCount="indefinite"/>
       </path>
-      <path d="M154 130 L156.2 135.2 L161.5 137.5 L156.2 139.8 L154 145 L151.8 139.8 L146.5 137.5 L151.8 135.2 Z" fill="#ffd166">
-        <animate attributeName="opacity" values="0.25;1;0.25" dur="1.6s" begin="1.0s" repeatCount="indefinite"/>
+      <path d="M160 130 L162.8 136.2 L169 139 L162.8 141.8 L160 148 L157.2 141.8 L151 139 L157.2 136.2 Z" fill="#D08BF5">
+        <animate attributeName="opacity" values="0.25;1;0.25" dur="1.4s" begin="0.9s" repeatCount="indefinite"/>
       </path>
+      <path d="M44 16 L46 21 L51 23 L46 25 L44 30 L42 25 L37 23 L42 21 Z" fill="#ffffff">
+        <animate attributeName="opacity" values="0.15;1;0.15" dur="1.0s" begin="0.2s" repeatCount="indefinite"/>
+      </path>
+      <path d="M136 16 L138 21 L143 23 L138 25 L136 30 L134 25 L129 23 L134 21 Z" fill="#ffffff">
+        <animate attributeName="opacity" values="0.15;1;0.15" dur="1.0s" begin="0.7s" repeatCount="indefinite"/>
+      </path>
+      <!-- Rising golden & sakura stardust motes -->
+      <circle cx="30" cy="116" r="2.4" fill="#ffd166">
+        <animate attributeName="opacity" values="0;1;0" dur="1.5s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="translate" values="0 16;-4 -26" dur="1.5s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="152" cy="114" r="2.4" fill="#ff82c8">
+        <animate attributeName="opacity" values="0;1;0" dur="1.4s" begin="0.5s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="translate" values="0 16;4 -28" dur="1.4s" begin="0.5s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="48" cy="154" r="2.0" fill="#ffffff">
+        <animate attributeName="opacity" values="0;0.95;0" dur="1.6s" begin="0.25s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="translate" values="0 10;-3 -22" dur="1.6s" begin="0.25s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="132" cy="154" r="2.0" fill="#ffd166">
+        <animate attributeName="opacity" values="0;0.95;0" dur="1.5s" begin="0.85s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="translate" values="0 10;3 -22" dur="1.5s" begin="0.85s" repeatCount="indefinite"/>
+      </circle>
     </g>"""
     return back, front
+
+
+def stage5_defs_svg() -> str:
+    return """
+    <radialGradient id="chiikawaGlow5" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff4b8" stop-opacity="0.92"/>
+      <stop offset="35%" stop-color="#ffd166" stop-opacity="0.72"/>
+      <stop offset="68%" stop-color="#D08BF5" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#29292c" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="chiikawaCoreGlow5" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.75"/>
+      <stop offset="50%" stop-color="#ff82c8" stop-opacity="0.40"/>
+      <stop offset="100%" stop-color="#29292c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="chiikawaFlameOuter5" x1="50%" y1="100%" x2="50%" y2="0%">
+      <stop offset="0%" stop-color="#D08BF5" stop-opacity="0.88"/>
+      <stop offset="50%" stop-color="#ff75b5" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#ffd166" stop-opacity="0.95"/>
+    </linearGradient>
+    <linearGradient id="chiikawaFlameInner5" x1="50%" y1="100%" x2="50%" y2="0%">
+      <stop offset="0%" stop-color="#ff9ed2" stop-opacity="0.75"/>
+      <stop offset="55%" stop-color="#ffd166" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#fff8d6" stop-opacity="0.92"/>
+    </linearGradient>
+    <linearGradient id="chiikawaWingGrad5" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="65%" stop-color="#fff0c2"/>
+      <stop offset="100%" stop-color="#f3c4ff"/>
+    </linearGradient>
+    <linearGradient id="chiikawaCapeGrad5" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#9e5cf6"/>
+      <stop offset="60%" stop-color="#c972f5"/>
+      <stop offset="100%" stop-color="#7c3aed"/>
+    </linearGradient>"""
 
 
 def render_stage_svg(stage: int, atlas_uri: str) -> str:
     meta = STAGE_META[stage]
     back, front = stage_effects_svg(stage)
     outer_anim, inner_anim = build_card_patrol_animation()
+    behind_sprite, over_sprite = stage5_character_attachments_svg() if stage == 5 else ("", "")
     if stage == 4:
         grad = """
     <radialGradient id="chiikawaGlow4" cx="50%" cy="50%" r="50%">
@@ -361,12 +496,7 @@ def render_stage_svg(stage: int, atlas_uri: str) -> str:
       <stop offset="100%" stop-color="#29292c" stop-opacity="0"/>
     </radialGradient>"""
     elif stage == 5:
-        grad = """
-    <radialGradient id="chiikawaGlow5" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#ffd166" stop-opacity="0.75"/>
-      <stop offset="48%" stop-color="#D08BF5" stop-opacity="0.45"/>
-      <stop offset="100%" stop-color="#29292c" stop-opacity="0"/>
-    </radialGradient>"""
+        grad = stage5_defs_svg()
     else:
         grad = f"""
     <radialGradient id="chiikawaGlow{stage}" cx="50%" cy="50%" r="50%">
@@ -381,12 +511,12 @@ def render_stage_svg(stage: int, atlas_uri: str) -> str:
   </defs>
   <g id="chiikawa-stage-{stage}">{back}
     <g>
-      {outer_anim}
+      {outer_anim}{behind_sprite}
       <svg x="0" y="0" width="180" height="180" viewBox="0 0 180 180" overflow="hidden">
         <image width="900" height="180" xlink:href="{atlas_uri}">
           {inner_anim}
         </image>
-      </svg>
+      </svg>{over_sprite}
     </g>{front}
   </g>
 </svg>
@@ -432,6 +562,7 @@ def build_showcase_svg(stage_atlas_uris: dict[int, str]) -> str:
         meta = STAGE_META[stage]
         x = 20 + (stage - 1) * 186
         back, front = stage_effects_svg(stage)
+        behind_sprite, over_sprite = stage5_character_attachments_svg() if stage == 5 else ("", "")
         dots = []
         for idx in range(1, 6):
             cx = 60 + (idx - 1) * 14
@@ -444,12 +575,12 @@ def build_showcase_svg(stage_atlas_uris: dict[int, str]) -> str:
     <svg x="8" y="4" width="160" height="160" viewBox="0 0 180 180">
       <g>{back}
         <g>
-          {outer_anim}
+          {outer_anim}{behind_sprite}
           <svg x="0" y="0" width="180" height="180" viewBox="0 0 180 180" overflow="hidden">
             <image width="900" height="180" xlink:href="{stage_atlas_uris[stage]}">
               {inner_anim}
             </image>
-          </svg>
+          </svg>{over_sprite}
         </g>{front}
       </g>
     </svg>
@@ -475,12 +606,7 @@ def build_showcase_svg(stage_atlas_uris: dict[int, str]) -> str:
       <stop offset="0%" stop-color="#D08BF5" stop-opacity="0.75"/>
       <stop offset="55%" stop-color="#ff6b8b" stop-opacity="0.30"/>
       <stop offset="100%" stop-color="#29292c" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="chiikawaGlow5" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#ffd166" stop-opacity="0.75"/>
-      <stop offset="48%" stop-color="#D08BF5" stop-opacity="0.45"/>
-      <stop offset="100%" stop-color="#29292c" stop-opacity="0"/>
-    </radialGradient>
+    </radialGradient>{stage5_defs_svg()}
   </defs>
   <rect width="{width}" height="{height}" rx="12" fill="#242426"/>
   <path d="M0 32V12A12 12 0 0 1 12 0H{width - 12}A12 12 0 0 1 {width} 12V32Z" fill="#343437"/>
@@ -496,8 +622,13 @@ def build_showcase_svg(stage_atlas_uris: dict[int, str]) -> str:
 
 def main():
     parser = argparse.ArgumentParser(description="Convert Nano Banana Chiikawa stage + walk images into animated SVGs.")
-    parser.add_argument("--front", nargs=5, type=Path, required=True, help="5 front stage image paths (LV.1..LV.5)")
-    parser.add_argument("--walk", nargs=5, type=Path, required=True, help="5 2-frame walk strip paths (LV.1..LV.5)")
+    parser.add_argument("--front", nargs=5, type=Path, help="5 front stage image paths (LV.1..LV.5)")
+    parser.add_argument("--walk", nargs=5, type=Path, help="5 2-frame walk strip paths (LV.1..LV.5)")
+    parser.add_argument(
+        "--from-existing-atlases",
+        action="store_true",
+        help="Rebuild stage SVGs and showcase SVG from existing assets/chiikawa/atlas/stage-1..5.webp.",
+    )
     args = parser.parse_args()
 
     ASSETS_DIR.mkdir(parents=True, exist_ok=True)
@@ -506,26 +637,37 @@ def main():
     (ROOT / "docs" / "previews").mkdir(parents=True, exist_ok=True)
 
     stage_atlas_uris: dict[int, str] = {}
-    for stage, (front_path, walk_path) in enumerate(zip(args.front, args.walk), start=1):
-        meta = STAGE_META[stage]
-        with Image.open(front_path) as img:
-            front_rgba = remove_chroma_green(img)
-        front_norm = normalize_sprite(
-            front_rgba, canvas_size=CELL_PX, fill_ratio=meta["fill_ratio"], y_offset=meta["y_offset"]
-        )
-        walk_a, walk_b = split_walk_strip(walk_path, fill_ratio=meta["walk_fill"], y_offset=meta["walk_y"])
+    if args.from_existing_atlases:
+        for stage in range(1, 6):
+            atlas_bytes = (ATLAS_DIR / f"stage-{stage}.webp").read_bytes()
+            atlas_uri = "data:image/webp;base64," + base64.b64encode(atlas_bytes).decode("ascii")
+            stage_atlas_uris[stage] = atlas_uri
+            svg_out = ASSETS_DIR / f"stage-{stage}.svg"
+            svg_out.write_text(render_stage_svg(stage, atlas_uri), encoding="utf-8")
+            print(f"Stage {stage}: atlas={len(atlas_bytes):,}B, svg={svg_out.stat().st_size:,}B -> {svg_out}")
+    else:
+        if not args.front or not args.walk:
+            parser.error("Provide --front and --walk (or --from-existing-atlases)")
+        for stage, (front_path, walk_path) in enumerate(zip(args.front, args.walk), start=1):
+            meta = STAGE_META[stage]
+            with Image.open(front_path) as img:
+                front_rgba = remove_chroma_green(img)
+            front_norm = normalize_sprite(
+                front_rgba, canvas_size=CELL_PX, fill_ratio=meta["fill_ratio"], y_offset=meta["y_offset"]
+            )
+            walk_a, walk_b = split_walk_strip(walk_path, fill_ratio=meta["walk_fill"], y_offset=meta["walk_y"])
 
-        front_bytes, _ = to_webp_data_uri(front_norm)
-        (SPRITES_DIR / f"stage-{stage}.webp").write_bytes(front_bytes)
+            front_bytes, _ = to_webp_data_uri(front_norm)
+            (SPRITES_DIR / f"stage-{stage}.webp").write_bytes(front_bytes)
 
-        atlas = build_stage_atlas(front_norm, walk_a, walk_b)
-        atlas_bytes, atlas_uri = to_webp_data_uri(atlas, quality=88)
-        (ATLAS_DIR / f"stage-{stage}.webp").write_bytes(atlas_bytes)
-        stage_atlas_uris[stage] = atlas_uri
+            atlas = build_stage_atlas(front_norm, walk_a, walk_b)
+            atlas_bytes, atlas_uri = to_webp_data_uri(atlas, quality=88)
+            (ATLAS_DIR / f"stage-{stage}.webp").write_bytes(atlas_bytes)
+            stage_atlas_uris[stage] = atlas_uri
 
-        svg_out = ASSETS_DIR / f"stage-{stage}.svg"
-        svg_out.write_text(render_stage_svg(stage, atlas_uri), encoding="utf-8")
-        print(f"Stage {stage}: atlas={len(atlas_bytes):,}B, svg={svg_out.stat().st_size:,}B -> {svg_out}")
+            svg_out = ASSETS_DIR / f"stage-{stage}.svg"
+            svg_out.write_text(render_stage_svg(stage, atlas_uri), encoding="utf-8")
+            print(f"Stage {stage}: atlas={len(atlas_bytes):,}B, svg={svg_out.stat().st_size:,}B -> {svg_out}")
 
     build_hachiware_standalone_svg()
 

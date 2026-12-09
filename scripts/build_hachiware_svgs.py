@@ -319,58 +319,134 @@ def stage_effects_svg(stage: int) -> tuple[str, str, str, str]:
     </g>"""
         return back, outer_anim, inner_anim, front
 
-    # Stage 5: Awakened — iconic animated puking Hachiware inside a majestic golden & sky-blue cosmic halo!
+    # Stage 5: ULTRA-FLASHY AWAKENED — iconic 8-frame animated puking Hachiware in Divine Emperor Awakening!
     rays = []
-    for angle in range(0, 360, 30):
-        long_ray = angle % 60 == 0
-        y1 = 10 if long_ray else 16
-        y2 = 25 if long_ray else 27
-        color = "#ffd166" if long_ray else "#52d1ff"
-        width = "2.2" if long_ray else "1.6"
+    for angle in range(0, 360, 15):
+        if angle % 45 == 0:
+            y1, y2, color, width, op = 4, 24, "#ffd166", "2.6", "0.95"
+        elif angle % 30 == 0:
+            y1, y2, color, width, op = 9, 25, "#52d1ff", "1.9", "0.88"
+        else:
+            y1, y2, color, width, op = 14, 26, "#ff99d6", "1.4", "0.75"
         rays.append(
             f'      <line x1="90" y1="{y1}" x2="90" y2="{y2}" stroke="{color}" '
-            f'stroke-width="{width}" stroke-linecap="round" transform="rotate({angle} 90 92)"/>'
+            f'stroke-width="{width}" stroke-linecap="round" opacity="{op}" transform="rotate({angle} 90 92)"/>'
         )
     rays_markup = "\n".join(rays)
+    orbit_gems = []
+    for angle, gem_color in ((0, "#ffd166"), (45, "#ffffff"), (90, "#52d1ff"), (135, "#ff99d6"),
+                             (180, "#ffd166"), (225, "#ffffff"), (270, "#52d1ff"), (315, "#ff99d6")):
+        orbit_gems.append(
+            f'      <polygon points="90,15 93,19 90,23 87,19" fill="{gem_color}" transform="rotate({angle} 90 92)"/>'
+        )
+    orbit_gems_markup = "\n".join(orbit_gems)
     back = f"""
-    <circle cx="90" cy="92" r="76" fill="url(#hachiwareGlow5)" opacity="0.74">
-      <animate attributeName="r" values="70;80;70" dur="2.0s" repeatCount="indefinite"/>
-      <animate attributeName="opacity" values="0.58;0.84;0.58" dur="2.0s" repeatCount="indefinite"/>
+    <circle cx="90" cy="92" r="82" fill="url(#hachiwareGlow5)" opacity="0.90">
+      <animate attributeName="r" values="76;85;76" dur="1.9s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0.74;0.96;0.74" dur="1.9s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="90" cy="92" r="56" fill="url(#hachiwareCoreGlow5)" opacity="0.78">
+      <animate attributeName="r" values="50;60;50" dur="1.3s" repeatCount="indefinite"/>
     </circle>
     <g opacity="0.92">
-      <circle cx="90" cy="92" r="61" fill="none" stroke="#52d1ff" stroke-width="2.4" stroke-dasharray="22 8 6 8"/>
-      <animateTransform attributeName="transform" type="rotate" from="0 90 92" to="360 90 92" dur="16s" repeatCount="indefinite"/>
-    </g>
-    <g opacity="0.88">
 {rays_markup}
-      <animateTransform attributeName="transform" type="rotate" from="360 90 92" to="0 90 92" dur="28s" repeatCount="indefinite"/>
+      <animateTransform attributeName="transform" type="rotate" from="360 90 92" to="0 90 92" dur="24s" repeatCount="indefinite"/>
+    </g>
+    <g opacity="0.95">
+      <circle cx="90" cy="92" r="73" fill="none" stroke="#ffd166" stroke-width="1.6" stroke-dasharray="18 7 4 7"/>
+{orbit_gems_markup}
+      <animateTransform attributeName="transform" type="rotate" from="0 90 92" to="360 90 92" dur="14s" repeatCount="indefinite"/>
+    </g>
+    <g opacity="0.92">
+      <circle cx="90" cy="92" r="63" fill="none" stroke="#52d1ff" stroke-width="2.4" stroke-dasharray="26 8 6 8"/>
+      <circle cx="90" cy="92" r="59" fill="none" stroke="#ffd166" stroke-width="1.0" stroke-dasharray="6 10" opacity="0.82"/>
+      <animateTransform attributeName="transform" type="rotate" from="360 90 92" to="0 90 92" dur="18s" repeatCount="indefinite"/>
     </g>"""
     outer_anim = """
       <animateTransform attributeName="transform" type="translate"
-        values="0 0.8;0 -1.8;0 0.8" dur="0.56s" repeatCount="indefinite"/>"""
+        values="0 0.9;0 -1.9;0 0.9" dur="0.56s" repeatCount="indefinite"/>"""
     inner_anim = """
         <animateTransform attributeName="transform" type="rotate"
           values="-1.0 90 104;1.0 90 104;-1.0 90 104" dur="1.12s" repeatCount="indefinite"/>"""
     front = """
     <g>
-      <path d="M27 36 L30 43 L37 46 L30 49 L27 56 L24 49 L17 46 L24 43 Z" fill="#ffd166">
-        <animate attributeName="opacity" values="0.3;1;0.3" dur="1.4s" repeatCount="indefinite"/>
+      <!-- Big twinkling celestial stars -->
+      <path d="M22 30 L25.5 38.5 L34 42 L25.5 45.5 L22 54 L18.5 45.5 L10 42 L18.5 38.5 Z" fill="#ffd166">
+        <animate attributeName="opacity" values="0.3;1;0.3" dur="1.2s" repeatCount="indefinite"/>
       </path>
-      <path d="M153 34 L156 41 L163 44 L156 47 L153 54 L150 47 L143 44 L150 41 Z" fill="#ffd166">
-        <animate attributeName="opacity" values="0.3;1;0.3" dur="1.4s" begin="0.7s" repeatCount="indefinite"/>
+      <path d="M158 28 L161.5 36.5 L170 40 L161.5 43.5 L158 52 L154.5 43.5 L146 40 L154.5 36.5 Z" fill="#ffd166">
+        <animate attributeName="opacity" values="0.3;1;0.3" dur="1.2s" begin="0.6s" repeatCount="indefinite"/>
       </path>
-      <path d="M26 132 L28.2 137.2 L33.5 139.5 L28.2 141.8 L26 147 L23.8 141.8 L18.5 139.5 L23.8 137.2 Z" fill="#52d1ff">
-        <animate attributeName="opacity" values="0.25;1;0.25" dur="1.6s" begin="0.3s" repeatCount="indefinite"/>
+      <path d="M20 132 L22.8 138.2 L29 141 L22.8 143.8 L20 150 L17.2 143.8 L11 141 L17.2 138.2 Z" fill="#52d1ff">
+        <animate attributeName="opacity" values="0.25;1;0.25" dur="1.4s" begin="0.3s" repeatCount="indefinite"/>
       </path>
-      <path d="M154 130 L156.2 135.2 L161.5 137.5 L156.2 139.8 L154 145 L151.8 139.8 L146.5 137.5 L151.8 135.2 Z" fill="#ffd166">
-        <animate attributeName="opacity" values="0.25;1;0.25" dur="1.6s" begin="1.0s" repeatCount="indefinite"/>
+      <path d="M160 130 L162.8 136.2 L169 139 L162.8 141.8 L160 148 L157.2 141.8 L151 139 L157.2 136.2 Z" fill="#ff99d6">
+        <animate attributeName="opacity" values="0.25;1;0.25" dur="1.4s" begin="0.9s" repeatCount="indefinite"/>
       </path>
+      <path d="M44 16 L46 21 L51 23 L46 25 L44 30 L42 25 L37 23 L42 21 Z" fill="#ffffff">
+        <animate attributeName="opacity" values="0.15;1;0.15" dur="1.0s" begin="0.2s" repeatCount="indefinite"/>
+      </path>
+      <path d="M136 16 L138 21 L143 23 L138 25 L136 30 L134 25 L129 23 L134 21 Z" fill="#ffffff">
+        <animate attributeName="opacity" values="0.15;1;0.15" dur="1.0s" begin="0.7s" repeatCount="indefinite"/>
+      </path>
+      <!-- Rising golden & ice-cyan stardust motes -->
+      <circle cx="30" cy="116" r="2.4" fill="#ffd166">
+        <animate attributeName="opacity" values="0;1;0" dur="1.5s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="translate" values="0 16;-4 -26" dur="1.5s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="152" cy="114" r="2.4" fill="#52d1ff">
+        <animate attributeName="opacity" values="0;1;0" dur="1.4s" begin="0.5s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="translate" values="0 16;4 -28" dur="1.4s" begin="0.5s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="48" cy="154" r="2.0" fill="#ff99d6">
+        <animate attributeName="opacity" values="0;0.95;0" dur="1.6s" begin="0.25s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="translate" values="0 10;-3 -22" dur="1.6s" begin="0.25s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="132" cy="154" r="2.0" fill="#ffd166">
+        <animate attributeName="opacity" values="0;0.95;0" dur="1.5s" begin="0.85s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="translate" values="0 10;3 -22" dur="1.5s" begin="0.85s" repeatCount="indefinite"/>
+      </circle>
     </g>"""
     return back, outer_anim, inner_anim, front
 
 
+def stage5_defs_svg() -> str:
+    return """
+    <radialGradient id="hachiwareGlow5" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff4b8" stop-opacity="0.92"/>
+      <stop offset="35%" stop-color="#ffd166" stop-opacity="0.72"/>
+      <stop offset="68%" stop-color="#52d1ff" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#29292c" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="hachiwareCoreGlow5" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.76"/>
+      <stop offset="50%" stop-color="#52d1ff" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#29292c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="hachiwareFlameOuter5" x1="50%" y1="100%" x2="50%" y2="0%">
+      <stop offset="0%" stop-color="#4e7bff" stop-opacity="0.88"/>
+      <stop offset="50%" stop-color="#52d1ff" stop-opacity="0.88"/>
+      <stop offset="100%" stop-color="#ffd166" stop-opacity="0.95"/>
+    </linearGradient>
+    <linearGradient id="hachiwareFlameInner5" x1="50%" y1="100%" x2="50%" y2="0%">
+      <stop offset="0%" stop-color="#8fe8ff" stop-opacity="0.78"/>
+      <stop offset="55%" stop-color="#ffd166" stop-opacity="0.88"/>
+      <stop offset="100%" stop-color="#fff8d6" stop-opacity="0.94"/>
+    </linearGradient>
+    <linearGradient id="hachiwareWingGrad5" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="62%" stop-color="#e1f6ff"/>
+      <stop offset="100%" stop-color="#ffe599"/>
+    </linearGradient>
+    <linearGradient id="hachiwareCapeGrad5" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#3c82c4"/>
+      <stop offset="55%" stop-color="#52b5eb"/>
+      <stop offset="100%" stop-color="#2e5fa8"/>
+    </linearGradient>"""
+
+
 def sprite_layer_svg(webp_uri: str, inner_anim: str, strip_frames: int = 1, frame_size: int = 180) -> str:
-    """Render either a static sprite or a discrete frame-by-frame animated sprite strip."""
+    """Render either a static sprite or the ultra-flashy LV.5 8-frame puking Emperor Hachiware."""
     if strip_frames <= 1:
         return f"""      <g>
         <image x="10" y="10" width="160" height="160" xlink:href="{webp_uri}"/>{inner_anim}
@@ -379,17 +455,99 @@ def sprite_layer_svg(webp_uri: str, inner_anim: str, strip_frames: int = 1, fram
     offsets = ";".join(f"{-frame_size * idx} 0" for idx in range(strip_frames))
     dur = f"{strip_frames * 0.14:.2f}s"
     total_w = frame_size * strip_frames
-    # Add a cute golden crown perched neatly between Hachiware's cat ears for LV.5!
-    crown = """
-        <path d="M77 44 L75 31 L84 37 L90 27 L96 37 L105 31 L103 44 Z"
-          fill="#ffd166" stroke="#000000" stroke-width="2.4" stroke-linejoin="round"/>"""
-    return f"""      <g>
+    # Flashy divine attachments behind the fixed 8-frame puking Hachiware sprite!
+    behind = """
+        <!-- Blazing golden & electric sky-blue divine aura flames (twin sweeping flame tongues framing the crown) -->
+        <g opacity="0.95">
+          <path d="M36 154 Q18 124 32 96 Q18 72 40 50 Q42 26 62 42 Q76 32 90 36 Q104 32 118 42 Q138 26 140 50 Q162 72 148 96 Q162 124 144 154 Q116 166 90 163 Q64 166 36 154 Z"
+            fill="url(#hachiwareFlameOuter5)" stroke="#ffd166" stroke-width="1.6" stroke-linejoin="round" opacity="0.84">
+            <animateTransform attributeName="transform" type="translate"
+              values="0 2;0 -3;0 1;0 -2;0 2" dur="1.25s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values="0.74;0.95;0.80;0.94;0.74" dur="1.25s" repeatCount="indefinite"/>
+          </path>
+          <path d="M50 151 Q34 126 46 100 Q38 80 54 62 Q64 44 76 54 Q90 46 104 54 Q116 44 126 62 Q142 80 134 100 Q146 126 130 151 Q108 160 90 159 Q72 160 50 151 Z"
+            fill="url(#hachiwareFlameInner5)" opacity="0.88">
+            <animateTransform attributeName="transform" type="translate"
+              values="0 1;0 -4;0 2;0 1" dur="0.95s" repeatCount="indefinite"/>
+          </path>
+        </g>
+        <!-- Left & right flapping celestial angel wings -->
+        <g>
+          <g>
+            <path d="M58 100 C40 84 18 74 11 84 C7 90 19 98 31 100 C17 102 13 112 21 116 C29 119 41 113 49 110 C39 117 35 125 43 127 C51 128 59 118 63 110 Z"
+              fill="url(#hachiwareWingGrad5)" stroke="#1b1c22" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M54 101 C40 90 25 85 19 88" fill="none" stroke="#ffd166" stroke-width="1.4" stroke-linecap="round" opacity="0.92"/>
+            <animateTransform attributeName="transform" type="rotate"
+              values="0 58 104;-11 58 104;3 58 104;0 58 104" dur="1.5s" repeatCount="indefinite"/>
+          </g>
+          <g>
+            <path d="M122 100 C140 84 162 74 169 84 C173 90 161 98 149 100 C163 102 167 112 159 116 C151 119 139 113 131 110 C141 117 145 125 137 127 C129 128 121 118 117 110 Z"
+              fill="url(#hachiwareWingGrad5)" stroke="#1b1c22" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M126 101 C140 90 155 85 161 88" fill="none" stroke="#ffd166" stroke-width="1.4" stroke-linecap="round" opacity="0.92"/>
+            <animateTransform attributeName="transform" type="rotate"
+              values="0 122 104;11 122 104;-3 122 104;0 122 104" dur="1.5s" repeatCount="indefinite"/>
+          </g>
+        </g>
+        <!-- Billowing royal sapphire-sky-blue & gold-trimmed velvet cape -->
+        <g>
+          <path d="M54 104 C40 120 28 138 30 153 C48 161 70 157 90 159 C110 157 132 161 150 153 C152 138 140 120 126 104 Z"
+            fill="url(#hachiwareCapeGrad5)" stroke="#1b1c22" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M32 149 C50 157 70 153 90 155 C110 153 130 157 148 149"
+            fill="none" stroke="#ffd166" stroke-width="2.6" stroke-linecap="round"/>
+          <animateTransform attributeName="transform" type="rotate"
+            values="-1.5 90 104;1.5 90 104;-1.5 90 104" dur="1.9s" repeatCount="indefinite"/>
+        </g>"""
+    # Ornate jeweled royal golden crown + rainbow-gold sparkles bursting from the puking waterfall & puddle!
+    over = """
+        <!-- Ornate jeweled royal golden crown between Hachiware's blue cat ears -->
+        <g>
+          <path d="M72 45 L69 27 L81 35 L90 21 L99 35 L111 27 L108 45 Z"
+            fill="#ffd166" stroke="#000000" stroke-width="2.3" stroke-linejoin="round"/>
+          <path d="M73 41 H107" stroke="#fff4b8" stroke-width="1.6" stroke-linecap="round"/>
+          <circle cx="90" cy="37" r="2.6" fill="#ff5c9c" stroke="#000000" stroke-width="0.9"/>
+          <circle cx="80.5" cy="39" r="1.9" fill="#52d1ff" stroke="#000000" stroke-width="0.8"/>
+          <circle cx="99.5" cy="39" r="1.9" fill="#52d1ff" stroke="#000000" stroke-width="0.8"/>
+          <circle cx="69" cy="26" r="1.9" fill="#fff4b8" stroke="#000000" stroke-width="0.9"/>
+          <circle cx="90" cy="20" r="2.2" fill="#fff4b8" stroke="#000000" stroke-width="0.9"/>
+          <circle cx="111" cy="26" r="1.9" fill="#fff4b8" stroke="#000000" stroke-width="0.9"/>
+          <path d="M103 15 L104.6 19.4 L109 21 L104.6 22.6 L103 27 L101.4 22.6 L97 21 L101.4 19.4 Z" fill="#ffffff">
+            <animate attributeName="opacity" values="0.2;1;0.2" dur="1.1s" repeatCount="indefinite"/>
+          </path>
+        </g>
+        <!-- Rainbow-gold starlight sparkles streaming down the puking waterfall & glowing magical puddle! -->
+        <g>
+          <ellipse cx="86" cy="154" rx="18" ry="5.5" fill="#ffd166" opacity="0.34">
+            <animate attributeName="rx" values="15;21;15" dur="1.1s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values="0.22;0.48;0.22" dur="1.1s" repeatCount="indefinite"/>
+          </ellipse>
+          <path d="M88 106 L89.5 110 L93.5 111.5 L89.5 113 L88 117 L86.5 113 L82.5 111.5 L86.5 110 Z" fill="#ffd166">
+            <animate attributeName="opacity" values="0;1;0.9;0" dur="0.95s" repeatCount="indefinite"/>
+            <animateTransform attributeName="transform" type="translate" values="0 -4;-4 38" dur="0.95s" repeatCount="indefinite"/>
+          </path>
+          <path d="M86 110 L87.2 113 L90.2 114.2 L87.2 115.4 L86 118.4 L84.8 115.4 L81.8 114.2 L84.8 113 Z" fill="#52d1ff">
+            <animate attributeName="opacity" values="0;1;0.9;0" dur="0.95s" begin="0.45s" repeatCount="indefinite"/>
+            <animateTransform attributeName="transform" type="translate" values="1 -4;-3 36" dur="0.95s" begin="0.45s" repeatCount="indefinite"/>
+          </path>
+          <circle cx="76" cy="151" r="2.1" fill="#ffd166">
+            <animate attributeName="opacity" values="0;1;0" dur="0.9s" repeatCount="indefinite"/>
+            <animateTransform attributeName="transform" type="translate" values="4 0;-8 -9" dur="0.9s" repeatCount="indefinite"/>
+          </circle>
+          <circle cx="95" cy="151" r="2.1" fill="#ff99d6">
+            <animate attributeName="opacity" values="0;1;0" dur="0.9s" begin="0.3s" repeatCount="indefinite"/>
+            <animateTransform attributeName="transform" type="translate" values="-4 0;9 -10" dur="0.9s" begin="0.3s" repeatCount="indefinite"/>
+          </circle>
+          <circle cx="85" cy="153" r="1.9" fill="#52d1ff">
+            <animate attributeName="opacity" values="0;1;0" dur="0.85s" begin="0.6s" repeatCount="indefinite"/>
+            <animateTransform attributeName="transform" type="translate" values="0 0;-2 -12" dur="0.85s" begin="0.6s" repeatCount="indefinite"/>
+          </circle>
+        </g>"""
+    return f"""      <g>{behind}
         <svg x="10" y="10" width="160" height="160" viewBox="0 0 {frame_size} {frame_size}" overflow="hidden">
           <image width="{total_w}" height="{frame_size}" xlink:href="{webp_uri}">
             <animateTransform attributeName="transform" type="translate" calcMode="discrete"
               values="{offsets}" dur="{dur}" repeatCount="indefinite"/>
           </image>
-        </svg>{crown}{inner_anim}
+        </svg>{over}{inner_anim}
       </g>"""
 
 
@@ -405,12 +563,7 @@ def render_stage_svg(stage: int, webp_uri: str, strip_frames: int = 1) -> str:
       <stop offset="100%" stop-color="#29292c" stop-opacity="0"/>
     </radialGradient>"""
     elif stage == 5:
-        grad = """
-    <radialGradient id="hachiwareGlow5" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#ffd166" stop-opacity="0.75"/>
-      <stop offset="48%" stop-color="#52d1ff" stop-opacity="0.45"/>
-      <stop offset="100%" stop-color="#29292c" stop-opacity="0"/>
-    </radialGradient>"""
+        grad = stage5_defs_svg()
     else:
         grad = f"""
     <radialGradient id="hachiwareGlow{stage}" cx="50%" cy="50%" r="50%">
@@ -480,12 +633,7 @@ def build_showcase_svg(stage_uris: dict[int, str], stage_strip_frames: dict[int,
       <stop offset="0%" stop-color="#52d1ff" stop-opacity="0.78"/>
       <stop offset="55%" stop-color="#5c7cfa" stop-opacity="0.32"/>
       <stop offset="100%" stop-color="#29292c" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="hachiwareGlow5" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#ffd166" stop-opacity="0.75"/>
-      <stop offset="48%" stop-color="#52d1ff" stop-opacity="0.45"/>
-      <stop offset="100%" stop-color="#29292c" stop-opacity="0"/>
-    </radialGradient>
+    </radialGradient>{stage5_defs_svg()}
   </defs>
   <rect width="{width}" height="{height}" rx="12" fill="#242426"/>
   <path d="M0 32V12A12 12 0 0 1 12 0H{width - 12}A12 12 0 0 1 {width} 12V32Z" fill="#343437"/>
@@ -501,12 +649,17 @@ def build_showcase_svg(stage_uris: dict[int, str], stage_strip_frames: dict[int,
 
 def main():
     parser = argparse.ArgumentParser(description="Convert Hachiware stage artwork into animated SVGs.")
-    parser.add_argument("inputs", nargs=5, type=Path, help="5 source image paths for stages 1..5")
+    parser.add_argument("inputs", nargs="*", type=Path, help="5 source image paths for stages 1..5")
     parser.add_argument(
         "--stage5-codex-sheet",
         type=Path,
         default=None,
         help="Optional Codex Pets hachiware-svg spritesheet WebP to build an 8-frame animated puking LV.5 strip.",
+    )
+    parser.add_argument(
+        "--from-existing-sprites",
+        action="store_true",
+        help="Rebuild stage SVGs and showcase SVG from existing assets/hachiware/sprites/stage-1..5.webp.",
     )
     args = parser.parse_args()
 
@@ -516,42 +669,60 @@ def main():
 
     stage_uris = {}
     stage_strip_frames = {}
-    for stage, src_path in enumerate(args.inputs, start=1):
-        meta = STAGE_META[stage]
-        if stage == 5 and args.stage5_codex_sheet is not None:
-            normalized = extract_animated_strip_from_codex_sheet(
-                args.stage5_codex_sheet,
-                row=5,
-                frame_count=8,
-                cell_size=180,
-                fill_ratio=meta["fill_ratio"],
-                y_offset=meta["y_offset"],
+    if args.from_existing_sprites:
+        for stage in range(1, 6):
+            sprite_path = SPRITES_DIR / f"stage-{stage}.webp"
+            webp_bytes = sprite_path.read_bytes()
+            webp_uri = "data:image/webp;base64," + base64.b64encode(webp_bytes).decode("ascii")
+            with Image.open(sprite_path) as sp_img:
+                strip_frames = max(1, sp_img.width // sp_img.height) if sp_img.height else 1
+            stage_uris[stage] = webp_uri
+            stage_strip_frames[stage] = strip_frames
+            svg_out = ASSETS_DIR / f"stage-{stage}.svg"
+            svg_out.write_text(render_stage_svg(stage, webp_uri, strip_frames=strip_frames), encoding="utf-8")
+            print(
+                f"Stage {stage}: frames={strip_frames}, sprite={len(webp_bytes):,}B, "
+                f"svg={svg_out.stat().st_size:,}B -> {svg_out}"
             )
-            strip_frames = 8
-        else:
-            with Image.open(src_path) as img:
-                rgba = remove_chroma_green(img)
-            normalized = normalize_sprite(
-                rgba,
-                canvas_size=320,
-                fill_ratio=meta["fill_ratio"],
-                y_offset=meta["y_offset"],
+    else:
+        if len(args.inputs) != 5:
+            parser.error("Provide 5 input image paths (or --from-existing-sprites)")
+        for stage, src_path in enumerate(args.inputs, start=1):
+            meta = STAGE_META[stage]
+            if stage == 5 and args.stage5_codex_sheet is not None:
+                normalized = extract_animated_strip_from_codex_sheet(
+                    args.stage5_codex_sheet,
+                    row=5,
+                    frame_count=8,
+                    cell_size=180,
+                    fill_ratio=meta["fill_ratio"],
+                    y_offset=meta["y_offset"],
+                )
+                strip_frames = 8
+            else:
+                with Image.open(src_path) as img:
+                    rgba = remove_chroma_green(img)
+                normalized = normalize_sprite(
+                    rgba,
+                    canvas_size=320,
+                    fill_ratio=meta["fill_ratio"],
+                    y_offset=meta["y_offset"],
+                )
+                strip_frames = 1
+
+            webp_bytes, webp_uri = to_webp_data_uri(normalized)
+            stage_uris[stage] = webp_uri
+            stage_strip_frames[stage] = strip_frames
+
+            sprite_out = SPRITES_DIR / f"stage-{stage}.webp"
+            sprite_out.write_bytes(webp_bytes)
+
+            svg_out = ASSETS_DIR / f"stage-{stage}.svg"
+            svg_out.write_text(render_stage_svg(stage, webp_uri, strip_frames=strip_frames), encoding="utf-8")
+            print(
+                f"Stage {stage}: frames={strip_frames}, sprite={len(webp_bytes):,}B, "
+                f"svg={svg_out.stat().st_size:,}B -> {svg_out}"
             )
-            strip_frames = 1
-
-        webp_bytes, webp_uri = to_webp_data_uri(normalized)
-        stage_uris[stage] = webp_uri
-        stage_strip_frames[stage] = strip_frames
-
-        sprite_out = SPRITES_DIR / f"stage-{stage}.webp"
-        sprite_out.write_bytes(webp_bytes)
-
-        svg_out = ASSETS_DIR / f"stage-{stage}.svg"
-        svg_out.write_text(render_stage_svg(stage, webp_uri, strip_frames=strip_frames), encoding="utf-8")
-        print(
-            f"Stage {stage}: frames={strip_frames}, sprite={len(webp_bytes):,}B, "
-            f"svg={svg_out.stat().st_size:,}B -> {svg_out}"
-        )
 
     showcase_path = ROOT / "docs" / "previews" / "hachiware-stages.svg"
     showcase_path.write_text(build_showcase_svg(stage_uris, stage_strip_frames), encoding="utf-8")
