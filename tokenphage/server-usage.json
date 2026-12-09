@@ -1,10 +1,10 @@
 {
-  "snapshotAt": "2026-12-09T19:14:52.472573+09:00",
-  "uncachedInputTokens": 94420925,
-  "outputTokens": 26120867,
-  "cacheWriteTokens": 27550542,
-  "cacheReadTokens": 8115745975,
-  "totalTokens": 148092334,
+  "snapshotAt": "2026-12-09T19:15:49.940285+09:00",
+  "uncachedInputTokens": 94420931,
+  "outputTokens": 26122322,
+  "cacheWriteTokens": 27553136,
+  "cacheReadTokens": 8116723139,
+  "totalTokens": 148096389,
   "modelTotals": [
     {
       "model": "gpt-6.2-sol",
@@ -16,7 +16,7 @@
     },
     {
       "model": "claude-opus-5-5",
-      "tokens": 30412480
+      "tokens": 30416535
     },
     {
       "model": "gpt-6.1-sol",
@@ -89,7 +89,7 @@
     "2026-12-06": 6552719,
     "2026-12-07": 5638229,
     "2026-12-08": 6495432,
-    "2026-12-09": 3066299
+    "2026-12-09": 3070354
   },
   "sourceTotals": {
     "antigravity": {
@@ -97,8 +97,8 @@
       "cacheReadTokens": 77704711
     },
     "claude": {
-      "totalTokens": 34405965,
-      "cacheReadTokens": 1140523696
+      "totalTokens": 34410020,
+      "cacheReadTokens": 1141500860
     },
     "codex": {
       "totalTokens": 111000885,
@@ -686,10 +686,10 @@
       "date": "2026-12-09",
       "source": "claude",
       "model": "claude-opus-5-5",
-      "inputTok": 1589,
-      "outputTok": 779994,
-      "cacheReadTok": 125096230,
-      "cacheCreateTok": 2284716
+      "inputTok": 1595,
+      "outputTok": 781449,
+      "cacheReadTok": 126073394,
+      "cacheCreateTok": 2287310
     }
   ]
 }
