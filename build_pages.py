@@ -2,92 +2,149 @@ import argparse
 import os
 from pathlib import Path
 
-from pets import DEFAULT_PET, HACHIWARE_MODE, MOMONGA_MODE, RAKKO_MODE, USAGI_MODE, resolve_pet
+from chiikawa import CHARACTERS
+from pets import DEFAULT_PET, resolve_pet
 from server import BADGE_PATH, render_badge
 
+ALL_CHARACTERS = ("chiikawa", "hachiware", "momonga", "usagi", "rakko")
 
-def build_site(username: str, pet_spec: str, stage: int | None, output: Path) -> None:
-    pet = resolve_pet(pet_spec)
-    hachiware_pet = resolve_pet(HACHIWARE_MODE)
-    momonga_pet = resolve_pet(MOMONGA_MODE)
-    usagi_pet = resolve_pet(USAGI_MODE)
-    rakko_pet = resolve_pet(RAKKO_MODE)
 
-    svg = render_badge(username, pet, "claude", stage_override=stage)
-    relative_path = f"badges/{username}.svg"
-    badge = output / relative_path
-    badge.parent.mkdir(parents=True, exist_ok=True)
-    badge.write_bytes(svg)
+def parse_characters(spec: str | None) -> tuple[str, ...]:
+    """Parse `--characters` (`all` or comma-separated character keys) into an ordered tuple."""
+    if not spec or not spec.strip() or spec.strip().lower() == "all":
+        return ALL_CHARACTERS
+    selected: list[str] = []
+    for raw in spec.split(","):
+        key = raw.strip().lower()
+        if not key:
+            continue
+        if key == "all":
+            return ALL_CHARACTERS
+        if key not in ALL_CHARACTERS:
+            raise ValueError(f"Unsupported character: {key}. Choose from: all, {', '.join(ALL_CHARACTERS)}")
+        if key not in selected:
+            selected.append(key)
+    return tuple(selected) if selected else ALL_CHARACTERS
 
-    hachiware_claude_path = f"badges/{username}-hachiware-claude.svg"
-    (output / hachiware_claude_path).write_bytes(
-        render_badge(username, hachiware_pet, "claude", stage_override=stage)
-    )
 
-    momonga_claude_path = f"badges/{username}-momonga-claude.svg"
-    (output / momonga_claude_path).write_bytes(
-        render_badge(username, momonga_pet, "claude", stage_override=stage)
-    )
+def _badge_section_html(title: str, path: str, alt: str, accent: str) -> str:
+    return f"""  <section style="--accent:{accent}">
+    <h2>{title}</h2>
+    <a href="{path}"><img src="{path}" alt="{alt}"
+      style="max-width:100%;height:auto"></a>
+    <p hidden><label>Profile README Markdown<br><input readonly size="80"></label></p>
+  </section>"""
 
-    usagi_claude_path = f"badges/{username}-usagi-claude.svg"
-    (output / usagi_claude_path).write_bytes(
-        render_badge(username, usagi_pet, "claude", stage_override=stage)
-    )
 
-    rakko_claude_path = f"badges/{username}-rakko-claude.svg"
-    (output / rakko_claude_path).write_bytes(
-        render_badge(username, rakko_pet, "claude", stage_override=stage)
-    )
+def build_site(
+    username: str,
+    pet_spec: str,
+    stage: int | None,
+    output: Path,
+    characters: str | None = None,
+) -> list[tuple[str, str]]:
+    """Build static SVGs and index.html for the selected character(s). Returns list of (label, rel_path)."""
+    selected = parse_characters(characters)
+    badges_dir = output / "badges"
+    badges_dir.mkdir(parents=True, exist_ok=True)
 
-    chiikawa_path = f"badges/{username}-chiikawa.svg"
-    (output / chiikawa_path).write_bytes(
-        render_badge(username, pet, "chiikawa", stage_override=stage)
-    )
+    # Determine primary pet for default `badges/{username}.svg` & `badges/{username}-grass-claude.svg`.
+    if len(selected) == 1 and pet_spec == DEFAULT_PET:
+        primary_spec = CHARACTERS[selected[0]].mode
+    else:
+        primary_spec = pet_spec
+    primary_pet = resolve_pet(primary_spec)
 
-    hachiware_path = f"badges/{username}-hachiware.svg"
-    (output / hachiware_path).write_bytes(
-        render_badge(username, hachiware_pet, "hachiware", stage_override=stage)
-    )
+    generated: list[tuple[str, str]] = []
+    sections: list[str] = []
+    rendered_cache: dict[tuple[str, str], bytes] = {}
 
-    momonga_path = f"badges/{username}-momonga.svg"
-    (output / momonga_path).write_bytes(
-        render_badge(username, momonga_pet, "momonga", stage_override=stage)
-    )
+    def get_svg(char_key: str, pet_obj, theme: str) -> bytes:
+        cache_key = (char_key, theme)
+        if cache_key not in rendered_cache:
+            rendered_cache[cache_key] = render_badge(username, pet_obj, theme, stage_override=stage)
+        return rendered_cache[cache_key]
 
-    usagi_path = f"badges/{username}-usagi.svg"
-    (output / usagi_path).write_bytes(
-        render_badge(username, usagi_pet, "usagi", stage_override=stage)
-    )
+    # Always write primary default aliases for stable README URLs.
+    primary_key = primary_pet[0] if primary_pet[0] in CHARACTERS else "primary"
+    primary_accent = CHARACTERS[primary_key].brand_accent if primary_key in CHARACTERS else "#ff9eb5"
+    primary_name = CHARACTERS[primary_key].display_name if primary_key in CHARACTERS else "Default"
 
-    rakko_path = f"badges/{username}-rakko.svg"
-    (output / rakko_path).write_bytes(
-        render_badge(username, rakko_pet, "rakko", stage_override=stage)
-    )
+    primary_claude_path = f"badges/{username}.svg"
+    (output / primary_claude_path).write_bytes(get_svg(primary_key, primary_pet, "claude"))
+    generated.append((f"{primary_name} Usage Card (default)", primary_claude_path))
 
-    grass_path = f"badges/{username}-grass-claude.svg"
-    (output / grass_path).write_bytes(
-        render_badge(username, pet, "grass-claude", stage_override=stage)
-    )
+    primary_grass_path = f"badges/{username}-grass-claude.svg"
+    (output / primary_grass_path).write_bytes(get_svg(primary_key, primary_pet, "grass-claude"))
+    generated.append((f"{primary_name} Annual Heatmap (default)", primary_grass_path))
 
-    hachiware_grass_path = f"badges/{username}-hachiware-grass-claude.svg"
-    (output / hachiware_grass_path).write_bytes(
-        render_badge(username, hachiware_pet, "grass-claude", stage_override=stage)
-    )
+    # Build per-character badges (Usage Card, Annual Heatmap, 7-Day Effort Report).
+    usage_sections: list[str] = []
+    grass_sections: list[str] = []
+    weekly_sections: list[str] = []
 
-    momonga_grass_path = f"badges/{username}-momonga-grass-claude.svg"
-    (output / momonga_grass_path).write_bytes(
-        render_badge(username, momonga_pet, "grass-claude", stage_override=stage)
-    )
+    if primary_key == "chiikawa" or len(selected) == 1:
+        usage_sections.append(
+            _badge_section_html(
+                f"Usage card ({primary_name} · default URL)",
+                primary_claude_path,
+                f"TokenPhage usage card for {username}",
+                primary_accent,
+            )
+        )
+        grass_sections.append(
+            _badge_section_html(
+                f"Annual activity heatmap ({primary_name} · default URL)",
+                primary_grass_path,
+                f"Annual token activity for {username}",
+                primary_accent,
+            )
+        )
 
-    usagi_grass_path = f"badges/{username}-usagi-grass-claude.svg"
-    (output / usagi_grass_path).write_bytes(
-        render_badge(username, usagi_pet, "grass-claude", stage_override=stage)
-    )
+    for char_key in selected:
+        spec = CHARACTERS[char_key]
+        char_pet = resolve_pet(spec.mode)
 
-    rakko_grass_path = f"badges/{username}-rakko-grass-claude.svg"
-    (output / rakko_grass_path).write_bytes(
-        render_badge(username, rakko_pet, "grass-claude", stage_override=stage)
-    )
+        claude_rel = f"badges/{username}-{char_key}-claude.svg"
+        (output / claude_rel).write_bytes(get_svg(char_key, char_pet, "claude"))
+        generated.append((f"{spec.display_name} Usage Card", claude_rel))
+        if not (char_key == primary_key and (primary_key == "chiikawa" or len(selected) == 1)):
+            usage_sections.append(
+                _badge_section_html(
+                    f"Usage card ({spec.display_name} · D-7~D-1 LV.1-5)",
+                    claude_rel,
+                    f"TokenPhage {spec.display_name} usage card for {username}",
+                    spec.brand_accent,
+                )
+            )
+
+        grass_rel = f"badges/{username}-{char_key}-grass-claude.svg"
+        (output / grass_rel).write_bytes(get_svg(char_key, char_pet, "grass-claude"))
+        generated.append((f"{spec.display_name} Annual Heatmap", grass_rel))
+        if not (char_key == primary_key and (primary_key == "chiikawa" or len(selected) == 1)):
+            grass_sections.append(
+                _badge_section_html(
+                    f"Annual activity heatmap ({spec.display_name} · LV.1-5)",
+                    grass_rel,
+                    f"Annual token activity with {spec.display_name} for {username}",
+                    spec.brand_accent,
+                )
+            )
+
+        weekly_rel = f"badges/{username}-{char_key}.svg"
+        (output / weekly_rel).write_bytes(get_svg(char_key, char_pet, char_key))
+        generated.append((f"{spec.display_name} 7-Day Report", weekly_rel))
+        weekly_sections.append(
+            _badge_section_html(
+                f"7-Day {spec.display_name} Effort Report (D-7 ~ D-1)",
+                weekly_rel,
+                f"7-day {spec.display_name} effort report for {username}",
+                spec.brand_accent,
+            )
+        )
+
+    sections = usage_sections + grass_sections + weekly_sections
+    char_summary = ", ".join(CHARACTERS[c].display_name for c in selected)
 
     (output / "index.html").write_text(f"""<!doctype html>
 <html lang="en">
@@ -97,103 +154,15 @@ def build_site(username: str, pet_spec: str, stage: int | None, output: Path) ->
 <style>
   body {{ max-width: 52rem; margin: 3rem auto; padding: 0 1.25rem; background: #1c1c1f; color: #e8e8ec; font: 15px/1.6 system-ui, sans-serif; }}
   h1, h2 {{ color: #fff; }}
+  .meta {{ color: #afafb4; margin-top: -.5rem; }}
   section {{ margin: 2rem 0; padding: 1.25rem; background: #242426; border: 1px solid #38383f; border-radius: 12px; }}
-  input {{ width: 100%; box-sizing: border-box; padding: .55rem .7rem; margin-top: .35rem; background: #1b1b1e; color: #D08BF5; border: 1px solid #44444d; border-radius: 6px; font: 13px ui-monospace, monospace; }}
-  .hachiware input {{ color: #68b8f0; }}
-  .usagi input {{ color: #f5c842; }}
+  section h2 {{ border-left: 3px solid var(--accent, #ff9eb5); padding-left: .6rem; }}
+  input {{ width: 100%; box-sizing: border-box; padding: .55rem .7rem; margin-top: .35rem; background: #1b1b1e; color: var(--accent, #ff9eb5); border: 1px solid #44444d; border-radius: 6px; font: 13px ui-monospace, monospace; }}
 </style>
 <main>
   <h1>TokenPhage badges for {username}</h1>
-  <section>
-    <h2>Usage card (Chiikawa · D-7~D-1 stage + walking)</h2>
-    <a href="{relative_path}"><img src="{relative_path}" alt="TokenPhage usage card for {username}"
-      style="max-width:100%;height:auto"></a>
-    <p hidden><label>Profile README Markdown<br><input readonly size="80"></label></p>
-  </section>
-  <section class="hachiware">
-    <h2>Usage card (Hachiware · D-7~D-1 LV.1-5 animated SVG)</h2>
-    <a href="{hachiware_claude_path}"><img src="{hachiware_claude_path}" alt="TokenPhage Hachiware usage card for {username}"
-      style="max-width:100%;height:auto"></a>
-    <p hidden><label>Profile README Markdown<br><input readonly size="80"></label></p>
-  </section>
-  <section>
-    <h2>Usage card (Momonga · D-7~D-1 LV.1-5 animated SVG)</h2>
-    <a href="{momonga_claude_path}"><img src="{momonga_claude_path}" alt="TokenPhage Momonga usage card for {username}"
-      style="max-width:100%;height:auto"></a>
-    <p hidden><label>Profile README Markdown<br><input readonly size="80"></label></p>
-  </section>
-  <section class="usagi">
-    <h2>Usage card (Usagi · D-7~D-1 LV.1-5 walking SVG)</h2>
-    <a href="{usagi_claude_path}"><img src="{usagi_claude_path}" alt="TokenPhage Usagi usage card for {username}"
-      style="max-width:100%;height:auto"></a>
-    <p hidden><label>Profile README Markdown<br><input readonly size="80"></label></p>
-  </section>
-  <section>
-    <h2>Usage card (Rakko · D-7~D-1 LV.1-5 walking SVG)</h2>
-    <a href="{rakko_claude_path}"><img src="{rakko_claude_path}" alt="TokenPhage Rakko usage card for {username}"
-      style="max-width:100%;height:auto"></a>
-    <p hidden><label>Profile README Markdown<br><input readonly size="80"></label></p>
-  </section>
-  <section>
-    <h2>Annual activity heatmap (Chiikawa · LV.1-5 walking)</h2>
-    <a href="{grass_path}"><img src="{grass_path}" alt="Annual token activity for {username}"
-      style="max-width:100%;height:auto"></a>
-    <p hidden><label>Profile README Markdown<br><input readonly size="80"></label></p>
-  </section>
-  <section class="hachiware">
-    <h2>Annual activity heatmap (Hachiware · LV.1-5 sky-blue)</h2>
-    <a href="{hachiware_grass_path}"><img src="{hachiware_grass_path}" alt="Annual token activity with Hachiware for {username}"
-      style="max-width:100%;height:auto"></a>
-    <p hidden><label>Profile README Markdown<br><input readonly size="80"></label></p>
-  </section>
-  <section>
-    <h2>Annual activity heatmap (Momonga · LV.1-5 walking)</h2>
-    <a href="{momonga_grass_path}"><img src="{momonga_grass_path}" alt="Annual token activity with Momonga for {username}"
-      style="max-width:100%;height:auto"></a>
-    <p hidden><label>Profile README Markdown<br><input readonly size="80"></label></p>
-  </section>
-  <section class="usagi">
-    <h2>Annual activity heatmap (Usagi · LV.1-5 walking golden)</h2>
-    <a href="{usagi_grass_path}"><img src="{usagi_grass_path}" alt="Annual token activity with Usagi for {username}"
-      style="max-width:100%;height:auto"></a>
-    <p hidden><label>Profile README Markdown<br><input readonly size="80"></label></p>
-  </section>
-  <section>
-    <h2>Annual activity heatmap (Rakko · LV.1-5 walking)</h2>
-    <a href="{rakko_grass_path}"><img src="{rakko_grass_path}" alt="Annual token activity with Rakko for {username}"
-      style="max-width:100%;height:auto"></a>
-    <p hidden><label>Profile README Markdown<br><input readonly size="80"></label></p>
-  </section>
-  <section>
-    <h2>7-Day Chiikawa Effort Report (D-7 ~ D-1)</h2>
-    <a href="{chiikawa_path}"><img src="{chiikawa_path}" alt="7-day Chiikawa effort report for {username}"
-      style="max-width:100%;height:auto"></a>
-    <p hidden><label>Profile README Markdown<br><input readonly size="80"></label></p>
-  </section>
-  <section class="hachiware">
-    <h2>7-Day Hachiware Effort Report (D-7 ~ D-1)</h2>
-    <a href="{hachiware_path}"><img src="{hachiware_path}" alt="7-day Hachiware effort report for {username}"
-      style="max-width:100%;height:auto"></a>
-    <p hidden><label>Profile README Markdown<br><input readonly size="80"></label></p>
-  </section>
-  <section>
-    <h2>7-Day Momonga Effort Report (D-7 ~ D-1)</h2>
-    <a href="{momonga_path}"><img src="{momonga_path}" alt="7-day Momonga effort report for {username}"
-      style="max-width:100%;height:auto"></a>
-    <p hidden><label>Profile README Markdown<br><input readonly size="80"></label></p>
-  </section>
-  <section class="usagi">
-    <h2>7-Day Usagi Effort Report (D-7 ~ D-1)</h2>
-    <a href="{usagi_path}"><img src="{usagi_path}" alt="7-day Usagi effort report for {username}"
-      style="max-width:100%;height:auto"></a>
-    <p hidden><label>Profile README Markdown<br><input readonly size="80"></label></p>
-  </section>
-  <section>
-    <h2>7-Day Rakko Effort Report (D-7 ~ D-1)</h2>
-    <a href="{rakko_path}"><img src="{rakko_path}" alt="7-day Rakko effort report for {username}"
-      style="max-width:100%;height:auto"></a>
-    <p hidden><label>Profile README Markdown<br><input readonly size="80"></label></p>
-  </section>
+  <p class="meta">Characters built: {char_summary}</p>
+{chr(10).join(sections)}
 </main>
 <script>
 for (const section of document.querySelectorAll("section")) {{
@@ -207,12 +176,21 @@ for (const section of document.querySelectorAll("section")) {{
 </html>
 """, encoding="utf-8")
 
+    return generated
+
 
 def main():
     parser = argparse.ArgumentParser(description="Build the static TokenPhage badge site.")
     parser.add_argument("username")
     parser.add_argument("--pet", default=os.environ.get("TOKENPHAGE_PET_URL") or DEFAULT_PET)
+    parser.add_argument(
+        "--characters",
+        default=os.environ.get("TOKENPHAGE_CHARACTERS") or "all",
+        help=f"Characters to generate: 'all' or comma-separated subset of {', '.join(ALL_CHARACTERS)}.",
+    )
     stage_env = os.environ.get("TOKENPHAGE_STAGE") or os.environ.get("TOKENPHAGE_CHIIKAWA_STAGE")
+    if stage_env and stage_env.strip().lower() == "auto":
+        stage_env = ""
     parser.add_argument(
         "--stage",
         type=int,
@@ -225,7 +203,27 @@ def main():
     if not BADGE_PATH.fullmatch(f"/badge/{args.username}"):
         parser.error("Expected a GitHub username")
 
-    build_site(args.username, args.pet, args.stage, args.output)
+    try:
+        generated = build_site(args.username, args.pet, args.stage, args.output, characters=args.characters)
+    except ValueError as err:
+        parser.error(str(err))
+
+    summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary_path:
+        lines = [
+            f"## TokenPhage Badges Built for `@{args.username}`",
+            "",
+            f"- **Characters**: `{args.characters}`",
+            f"- **Stage**: `{args.stage if args.stage is not None else 'auto (D-7 ~ D-1)'}`",
+            "",
+            "| Badge | Relative Path |",
+            "| --- | --- |",
+        ]
+        for label, rel in generated:
+            lines.append(f"| {label} | `{rel}` |")
+        lines.append("")
+        with Path(summary_path).open("a", encoding="utf-8") as fh:
+            fh.write("\n".join(lines))
 
 
 if __name__ == "__main__":
