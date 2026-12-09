@@ -18,6 +18,13 @@ from chiikawa import (
     render_weekly_card,
     stage_info_for,
 )
+from grass_scenes import (
+    DEFAULT_GRASS_SCENE,
+    GRASS_SCENES,
+    SUPPORTED_GRASS_SCENES,
+    apply_grass_scene,
+    normalize_grass_scene,
+)
 from pets import (
     CODEX_PET_EXAMPLE,
     DEFAULT_PET,
@@ -250,7 +257,7 @@ def customize_svg(payload, pet, odometer, stage_override=None):
     return finish_card(root, card, width, original_colors, accent_color=accent)
 
 
-def customize_grass(payload, pet, stage_override=None):
+def customize_grass(payload, pet, stage_override=None, scene=None):
     pet_kind, pet_data = _normalize_pet(pet)
     effort = None
     if pet_kind in CHARACTERS:
@@ -284,10 +291,12 @@ def customize_grass(payload, pet, stage_override=None):
         if child.get("aria-label", "").endswith("tokens/year"):
             for pixel in child.findall(svg_tag("rect")):
                 pixel.set("fill", accent)
-    scene = card.find(f"{svg_tag('g')}[@clip-path]")
-    if scene is None:
+    scene_group = card.find(f"{svg_tag('g')}[@clip-path]")
+    if scene_group is None:
         raise ValueError("Missing grass scenery")
-    walker = ET.SubElement(scene, svg_tag("g"))
+    original_colors = set()
+    original_colors.update(apply_grass_scene(scene_group, scene))
+    walker = ET.SubElement(scene_group, svg_tag("g"))
     travel_x = 265
     ET.SubElement(walker, svg_tag("animateTransform"), {
         "attributeName": "transform", "type": "translate",
@@ -295,7 +304,6 @@ def customize_grass(payload, pet, stage_override=None):
         "keyTimes": ";".join(f"{ms / GRASS_PHASE_MS[-1]:.8f}" for ms in GRASS_PHASE_MS),
         "dur": f"{GRASS_PHASE_MS[-1]}ms", "repeatCount": "indefinite",
     })
-    original_colors = set()
     if pet_kind == "chiikawa":
         walker.set("id", CHARACTERS["chiikawa"].grass_id)
         chiikawa_walker = build_chiikawa_grass_sprite(effort.stage, x=330, y=17, size=50)
@@ -426,7 +434,7 @@ def fetch_badge(username, theme):
         return response.read()
 
 
-def render_badge(username, pet, theme="claude", stage_override=None):
+def render_badge(username, pet, theme="claude", stage_override=None, scene=None):
     if theme in CHARACTERS:
         payload = fetch_badge(username, "grass-claude")
         effort = analyze_weekly_from_grass(payload)
@@ -450,10 +458,11 @@ def render_badge(username, pet, theme="claude", stage_override=None):
             fetch_badge(username, "grass-claude"),
             ("rakko", pinned),
             stage_override=stage_override,
+            scene=scene,
         )
     payload = fetch_badge(username, theme)
     if theme == "grass-claude":
-        return customize_grass(payload, pet, stage_override=stage_override)
+        return customize_grass(payload, pet, stage_override=stage_override, scene=scene)
     return customize_svg(payload, pet, fetch_badge(username, "odometer-claude"), stage_override=stage_override)
 
 
@@ -478,12 +487,14 @@ class BadgeHandler(BaseHTTPRequestHandler):
 <label>TokenPhage username<input name="username" required placeholder="Your GitHub username"></label>
 <label>Theme <select name="theme"><option value="claude">claude (Usage card · Chiikawa / Momonga / Hachiware / Usagi / Rakko)</option><option value="rakko-claude">rakko-claude (Usage card · Rakko LV.1-5)</option><option value="chiikawa">chiikawa (7-Day Chiikawa report)</option><option value="momonga">momonga (7-Day Momonga report)</option><option value="hachiware">hachiware (7-Day Hachiware report)</option><option value="usagi">usagi (7-Day Usagi report)</option><option value="rakko">rakko (7-Day Rakko report)</option><option value="grass-claude">grass-claude (Annual heatmap)</option><option value="rakko-grass">rakko-grass (Annual heatmap · Rakko LV.1-5)</option></select></label>
 <label>Force character stage (optional)<select name="stage"><option value="">Auto (D-7 ~ D-1)</option><option value="1">LV.1 · RESTING</option><option value="2">LV.2 · WARMING UP</option><option value="3">LV.3 · FOCUSED</option><option value="4">LV.4 · OVERDRIVE</option><option value="5">LV.5 · AWAKENED</option></select></label>
+<label>Grass play-space background<select name="scene"><option value="meadow">meadow (Starry Weeding Meadow · 별빛 제초 초원)</option><option value="ramen">ramen (Midnight Ramen Rou Alley · 심야 라멘 로우)</option><option value="sakura">sakura (Moonlit Sakura Cave · 달빛 벚꽃 동굴)</option><option value="camping">camping (Classic pixel tent)</option></select></label>
 <button>Open badge</button></form>
 <script>document.querySelector('form').onsubmit = event => {{
   event.preventDefault();
   const data = new FormData(event.target);
   const params = new URLSearchParams({{pet: data.get('pet').trim(), theme: data.get('theme')}});
   if (data.get('stage')) params.set('stage', data.get('stage'));
+  if (data.get('scene')) params.set('scene', data.get('scene'));
   location.href = '/badge/' + encodeURIComponent(data.get('username').trim()) + '?' + params;
 }};</script></html>""".encode()
             self.send_response(200)
@@ -511,6 +522,12 @@ class BadgeHandler(BaseHTTPRequestHandler):
             self.send_error(400, "Expected stage between 1 and 5")
             return
 
+        try:
+            scene = normalize_grass_scene(query.get("scene", [""])[0])
+        except ValueError:
+            self.send_error(400, f"Supported grass scenes: {', '.join(SUPPORTED_GRASS_SCENES)}")
+            return
+
         pet_spec = query.get("pet", [DEFAULT_PET])[0]
         try:
             pet = resolve_pet(pet_spec)
@@ -529,7 +546,7 @@ class BadgeHandler(BaseHTTPRequestHandler):
 
         username = match.group(1)
         try:
-            svg = render_badge(username, pet, theme, stage_override=stage_override)
+            svg = render_badge(username, pet, theme, stage_override=stage_override, scene=scene)
         except HTTPError as error:
             if error.code == 404:
                 self.send_error(404, "TokenPhage user not found")

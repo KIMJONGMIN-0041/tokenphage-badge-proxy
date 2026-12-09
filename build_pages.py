@@ -2,11 +2,19 @@ import argparse
 import os
 from pathlib import Path
 
+from grass_scenes import DEFAULT_GRASS_SCENE, GRASS_SCENES, SUPPORTED_GRASS_SCENES, normalize_grass_scene
 from pets import DEFAULT_PET, HACHIWARE_MODE, MOMONGA_MODE, RAKKO_MODE, USAGI_MODE, resolve_pet
 from server import BADGE_PATH, render_badge
 
 
-def build_site(username: str, pet_spec: str, stage: int | None, output: Path) -> None:
+def build_site(
+    username: str,
+    pet_spec: str,
+    stage: int | None,
+    output: Path,
+    scene: str | None = None,
+) -> None:
+    resolved_scene = normalize_grass_scene(scene)
     pet = resolve_pet(pet_spec)
     hachiware_pet = resolve_pet(HACHIWARE_MODE)
     momonga_pet = resolve_pet(MOMONGA_MODE)
@@ -66,28 +74,36 @@ def build_site(username: str, pet_spec: str, stage: int | None, output: Path) ->
 
     grass_path = f"badges/{username}-grass-claude.svg"
     (output / grass_path).write_bytes(
-        render_badge(username, pet, "grass-claude", stage_override=stage)
+        render_badge(username, pet, "grass-claude", stage_override=stage, scene=resolved_scene)
     )
 
     hachiware_grass_path = f"badges/{username}-hachiware-grass-claude.svg"
     (output / hachiware_grass_path).write_bytes(
-        render_badge(username, hachiware_pet, "grass-claude", stage_override=stage)
+        render_badge(username, hachiware_pet, "grass-claude", stage_override=stage, scene=resolved_scene)
     )
 
     momonga_grass_path = f"badges/{username}-momonga-grass-claude.svg"
     (output / momonga_grass_path).write_bytes(
-        render_badge(username, momonga_pet, "grass-claude", stage_override=stage)
+        render_badge(username, momonga_pet, "grass-claude", stage_override=stage, scene=resolved_scene)
     )
 
     usagi_grass_path = f"badges/{username}-usagi-grass-claude.svg"
     (output / usagi_grass_path).write_bytes(
-        render_badge(username, usagi_pet, "grass-claude", stage_override=stage)
+        render_badge(username, usagi_pet, "grass-claude", stage_override=stage, scene=resolved_scene)
     )
 
     rakko_grass_path = f"badges/{username}-rakko-grass-claude.svg"
     (output / rakko_grass_path).write_bytes(
-        render_badge(username, rakko_pet, "grass-claude", stage_override=stage)
+        render_badge(username, rakko_pet, "grass-claude", stage_override=stage, scene=resolved_scene)
     )
+
+    scene_grass_paths: dict[str, str] = {}
+    for scene_key in GRASS_SCENES:
+        rel = f"badges/{username}-grass-{scene_key}.svg"
+        (output / rel).write_bytes(
+            render_badge(username, pet, "grass-claude", stage_override=stage, scene=scene_key)
+        )
+        scene_grass_paths[scene_key] = rel
 
     (output / "index.html").write_text(f"""<!doctype html>
 <html lang="en">
@@ -165,6 +181,24 @@ def build_site(username: str, pet_spec: str, stage: int | None, output: Path) ->
     <p hidden><label>Profile README Markdown<br><input readonly size="80"></label></p>
   </section>
   <section>
+    <h2>Grass Play-Space · Starry Meadow (별빛 제초 초원)</h2>
+    <a href="{scene_grass_paths['meadow']}"><img src="{scene_grass_paths['meadow']}" alt="Annual token activity in Starry Meadow for {username}"
+      style="max-width:100%;height:auto"></a>
+    <p hidden><label>Profile README Markdown<br><input readonly size="80"></label></p>
+  </section>
+  <section>
+    <h2>Grass Play-Space · Ramen Rou Alley (심야 라멘 로우)</h2>
+    <a href="{scene_grass_paths['ramen']}"><img src="{scene_grass_paths['ramen']}" alt="Annual token activity in Ramen Rou Alley for {username}"
+      style="max-width:100%;height:auto"></a>
+    <p hidden><label>Profile README Markdown<br><input readonly size="80"></label></p>
+  </section>
+  <section>
+    <h2>Grass Play-Space · Moonlit Sakura Cave (달빛 벚꽃 동굴)</h2>
+    <a href="{scene_grass_paths['sakura']}"><img src="{scene_grass_paths['sakura']}" alt="Annual token activity in Moonlit Sakura Cave for {username}"
+      style="max-width:100%;height:auto"></a>
+    <p hidden><label>Profile README Markdown<br><input readonly size="80"></label></p>
+  </section>
+  <section>
     <h2>7-Day Chiikawa Effort Report (D-7 ~ D-1)</h2>
     <a href="{chiikawa_path}"><img src="{chiikawa_path}" alt="7-day Chiikawa effort report for {username}"
       style="max-width:100%;height:auto"></a>
@@ -220,12 +254,18 @@ def main():
         default=(int(stage_env) if stage_env else None),
         help="Optional character stage override (1-5); defaults to automatic D-7..D-1 usage analysis.",
     )
+    parser.add_argument(
+        "--scene",
+        choices=SUPPORTED_GRASS_SCENES,
+        default=normalize_grass_scene(os.environ.get("TOKENPHAGE_GRASS_SCENE") or DEFAULT_GRASS_SCENE),
+        help="Grass play-space background scene (meadow, ramen, sakura, or camping).",
+    )
     parser.add_argument("--output", type=Path, default=Path("_site"))
     args = parser.parse_args()
     if not BADGE_PATH.fullmatch(f"/badge/{args.username}"):
         parser.error("Expected a GitHub username")
 
-    build_site(args.username, args.pet, args.stage, args.output)
+    build_site(args.username, args.pet, args.stage, args.output, scene=args.scene)
 
 
 if __name__ == "__main__":

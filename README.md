@@ -50,6 +50,21 @@ See [docs/CHIIKAWA_STAGES_GUIDE.md](docs/CHIIKAWA_STAGES_GUIDE.md), [docs/HACHIW
 
 ![Example usage card with walking 7-day Rakko stage](docs/previews/rakko-claude.svg)
 
+**Grass Play-Space Backgrounds** (`scene=meadow` / `ramen` / `sakura`, or `camping` for classic tent) let you swap the animated Chiikawa-world backdrop behind your walking character on any `grass-claude` badge:
+
+| Scene | Name | Description |
+| --- | --- | --- |
+| `meadow` *(default)* | **Starry Meadow** (`별빛 제초 초원`) | Twilight weeding meadow, Chiikawa's Muchauma house with chimney smoke, crescent moon & drifting fireflies |
+| `ramen` | **Ramen Rou Alley** (`심야 라멘 로우`) | Midnight Ramen Rou (`郎`) storefront with red noren curtain, glowing chochin lanterns & rising ramen steam |
+| `sakura` | **Moonlit Sakura Cave** (`달빛 벚꽃 동굴`) | Full moon, blooming night sakura trees, drifting petals & warm lantern-lit cave hideout |
+| `camping` | **Classic Tent** | Original upstream pixel-art camping tent backdrop |
+
+![Grass play-space backdrop: Starry Meadow with Chiikawa](docs/previews/grass-scene-meadow.svg)
+
+![Grass play-space backdrop: Midnight Ramen Rou Alley with Usagi](docs/previews/grass-scene-ramen.svg)
+
+![Grass play-space backdrop: Moonlit Sakura Cave with Hachiware](docs/previews/grass-scene-sakura.svg)
+
 **Annual activity heatmaps** (`grass-claude` / `hachiware-grass` / `momonga-grass` / `usagi-grass` / `rakko-grass`) show your selected character (Chiikawa, Hachiware, Momonga, Usagi, or Rakko LV.1–5) patrolling along the ground baseline above your heatmap.
 
 ![Example annual activity badge with Chiikawa and Hachiware walking together](docs/previews/chiikawa-grass.svg)
@@ -105,6 +120,7 @@ See [docs/CHIIKAWA_STAGES_GUIDE.md](docs/CHIIKAWA_STAGES_GUIDE.md), [docs/HACHIW
 | `TOKENPHAGE_USERNAME` | Set this if the TokenPhage username differs from the fork owner. |
 | `TOKENPHAGE_PET_URL` | Defaults to `chiikawa-stages` (auto `D-7 ~ D-1` LV.1–LV.5). Set to `hachiware-stages`, `momonga-stages`, `usagi-stages`, `rakko-stages`, `chiikawa-1`..`5`, `hachiware-1`..`5`, `momonga-1`..`5`, `usagi-1`..`5`, `rakko-1`..`5`, or any Codex Pets URL (`https://codex-pets.net/#/pets/rakko`). |
 | `TOKENPHAGE_STAGE` | Optional `1`–`5` to pin a specific stage while keeping live stats (`TOKENPHAGE_CHIIKAWA_STAGE` is also supported). |
+| `TOKENPHAGE_GRASS_SCENE` | Grass play-space backdrop: `meadow` (default), `ramen`, `sakura`, or `camping`. |
 
 ## Preview locally
 
@@ -124,6 +140,8 @@ Run the interactive local server with `python3 server.py` (`http://localhost:878
 - `/badge/YOUR_USERNAME?theme=grass-claude&pet=hachiware-stages`
 - `/badge/YOUR_USERNAME?theme=grass-claude&pet=momonga-stages`
 - `/badge/YOUR_USERNAME?theme=grass-claude&pet=usagi-stages`
+- `/badge/YOUR_USERNAME?theme=grass-claude&pet=usagi-stages&scene=ramen`
+- `/badge/YOUR_USERNAME?theme=grass-claude&pet=hachiware-stages&scene=sakura`
 - `/badge/YOUR_USERNAME?theme=rakko-grass` (or `?theme=grass-claude&pet=rakko-stages`)
 - `/badge/YOUR_USERNAME?theme=chiikawa`
 - `/badge/YOUR_USERNAME?theme=hachiware`
