@@ -86,8 +86,17 @@ def remove_chroma_green(image: Image.Image) -> Image.Image:
     max_rb = np.maximum(r, b)
     green_excess = g - max_rb
 
-    definite_bg = (green_excess > 45.0) & (g > 110.0)
-    definite_bg = ndimage.binary_opening(definite_bg, iterations=1) | (green_excess > 90.0)
+    raw_bg = (green_excess > 45.0) & (g > 110.0)
+    raw_bg = ndimage.binary_opening(raw_bg, iterations=1) | (green_excess > 90.0)
+    # Keep exterior border-connected green AND bright pure-chroma enclosed holes (g>200, green_excess>120),
+    # while protecting natural muted green accents (e.g. strawberry calyx leaves) inside the sprite!
+    labeled_bg, num_bg = ndimage.label(raw_bg)
+    border_labels = set(np.unique(np.concatenate([
+        labeled_bg[0, :], labeled_bg[-1, :], labeled_bg[:, 0], labeled_bg[:, -1],
+    ]))) - {0}
+    exterior_bg = np.isin(labeled_bg, list(border_labels))
+    pure_chroma_hole = (green_excess > 120.0) & (g > 200.0)
+    definite_bg = exterior_bg | pure_chroma_hole
 
     dist_from_bg = ndimage.distance_transform_edt(~definite_bg)
     edge_band = (~definite_bg) & (dist_from_bg <= 3.5)
