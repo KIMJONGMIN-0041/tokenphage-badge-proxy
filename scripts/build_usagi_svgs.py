@@ -71,10 +71,10 @@ STAGE_META = {
         "ko": "전설의 각성",
         "accent": "#ffd166",
         "glow": "#ffd166",
-        "fill_ratio": 0.76,
-        "y_offset": 4,
-        "walk_fill": 0.82,
-        "walk_y": 4,
+        "fill_ratio": 0.86,
+        "y_offset": 2,
+        "walk_fill": 0.86,
+        "walk_y": 2,
     },
 }
 
@@ -322,44 +322,62 @@ def stage_effects_svg(stage: int) -> tuple[str, str]:
         return back, front
 
     rays = []
-    for angle in range(0, 360, 30):
-        long_ray = angle % 60 == 0
-        y1 = 10 if long_ray else 16
-        y2 = 25 if long_ray else 27
-        color = "#ffd166" if long_ray else "#ff9f43"
-        width = "2.2" if long_ray else "1.6"
+    for angle in range(0, 360, 22):
+        long_ray = angle % 44 == 0
+        y1 = 6 if long_ray else 14
+        y2 = 24 if long_ray else 26
+        color = "#ffd166" if long_ray else ("#ff6b4a" if angle % 66 == 0 else "#ff9f43")
+        width = "2.5" if long_ray else "1.7"
         rays.append(
             f'      <line x1="90" y1="{y1}" x2="90" y2="{y2}" stroke="{color}" '
             f'stroke-width="{width}" stroke-linecap="round" transform="rotate({angle} 90 92)"/>'
         )
     rays_markup = "\n".join(rays)
     back = f"""
-    <circle cx="90" cy="92" r="76" fill="url(#usagiGlow5)" opacity="0.72">
-      <animate attributeName="r" values="70;80;70" dur="2.0s" repeatCount="indefinite"/>
-      <animate attributeName="opacity" values="0.56;0.82;0.56" dur="2.0s" repeatCount="indefinite"/>
+    <circle cx="90" cy="92" r="82" fill="url(#usagiGlow5)" opacity="0.82">
+      <animate attributeName="r" values="74;84;74" dur="1.6s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0.64;0.92;0.64" dur="1.6s" repeatCount="indefinite"/>
     </circle>
-    <g opacity="0.92">
-      <circle cx="90" cy="92" r="61" fill="none" stroke="#ffd166" stroke-width="2.4" stroke-dasharray="22 8 6 8"/>
-      <animateTransform attributeName="transform" type="rotate" from="0 90 92" to="360 90 92" dur="16s" repeatCount="indefinite"/>
+    <g opacity="0.95">
+      <circle cx="90" cy="92" r="66" fill="none" stroke="#ffd166" stroke-width="2.6" stroke-dasharray="24 7 6 7"/>
+      <animateTransform attributeName="transform" type="rotate" from="0 90 92" to="360 90 92" dur="12s" repeatCount="indefinite"/>
     </g>
-    <g opacity="0.88">
+    <g opacity="0.72">
+      <circle cx="90" cy="92" r="56" fill="none" stroke="#ff6b4a" stroke-width="1.8" stroke-dasharray="10 8 4 8"/>
+      <animateTransform attributeName="transform" type="rotate" from="360 90 92" to="0 90 92" dur="9s" repeatCount="indefinite"/>
+    </g>
+    <g opacity="0.92">
 {rays_markup}
-      <animateTransform attributeName="transform" type="rotate" from="360 90 92" to="0 90 92" dur="28s" repeatCount="indefinite"/>
+      <animateTransform attributeName="transform" type="rotate" from="360 90 92" to="0 90 92" dur="22s" repeatCount="indefinite"/>
     </g>"""
     front = """
     <g>
-      <path d="M27 36 L30 43 L37 46 L30 49 L27 56 L24 49 L17 46 L24 43 Z" fill="#ffd166">
-        <animate attributeName="opacity" values="0.3;1;0.3" dur="1.4s" repeatCount="indefinite"/>
+      <path d="M24 32 L27.5 40 L35.5 43.5 L27.5 47 L24 55 L20.5 47 L12.5 43.5 L20.5 40 Z" fill="#ffd166">
+        <animate attributeName="opacity" values="0.25;1;0.25" dur="1.1s" repeatCount="indefinite"/>
       </path>
-      <path d="M153 34 L156 41 L163 44 L156 47 L153 54 L150 47 L143 44 L150 41 Z" fill="#ffd166">
-        <animate attributeName="opacity" values="0.3;1;0.3" dur="1.4s" begin="0.7s" repeatCount="indefinite"/>
+      <path d="M156 30 L159.5 38 L167.5 41.5 L159.5 45 L156 53 L152.5 45 L144.5 41.5 L152.5 38 Z" fill="#fff2a6">
+        <animate attributeName="opacity" values="0.25;1;0.25" dur="1.1s" begin="0.55s" repeatCount="indefinite"/>
       </path>
-      <path d="M26 132 L28.2 137.2 L33.5 139.5 L28.2 141.8 L26 147 L23.8 141.8 L18.5 139.5 L23.8 137.2 Z" fill="#ff9f43">
-        <animate attributeName="opacity" values="0.25;1;0.25" dur="1.6s" begin="0.3s" repeatCount="indefinite"/>
+      <path d="M22 130 L24.8 136.2 L31 139 L24.8 141.8 L22 148 L19.2 141.8 L13 139 L19.2 136.2 Z" fill="#ff9f43">
+        <animate attributeName="opacity" values="0.2;1;0.2" dur="1.3s" begin="0.25s" repeatCount="indefinite"/>
       </path>
-      <path d="M154 130 L156.2 135.2 L161.5 137.5 L156.2 139.8 L154 145 L151.8 139.8 L146.5 137.5 L151.8 135.2 Z" fill="#ffb5c2">
-        <animate attributeName="opacity" values="0.25;1;0.25" dur="1.6s" begin="1.0s" repeatCount="indefinite"/>
+      <path d="M158 128 L160.8 134.2 L167 137 L160.8 139.8 L158 146 L155.2 139.8 L149 137 L155.2 134.2 Z" fill="#ff6b4a">
+        <animate attributeName="opacity" values="0.2;1;0.2" dur="1.3s" begin="0.8s" repeatCount="indefinite"/>
       </path>
+      <polyline points="20,78 27,85 22,90 29,98" fill="none" stroke="#fff099" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round">
+        <animate attributeName="opacity" values="0;1;0;0.8;0" dur="1.4s" repeatCount="indefinite"/>
+      </polyline>
+      <polyline points="160,76 153,84 158,89 151,97" fill="none" stroke="#ffd166" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round">
+        <animate attributeName="opacity" values="0;0.9;0;1;0" dur="1.4s" begin="0.7s" repeatCount="indefinite"/>
+      </polyline>
+      <circle cx="34" cy="122" r="2.6" fill="#ffd166">
+        <animate attributeName="opacity" values="0;1;0" dur="1.05s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="translate" values="0 14;-5 -24" dur="1.05s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="148" cy="118" r="2.8" fill="#ff6b4a">
+        <animate attributeName="opacity" values="0;1;0" dur="0.95s" begin="0.4s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="translate" values="0 14;5 -26" dur="0.95s" begin="0.4s" repeatCount="indefinite"/>
+      </circle>
     </g>"""
     return back, front
 
@@ -378,8 +396,9 @@ def render_stage_svg(stage: int, atlas_uri: str) -> str:
     elif stage == 5:
         grad = """
     <radialGradient id="usagiGlow5" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#fff0a6" stop-opacity="0.78"/>
-      <stop offset="48%" stop-color="#ff9f43" stop-opacity="0.45"/>
+      <stop offset="0%" stop-color="#fff6b8" stop-opacity="0.88"/>
+      <stop offset="40%" stop-color="#ffd166" stop-opacity="0.58"/>
+      <stop offset="72%" stop-color="#ff6b4a" stop-opacity="0.28"/>
       <stop offset="100%" stop-color="#29292c" stop-opacity="0"/>
     </radialGradient>"""
     else:
@@ -461,8 +480,9 @@ def build_showcase_svg(stage_atlas_uris: dict[int, str]) -> str:
       <stop offset="100%" stop-color="#29292c" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="usagiGlow5" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#fff0a6" stop-opacity="0.78"/>
-      <stop offset="48%" stop-color="#ff9f43" stop-opacity="0.45"/>
+      <stop offset="0%" stop-color="#fff6b8" stop-opacity="0.88"/>
+      <stop offset="40%" stop-color="#ffd166" stop-opacity="0.58"/>
+      <stop offset="72%" stop-color="#ff6b4a" stop-opacity="0.28"/>
       <stop offset="100%" stop-color="#29292c" stop-opacity="0"/>
     </radialGradient>
   </defs>

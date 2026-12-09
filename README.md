@@ -32,7 +32,7 @@ Your completed 7-day TokenPhage activity (`[-8:-1]`, excluding today's in-progre
 | **LV.2** | `25–44` | `WARMING UP` (워밍업) | Holding a warm mug & cheerful waddle | Holding a heart mug with rising steam & cozy sway | Signature cheek-cupping "Praise me!" charm pose (`귀여운 척 어필`) | Holding a terracotta mug & cheerful waddle | Holding his favorite whipped-cream sweet drink & cheerful waddle |
 | **LV.3** | `45–64` | `FOCUSED` (집중 코딩) | Glasses on, laptop coding & brisk study walk | Round glasses, rhythmic laptop typing & cyan sparkles | Canon red Kani (crab) headband hugging a peach (`카니 머리띠·간식`) | Round glasses, laptop coding & brisk study walk | Round glasses, laptop coding & brisk study walk |
 | **LV.4** | `65–81` | `OVERDRIVE` (풀파워 몰입) | Wielding the Sasumata with flames & charging run | Iconic **blue Sasumata** with electric sky-blue flames & aura ring | Dark Magical Demon-Wing Skull Wand & fang overdrive (`다크 매지컬 폭주`) | Canon **yellow-and-white explosive Subjugation Staff (討伐棒)** firing sparks & charging run | Canonical **engraved silver-steel broadsword** with flames & charging run |
-| **LV.5** | `82–100` | `AWAKENED` (전설의 각성) | Golden crown, cosmic halo & joyful prance | Crowned 8-frame animated **puking Hachiware** (`hachiware-svg`) with sky-blue halo & golden rays | Flying-squirrel full-spread mid-air glide & imp wings (`하늘다람쥐 활강`) | Crowned starry-eyed Usagi with golden sunburst halo & joyful prance | **Super Magical Phantom #1 Hunter** (silk top hat, crown, white half-mask, tuxedo, crimson-lined royal cape, broadsword, rose & double magic circles) |
+| **LV.5** | `82–100` | `AWAKENED` (전설의 각성) | Golden crown, cosmic halo & joyful prance | Crowned 8-frame animated **puking Hachiware** (`hachiware-svg`) with sky-blue halo & golden rays | Flying-squirrel full-spread mid-air glide & imp wings (`하늘다람쥐 활강`) | Jeweled crown, crimson-gold hero cape, blazing aura, lightning & twin-explosive Subjugation Staff (`최강 각성 야하!`) | **Super Magical Phantom #1 Hunter** (silk top hat, crown, white half-mask, tuxedo, crimson-lined royal cape, broadsword, rose & double magic circles) |
 
 See [docs/CHIIKAWA_STAGES_GUIDE.md](docs/CHIIKAWA_STAGES_GUIDE.md), [docs/HACHIWARE_STAGES_GUIDE.md](docs/HACHIWARE_STAGES_GUIDE.md), [docs/MOMONGA_STAGES_GUIDE.md](docs/MOMONGA_STAGES_GUIDE.md), [docs/USAGI_STAGES_GUIDE.md](docs/USAGI_STAGES_GUIDE.md), and [docs/RAKKO_STAGES_GUIDE.md](docs/RAKKO_STAGES_GUIDE.md) for the complete Korean design, SVG conversion pipeline, and code integration guides.
 
@@ -50,7 +50,7 @@ See [docs/CHIIKAWA_STAGES_GUIDE.md](docs/CHIIKAWA_STAGES_GUIDE.md), [docs/HACHIW
 
 ![Example usage card with walking 7-day Rakko stage](docs/previews/rakko-claude.svg)
 
-**Annual activity heatmaps** (`grass-claude` / `rakko-grass`) show **Chiikawa (LV.1–5) + Hachiware (`hachiware-svg`) walking together**, or Hachiware / Momonga / Usagi / Rakko LV.1–5 patrolling when selected.
+**Annual activity heatmaps** (`grass-claude` / `hachiware-grass` / `momonga-grass` / `usagi-grass` / `rakko-grass`) show your selected character (Chiikawa, Hachiware, Momonga, Usagi, or Rakko LV.1–5) patrolling along the ground baseline above your heatmap.
 
 ![Example annual activity badge with Chiikawa and Hachiware walking together](docs/previews/chiikawa-grass.svg)
 
@@ -88,6 +88,7 @@ See [docs/CHIIKAWA_STAGES_GUIDE.md](docs/CHIIKAWA_STAGES_GUIDE.md), [docs/HACHIW
 ![TokenPhage usage card (Rakko)](https://OWNER.github.io/REPOSITORY/badges/USERNAME-rakko-claude.svg)
 ![TokenPhage annual activity](https://OWNER.github.io/REPOSITORY/badges/USERNAME-grass-claude.svg)
 ![TokenPhage annual activity (Hachiware)](https://OWNER.github.io/REPOSITORY/badges/USERNAME-hachiware-grass-claude.svg)
+![TokenPhage annual activity (Momonga)](https://OWNER.github.io/REPOSITORY/badges/USERNAME-momonga-grass-claude.svg)
 ![TokenPhage annual activity (Usagi)](https://OWNER.github.io/REPOSITORY/badges/USERNAME-usagi-grass-claude.svg)
 ![TokenPhage annual activity (Rakko)](https://OWNER.github.io/REPOSITORY/badges/USERNAME-rakko-grass-claude.svg)
 ![TokenPhage 7-day Chiikawa report](https://OWNER.github.io/REPOSITORY/badges/USERNAME-chiikawa.svg)

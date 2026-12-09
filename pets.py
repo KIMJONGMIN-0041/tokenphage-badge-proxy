@@ -15,8 +15,6 @@ from chiikawa import (
     MOMONGA_MODE,
     USAGI_MODE,
     RAKKO_MODE,
-    is_local_hachiware_spec,
-    load_local_hachiware_atlas,
     parse_character_spec,
 )
 
@@ -29,9 +27,6 @@ def resolve_pet(spec):
     character, pinned_stage = parse_character_spec(spec)
     if character is not None:
         return (character, pinned_stage)
-    if is_local_hachiware_spec(spec):
-        name, uri, _cw, _ch, sheet_h = load_local_hachiware_atlas(compact=False)
-        return ("hachiware-classic", (name, uri, sheet_h))
     return ("codex", pet_atlas(pet_id(spec)))
 
 

@@ -74,6 +74,11 @@ def build_site(username: str, pet_spec: str, stage: int | None, output: Path) ->
         render_badge(username, hachiware_pet, "grass-claude", stage_override=stage)
     )
 
+    momonga_grass_path = f"badges/{username}-momonga-grass-claude.svg"
+    (output / momonga_grass_path).write_bytes(
+        render_badge(username, momonga_pet, "grass-claude", stage_override=stage)
+    )
+
     usagi_grass_path = f"badges/{username}-usagi-grass-claude.svg"
     (output / usagi_grass_path).write_bytes(
         render_badge(username, usagi_pet, "grass-claude", stage_override=stage)
@@ -130,7 +135,7 @@ def build_site(username: str, pet_spec: str, stage: int | None, output: Path) ->
     <p hidden><label>Profile README Markdown<br><input readonly size="80"></label></p>
   </section>
   <section>
-    <h2>Annual activity heatmap (Chiikawa + Hachiware walking)</h2>
+    <h2>Annual activity heatmap (Chiikawa · LV.1-5 walking)</h2>
     <a href="{grass_path}"><img src="{grass_path}" alt="Annual token activity for {username}"
       style="max-width:100%;height:auto"></a>
     <p hidden><label>Profile README Markdown<br><input readonly size="80"></label></p>
@@ -138,6 +143,12 @@ def build_site(username: str, pet_spec: str, stage: int | None, output: Path) ->
   <section class="hachiware">
     <h2>Annual activity heatmap (Hachiware · LV.1-5 sky-blue)</h2>
     <a href="{hachiware_grass_path}"><img src="{hachiware_grass_path}" alt="Annual token activity with Hachiware for {username}"
+      style="max-width:100%;height:auto"></a>
+    <p hidden><label>Profile README Markdown<br><input readonly size="80"></label></p>
+  </section>
+  <section>
+    <h2>Annual activity heatmap (Momonga · LV.1-5 walking)</h2>
+    <a href="{momonga_grass_path}"><img src="{momonga_grass_path}" alt="Annual token activity with Momonga for {username}"
       style="max-width:100%;height:auto"></a>
     <p hidden><label>Profile README Markdown<br><input readonly size="80"></label></p>
   </section>

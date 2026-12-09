@@ -10,11 +10,11 @@ from chiikawa import (
     analyze_weekly_from_claude,
     analyze_weekly_from_grass,
     build_chiikawa_grass_sprite,
-    build_hachiware_grass_sprite,
+    build_gliding_grass_sprite,
+    build_momonga_grass_sprite,
     build_rakko_grass_sprite,
     build_stage_svg_element,
     build_usagi_grass_sprite,
-    load_local_hachiware_atlas,
     render_weekly_card,
     stage_info_for,
 )
@@ -114,9 +114,9 @@ def runtime_hours(odometer):
 
 
 def _normalize_pet(pet):
-    """Accept either ('chiikawa'|'momonga'|'hachiware'|'rakko'|'hachiware-classic'|'codex', data) or legacy tuple."""
+    """Accept either ('chiikawa'|'momonga'|'hachiware'|'usagi'|'rakko'|'codex', data) or legacy tuple."""
     if isinstance(pet, tuple) and len(pet) == 2 and (
-        pet[0] in CHARACTERS or pet[0] in {"hachiware-classic", "codex"}
+        pet[0] in CHARACTERS or pet[0] == "codex"
     ):
         return pet
     return ("codex", pet)
@@ -142,9 +142,9 @@ def _apply_stage_override(effort: WeeklyEffort, stage_override: int | None) -> W
 def customize_svg(payload, pet, odometer, stage_override=None):
     pet_kind, pet_data = _normalize_pet(pet)
     effort = None
-    if pet_kind in CHARACTERS or pet_kind == "hachiware-classic":
+    if pet_kind in CHARACTERS:
         effort = analyze_weekly_from_claude(payload)
-        pinned = stage_override if stage_override is not None else (pet_data if pet_kind in CHARACTERS else None)
+        pinned = stage_override if stage_override is not None else pet_data
         effort = _apply_stage_override(effort, pinned)
 
     root = ET.fromstring(payload)
@@ -255,9 +255,9 @@ def customize_svg(payload, pet, odometer, stage_override=None):
 def customize_grass(payload, pet, stage_override=None):
     pet_kind, pet_data = _normalize_pet(pet)
     effort = None
-    if pet_kind in CHARACTERS or pet_kind == "hachiware-classic":
+    if pet_kind in CHARACTERS:
         effort = analyze_weekly_from_grass(payload)
-        pinned = stage_override if stage_override is not None else (pet_data if pet_kind in CHARACTERS else None)
+        pinned = stage_override if stage_override is not None else pet_data
         effort = _apply_stage_override(effort, pinned)
 
     root = ET.fromstring(payload)
@@ -291,7 +291,7 @@ def customize_grass(payload, pet, stage_override=None):
     if scene is None:
         raise ValueError("Missing grass scenery")
     walker = ET.SubElement(scene, svg_tag("g"))
-    travel_x = 205 if pet_kind == "chiikawa" else 265
+    travel_x = 265
     ET.SubElement(walker, svg_tag("animateTransform"), {
         "attributeName": "transform", "type": "translate",
         "values": f"0 0;0 0;{travel_x} 0;{travel_x} 0;0 0",
@@ -300,32 +300,20 @@ def customize_grass(payload, pet, stage_override=None):
     })
     original_colors = set()
     if pet_kind == "chiikawa":
-        # Both Chiikawa (walking current stage) AND Hachiware (hachiware-svg) walk together!
-        chiikawa_walker = build_chiikawa_grass_sprite(effort.stage, x=326, y=10, size=48)
-        hachiware_walker = build_hachiware_grass_sprite(x=380, y=8, width=48, height=52)
+        walker.set("id", CHARACTERS["chiikawa"].grass_id)
+        chiikawa_walker = build_chiikawa_grass_sprite(effort.stage, x=330, y=17, size=50)
         walker.append(chiikawa_walker)
-        walker.append(hachiware_walker)
         original_colors.update(chiikawa_walker.iter())
-        original_colors.update(hachiware_walker.iter())
 
         for label in card.findall(svg_tag("text")):
             if (label.text or "").startswith("@") and label.get("y") == "27":
                 label.set("y", "32")
                 break
         original_colors.update(add_level_tag(card, effort, x=68, y=4, character="chiikawa", compact=True))
-
-        pill = ET.SubElement(card, svg_tag("g"), {"id": "chiikawa-grass-stage"})
-        ET.SubElement(pill, svg_tag("rect"), {
-            "x": "19", "y": "14", "width": "42", "height": "42", "rx": "10",
-            "fill": "#2d2d33", "stroke": effort.info.accent, "stroke-width": "1.2",
-        })
-        mini = build_stage_svg_element(effort.stage, x=21, y=16, width=38, height=38, character="chiikawa")
-        pill.append(mini)
-        original_colors.update(pill.iter())
     elif pet_kind == "usagi":
         spec = CHARACTERS["usagi"]
-        info = stage_info_for(effort.stage, "usagi")
-        usagi_walker = build_usagi_grass_sprite(effort.stage, x=330, y=10, size=48)
+        walker.set("id", spec.grass_id)
+        usagi_walker = build_usagi_grass_sprite(effort.stage, x=330, y=16, size=50)
         walker.append(usagi_walker)
         original_colors.update(usagi_walker.iter())
 
@@ -334,19 +322,10 @@ def customize_grass(payload, pet, stage_override=None):
                 label.set("y", "32")
                 break
         original_colors.update(add_level_tag(card, effort, x=68, y=4, character="usagi", compact=True))
-
-        pill = ET.SubElement(card, svg_tag("g"), {"id": spec.grass_id})
-        ET.SubElement(pill, svg_tag("rect"), {
-            "x": "19", "y": "14", "width": "42", "height": "42", "rx": "10",
-            "fill": "#2d2d33", "stroke": info.accent, "stroke-width": "1.2",
-        })
-        mini = build_stage_svg_element(effort.stage, x=21, y=16, width=38, height=38, character="usagi")
-        pill.append(mini)
-        original_colors.update(pill.iter())
     elif pet_kind == "rakko":
         spec = CHARACTERS["rakko"]
-        info = stage_info_for(effort.stage, "rakko")
-        rakko_walker = build_rakko_grass_sprite(effort.stage, x=334, y=10, size=48)
+        walker.set("id", spec.grass_id)
+        rakko_walker = build_rakko_grass_sprite(effort.stage, x=334, y=17, size=50)
         walker.append(rakko_walker)
         original_colors.update(rakko_walker.iter())
 
@@ -355,45 +334,31 @@ def customize_grass(payload, pet, stage_override=None):
                 label.set("y", "32")
                 break
         original_colors.update(add_level_tag(card, effort, x=68, y=4, character="rakko", compact=True))
-
-        pill = ET.SubElement(card, svg_tag("g"), {"id": spec.grass_id})
-        ET.SubElement(pill, svg_tag("rect"), {
-            "x": "19", "y": "14", "width": "42", "height": "42", "rx": "10",
-            "fill": "#2d2d33", "stroke": info.accent, "stroke-width": "1.2",
-        })
-        mini = build_stage_svg_element(effort.stage, x=21, y=16, width=38, height=38, character="rakko")
-        pill.append(mini)
-        original_colors.update(pill.iter())
-    elif pet_kind in {"momonga", "hachiware"}:
-        spec = CHARACTERS[pet_kind]
-        info = stage_info_for(effort.stage, pet_kind)
-        char_walker = build_stage_svg_element(effort.stage, x=330, y=6, width=56, height=56, character=pet_kind)
-        walker.append(char_walker)
-        original_colors.update(char_walker.iter())
-
-        for label in card.findall(svg_tag("text")):
-            if (label.text or "").startswith("@") and label.get("y") == "27":
-                label.set("y", "32")
-                break
-        original_colors.update(add_level_tag(card, effort, x=68, y=4, character=pet_kind, compact=True))
-
-        pill = ET.SubElement(card, svg_tag("g"), {"id": spec.grass_id})
-        ET.SubElement(pill, svg_tag("rect"), {
-            "x": "19", "y": "14", "width": "42", "height": "42", "rx": "10",
-            "fill": "#2d2d33", "stroke": info.accent, "stroke-width": "1.2",
-        })
-        mini = build_stage_svg_element(effort.stage, x=21, y=16, width=38, height=38, character=pet_kind)
-        pill.append(mini)
-        original_colors.update(pill.iter())
-    elif pet_kind == "hachiware-classic":
-        hachiware_walker = build_hachiware_grass_sprite(x=334, y=10, width=48, height=52)
+    elif pet_kind == "hachiware":
+        spec = CHARACTERS["hachiware"]
+        walker.set("id", spec.grass_id)
+        hachiware_walker = build_gliding_grass_sprite(effort.stage, x=330, y=16, size=50, character="hachiware")
         walker.append(hachiware_walker)
         original_colors.update(hachiware_walker.iter())
+
         for label in card.findall(svg_tag("text")):
             if (label.text or "").startswith("@") and label.get("y") == "27":
                 label.set("y", "32")
                 break
-        original_colors.update(add_level_tag(card, effort, x=68, y=4, character="chiikawa", compact=True))
+        original_colors.update(add_level_tag(card, effort, x=68, y=4, character="hachiware", compact=True))
+    elif pet_kind == "momonga":
+        spec = CHARACTERS["momonga"]
+        walker.set("id", spec.grass_id)
+        momonga_walker = build_momonga_grass_sprite(x=330, y=13, width=48, height=52)
+        momonga_walker.set("id", f"momonga-stage-{effort.stage}")
+        walker.append(momonga_walker)
+        original_colors.update(momonga_walker.iter())
+
+        for label in card.findall(svg_tag("text")):
+            if (label.text or "").startswith("@") and label.get("y") == "27":
+                label.set("y", "32")
+                break
+        original_colors.update(add_level_tag(card, effort, x=68, y=4, character="momonga", compact=True))
     else:
         add_pet(walker, pet_data, 334, 12, 48, 52, grass_animation())
     return finish_card(root, card, width, original_colors, accent_color=accent)

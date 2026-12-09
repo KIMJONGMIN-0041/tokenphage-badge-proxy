@@ -8,6 +8,7 @@ import xml.etree.ElementTree as ET
 from chiikawa import (
     MOMONGA_MODE,
     MOMONGA_STAGES,
+    build_momonga_grass_sprite,
     build_stage_svg_element,
     effort_for_stage,
     parse_character_spec,
@@ -97,6 +98,14 @@ class MomongaTests(unittest.TestCase):
         self.assertIn("momonga-grass-stage", text_grass)
         self.assertIn("momonga-level-badge", text_grass)
         self.assertIn("momonga-stage-1", text_grass)
+        self.assertIn("viewBox=\"0 0 96 104\"", text_grass)
+
+        walker = build_momonga_grass_sprite(330, 9, 48, 52)
+        self.assertEqual(walker.tag, f"{{{SVG_NS}}}svg")
+        walker_xml = ET.tostring(walker, encoding="unicode")
+        # Verifies both run-right (row 2 -> -208) and run-left (row 1 -> -104) frames exist
+        self.assertIn("-208", walker_xml)
+        self.assertIn("-104", walker_xml)
 
     def test_weekly_card_dispatches_characters_cleanly(self):
         effort = effort_for_stage(4)

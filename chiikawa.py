@@ -19,6 +19,7 @@ ASSETS_ROOT = ROOT_DIR / "assets"
 ASSETS_DIR = ASSETS_ROOT / "chiikawa"
 ATLAS_DIR = ASSETS_DIR / "atlas"
 HACHIWARE_DIR = ASSETS_ROOT / "hachiware"
+MOMONGA_DIR = ASSETS_ROOT / "momonga"
 
 CHIIKAWA_MODE = "chiikawa-stages"
 MOMONGA_MODE = "momonga-stages"
@@ -340,12 +341,6 @@ def parse_rakko_spec(spec: str | None) -> tuple[bool, int | None]:
     return False, None
 
 
-def is_local_hachiware_spec(spec: str | None) -> bool:
-    if not spec:
-        return False
-    return spec.strip().lower() in {"hachiware-svg", "hachiware-local", "hachiware-classic"}
-
-
 def stage_from_score(score: int) -> int:
     clamped = max(0, min(100, int(score)))
     for stage in range(5, 0, -1):
@@ -497,21 +492,6 @@ def _load_stage_atlas_uri(stage: int, character: str = "chiikawa") -> str:
     return "data:image/webp;base64," + base64.b64encode(path.read_bytes()).decode("ascii")
 
 
-@lru_cache(maxsize=2)
-def load_local_hachiware_atlas(compact: bool = False) -> tuple[str, str, int, int, int]:
-    """Return (name, data_uri, cell_w, cell_h, sheet_h) for local Hachiware spritesheet."""
-    if compact:
-        path = HACHIWARE_DIR / "grass-sheet.webp"
-        if path.is_file():
-            uri = "data:image/webp;base64," + base64.b64encode(path.read_bytes()).decode("ascii")
-            return ("Hachiware", uri, 96, 104, 520)
-    path = HACHIWARE_DIR / "spritesheet.webp"
-    if not path.is_file():
-        raise FileNotFoundError(f"Missing local Hachiware spritesheet: {path}")
-    uri = "data:image/webp;base64," + base64.b64encode(path.read_bytes()).decode("ascii")
-    return ("Hachiware", uri, 192, 208, 1872)
-
-
 def build_stage_svg_element(
     stage: int,
     x: int | float,
@@ -538,7 +518,7 @@ def build_stage_grass_sprite(
     size: int | float = 48,
     character: str = "chiikawa",
 ) -> ET.Element:
-    """Build a synchronized grass-walking character stage sprite (pauses front, runs right/left)."""
+    """Build a synchronized grass-walking character stage sprite with stepping hop motion."""
     spec = get_character(character)
     stage = max(1, min(5, int(stage)))
     uri = _load_stage_atlas_uri(stage, character=spec.key)
@@ -555,15 +535,19 @@ def build_stage_grass_sprite(
     cycle_ms = GRASS_PHASE_MS[-1]
     values, times = [], []
     phases = (
-        (GRASS_PHASE_MS[0], GRASS_PHASE_MS[1], (0,)),
-        (GRASS_PHASE_MS[1], GRASS_PHASE_MS[2], (1, 2)),
-        (GRASS_PHASE_MS[2], GRASS_PHASE_MS[3], (0,)),
-        (GRASS_PHASE_MS[3], GRASS_PHASE_MS[4], (3, 4)),
+        (GRASS_PHASE_MS[0], GRASS_PHASE_MS[1], (0,), False),
+        (GRASS_PHASE_MS[1], GRASS_PHASE_MS[2], (1, 2), True),
+        (GRASS_PHASE_MS[2], GRASS_PHASE_MS[3], (0,), False),
+        (GRASS_PHASE_MS[3], GRASS_PHASE_MS[4], (3, 4), True),
     )
-    for start, end, seq in phases:
+    for start, end, seq, walking in phases:
         for step, ms in enumerate(range(start, end, 240)):
             frame = seq[step % len(seq)]
-            values.append(f"{-180 * frame} 0")
+            if walking:
+                dy = -3 if step % 2 == 0 else 0
+            else:
+                dy = 0
+            values.append(f"{-180 * frame} {dy}")
             times.append(f"{ms / cycle_ms:.8f}")
 
     ET.SubElement(image, _svg_tag("animateTransform"), {
@@ -572,6 +556,43 @@ def build_stage_grass_sprite(
         "dur": f"{cycle_ms}ms", "repeatCount": "indefinite",
     })
     return portrait
+
+
+def build_gliding_grass_sprite(
+    stage: int,
+    x: int | float,
+    y: int | float,
+    size: int | float = 52,
+    character: str = "momonga",
+) -> ET.Element:
+    """Build a synchronized gliding/hopping grass walker for characters without a 5-frame walk atlas."""
+    cycle_ms = GRASS_PHASE_MS[-1]
+    wrapper = ET.Element(_svg_tag("g"))
+    hop_values, hop_times = [], []
+    phases = (
+        (GRASS_PHASE_MS[0], GRASS_PHASE_MS[1], False),
+        (GRASS_PHASE_MS[1], GRASS_PHASE_MS[2], True),
+        (GRASS_PHASE_MS[2], GRASS_PHASE_MS[3], False),
+        (GRASS_PHASE_MS[3], GRASS_PHASE_MS[4], True),
+    )
+    for start, end, moving in phases:
+        for step, ms in enumerate(range(start, end, 280)):
+            if moving:
+                dy = "-2" if step % 2 == 0 else "0"
+            else:
+                dy = "0"
+            hop_values.append(f"0 {dy}")
+            hop_times.append(f"{ms / cycle_ms:.8f}")
+    hop_values.append("0 0")
+    hop_times.append("1.00000000")
+
+    ET.SubElement(wrapper, _svg_tag("animateTransform"), {
+        "attributeName": "transform", "type": "translate",
+        "values": ";".join(hop_values), "keyTimes": ";".join(hop_times),
+        "dur": f"{cycle_ms}ms", "repeatCount": "indefinite",
+    })
+    wrapper.append(build_stage_svg_element(stage, x=x, y=y, width=size, height=size, character=character))
+    return wrapper
 
 
 def build_chiikawa_grass_sprite(
@@ -604,15 +625,30 @@ def build_rakko_grass_sprite(
     return build_stage_grass_sprite(stage, x, y, size=size, character="rakko")
 
 
-def build_hachiware_grass_sprite(
+@lru_cache(maxsize=2)
+def load_local_momonga_atlas() -> tuple[str, str, int, int, int]:
+    """Return (name, data_uri, cell_w, cell_h, sheet_h) for compact local Momonga walking spritesheet."""
+    path = MOMONGA_DIR / "grass-sheet.webp"
+    if not path.is_file():
+        raise FileNotFoundError(f"Missing local Momonga grass spritesheet: {path}")
+    uri = "data:image/webp;base64," + base64.b64encode(path.read_bytes()).decode("ascii")
+    return ("Momonga", uri, 96, 104, 520)
+
+
+def build_momonga_grass_sprite(
     x: int | float,
     y: int | float,
     width: int | float = 48,
     height: int | float = 52,
 ) -> ET.Element:
-    """Build a compact walking+emoting Hachiware (hachiware-svg) sprite synchronized with GRASS_PHASE_MS."""
-    name, uri, cell_w, cell_h, sheet_h = load_local_hachiware_atlas(compact=True)
-    frame_counts = (6, 8, 8, 4, 5)  # idle, run right, run left, wave, jump
+    """Build a compact walking+emoting Momonga sprite synchronized with GRASS_PHASE_MS.
+
+    In Momonga's spritesheet:
+      row 0 = idle (7 frames), row 1 = run left (8 frames),
+      row 2 = run right (8 frames), row 3 = wave (4 frames), row 4 = jump (5 frames).
+    """
+    name, uri, cell_w, cell_h, sheet_h = load_local_momonga_atlas()
+    frame_counts = (7, 8, 8, 4, 5)
     portrait = ET.Element(_svg_tag("svg"), {
         "x": str(x), "y": str(y), "width": str(width), "height": str(height),
         "viewBox": f"0 0 {cell_w} {cell_h}", "overflow": "hidden",
@@ -628,9 +664,10 @@ def build_hachiware_grass_sprite(
     values, times = [], []
     for trip in range(trips):
         left_pause, right_pause = random.sample((0, 3, 4), 2)
-        phases = zip(GRASS_PHASE_MS, GRASS_PHASE_MS[1:], (left_pause, 1, right_pause, 2))
+        # Travel right uses row 2 (facing right); travel left uses row 1 (facing left).
+        phases = zip(GRASS_PHASE_MS, GRASS_PHASE_MS[1:], (left_pause, 2, right_pause, 1))
         for start, end, row in phases:
-            for frame, ms in enumerate(range(start, end, 260)):
+            for frame, ms in enumerate(range(start, end, 220)):
                 col = frame % frame_counts[row]
                 values.append(f"{-cell_w * col} {-cell_h * row}")
                 times.append(f"{(trip * cycle_ms + ms) / (trips * cycle_ms):.8f}")
@@ -638,7 +675,7 @@ def build_hachiware_grass_sprite(
     ET.SubElement(image, _svg_tag("animateTransform"), {
         "attributeName": "transform", "type": "translate", "calcMode": "discrete",
         "values": ";".join(values), "keyTimes": ";".join(times),
-        "dur": f"{trips * cycle_ms // 1000}s", "repeatCount": "indefinite",
+        "dur": f"{trips * cycle_ms}ms", "repeatCount": "indefinite",
     })
     return portrait
 
