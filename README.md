@@ -1,5 +1,10 @@
 # TokenPhage Badge Proxy (Chiikawa · Hachiware · Momonga · Usagi · Rakko LV.1–5)
 
+> **This fork:** the numbers come from two snapshots in [`tokenphage/`](tokenphage), not only from the TokenPhage API.
+> A PC job (04:00 KST) updates `badge-usage.json` and a Docker server job (03:55 KST) updates `server-usage.json`. Each update triggers the badge workflow.
+> [`local_usage.py`](local_usage.py) writes the combined totals, Top 5, 30-day bars, runtime and heatmap into the API badges before the character rendering below runs.
+> Without the two files the fork behaves like upstream.
+
 Show your TokenPhage usage in your GitHub profile README with animated badges hosted on your own GitHub Pages site. This project fetches your badge SVGs from the official TokenPhage API, analyzes your **previous 7 completed days (`D-7 ~ D-1`, excluding today)**, and renders animated **Chiikawa LV.1–LV.5**, **Hachiware LV.1–LV.5** ([`codex-pets.net/#/pets/hachiware-svg`](https://codex-pets.net/#/pets/hachiware-svg)), **Momonga LV.1–LV.5** ([`codex-pets.net/#/pets/momonga`](https://codex-pets.net/#/pets/momonga)), **Usagi LV.1–LV.5** ([`codex-pets.net/#/pets/usagi-spencer`](https://codex-pets.net/#/pets/usagi-spencer)), and **Rakko LV.1–LV.5** ([`codex-pets.net/#/pets/rakko`](https://codex-pets.net/#/pets/rakko)) badges. [Original TokenPhage badges](https://github.com/TOKENPHAGE/tokenphage-api)
 
 ## 7-Day Evolution Stages (LV.1–LV.5)

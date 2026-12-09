@@ -1,0 +1,695 @@
+{
+  "snapshotAt": "2026-12-09T18:46:05.001485+09:00",
+  "uncachedInputTokens": 94420705,
+  "outputTokens": 26015629,
+  "cacheWriteTokens": 27380534,
+  "cacheReadTokens": 8088351209,
+  "totalTokens": 147816868,
+  "modelTotals": [
+    {
+      "model": "gpt-6.2-sol",
+      "tokens": 42977411
+    },
+    {
+      "model": "gpt-6.2-astra",
+      "tokens": 37804194
+    },
+    {
+      "model": "claude-opus-5-5",
+      "tokens": 30137014
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "tokens": 12386242
+    },
+    {
+      "model": "gpt-5.4",
+      "tokens": 10768565
+    },
+    {
+      "model": "gpt-5.5",
+      "tokens": 7064473
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "tokens": 3530017
+    },
+    {
+      "model": "gemini-4-neon-high",
+      "tokens": 2685484
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "tokens": 463468
+    }
+  ],
+  "dailyTotals": {
+    "2026-03-27": 101349,
+    "2026-06-01": 3875220,
+    "2026-06-02": 167488,
+    "2026-06-07": 3854106,
+    "2026-06-08": 2770402,
+    "2026-06-12": 106273,
+    "2026-06-14": 526896,
+    "2026-06-15": 1609697,
+    "2026-06-16": 1872450,
+    "2026-06-17": 626867,
+    "2026-06-18": 765006,
+    "2026-06-19": 964302,
+    "2026-08-04": 173898,
+    "2026-08-06": 92535,
+    "2026-08-09": 326549,
+    "2026-11-05": 311022,
+    "2026-11-06": 1622337,
+    "2026-11-07": 2021631,
+    "2026-11-08": 1809191,
+    "2026-11-09": 2204273,
+    "2026-11-11": 356820,
+    "2026-11-12": 421524,
+    "2026-11-14": 532235,
+    "2026-11-15": 292893,
+    "2026-11-16": 667725,
+    "2026-11-17": 1376544,
+    "2026-11-18": 2331304,
+    "2026-11-19": 1947043,
+    "2026-11-20": 1969792,
+    "2026-11-22": 1273224,
+    "2026-11-23": 2201715,
+    "2026-11-24": 821822,
+    "2026-11-25": 10507617,
+    "2026-11-26": 3019089,
+    "2026-11-27": 1746693,
+    "2026-11-29": 3323429,
+    "2026-11-30": 9921978,
+    "2026-12-01": 10106465,
+    "2026-12-02": 15200543,
+    "2026-12-03": 18985502,
+    "2026-12-04": 7800274,
+    "2026-12-05": 5733932,
+    "2026-12-06": 6552719,
+    "2026-12-07": 5638229,
+    "2026-12-08": 6495432,
+    "2026-12-09": 2790833
+  },
+  "sourceTotals": {
+    "antigravity": {
+      "totalTokens": 2685484,
+      "cacheReadTokens": 77704711
+    },
+    "claude": {
+      "totalTokens": 34130499,
+      "cacheReadTokens": 1113128930
+    },
+    "codex": {
+      "totalTokens": 111000885,
+      "cacheReadTokens": 6897517568
+    }
+  },
+  "records": [
+    {
+      "date": "2026-03-27",
+      "source": "codex",
+      "model": "gpt-5.4",
+      "inputTok": 92167,
+      "outputTok": 9182,
+      "cacheReadTok": 378240,
+      "cacheCreateTok": 0
+    },
+    {
+      "date": "2026-06-01",
+      "source": "codex",
+      "model": "gpt-5.4",
+      "inputTok": 3774480,
+      "outputTok": 100740,
+      "cacheReadTok": 6558464,
+      "cacheCreateTok": 0
+    },
+    {
+      "date": "2026-06-02",
+      "source": "codex",
+      "model": "gpt-5.4",
+      "inputTok": 153776,
+      "outputTok": 13712,
+      "cacheReadTok": 1103744,
+      "cacheCreateTok": 0
+    },
+    {
+      "date": "2026-06-07",
+      "source": "codex",
+      "model": "gpt-5.4",
+      "inputTok": 3622761,
+      "outputTok": 231345,
+      "cacheReadTok": 47626752,
+      "cacheCreateTok": 0
+    },
+    {
+      "date": "2026-06-08",
+      "source": "codex",
+      "model": "gpt-5.4",
+      "inputTok": 2550206,
+      "outputTok": 220196,
+      "cacheReadTok": 45214080,
+      "cacheCreateTok": 0
+    },
+    {
+      "date": "2026-06-12",
+      "source": "codex",
+      "model": "gpt-5.5",
+      "inputTok": 104096,
+      "outputTok": 2177,
+      "cacheReadTok": 110848,
+      "cacheCreateTok": 0
+    },
+    {
+      "date": "2026-06-14",
+      "source": "codex",
+      "model": "gpt-5.5",
+      "inputTok": 467128,
+      "outputTok": 59768,
+      "cacheReadTok": 6601472,
+      "cacheCreateTok": 0
+    },
+    {
+      "date": "2026-06-15",
+      "source": "codex",
+      "model": "gpt-5.5",
+      "inputTok": 1489289,
+      "outputTok": 120408,
+      "cacheReadTok": 29020544,
+      "cacheCreateTok": 0
+    },
+    {
+      "date": "2026-06-16",
+      "source": "codex",
+      "model": "gpt-5.5",
+      "inputTok": 1771988,
+      "outputTok": 100462,
+      "cacheReadTok": 20408960,
+      "cacheCreateTok": 0
+    },
+    {
+      "date": "2026-06-17",
+      "source": "codex",
+      "model": "gpt-5.5",
+      "inputTok": 612339,
+      "outputTok": 14528,
+      "cacheReadTok": 1134976,
+      "cacheCreateTok": 0
+    },
+    {
+      "date": "2026-06-18",
+      "source": "codex",
+      "model": "gpt-5.5",
+      "inputTok": 742684,
+      "outputTok": 22322,
+      "cacheReadTok": 4826752,
+      "cacheCreateTok": 0
+    },
+    {
+      "date": "2026-06-19",
+      "source": "codex",
+      "model": "gpt-5.5",
+      "inputTok": 915815,
+      "outputTok": 48487,
+      "cacheReadTok": 8323584,
+      "cacheCreateTok": 0
+    },
+    {
+      "date": "2026-08-04",
+      "source": "codex",
+      "model": "gpt-5.5",
+      "inputTok": 163596,
+      "outputTok": 10302,
+      "cacheReadTok": 563712,
+      "cacheCreateTok": 0
+    },
+    {
+      "date": "2026-08-06",
+      "source": "codex",
+      "model": "gpt-5.5",
+      "inputTok": 89856,
+      "outputTok": 2679,
+      "cacheReadTok": 572032,
+      "cacheCreateTok": 0
+    },
+    {
+      "date": "2026-08-09",
+      "source": "codex",
+      "model": "gpt-5.5",
+      "inputTok": 291794,
+      "outputTok": 34755,
+      "cacheReadTok": 8630656,
+      "cacheCreateTok": 0
+    },
+    {
+      "date": "2026-11-05",
+      "source": "codex",
+      "model": "gpt-6.1-sol",
+      "inputTok": 238181,
+      "outputTok": 72841,
+      "cacheReadTok": 8748032,
+      "cacheCreateTok": 0
+    },
+    {
+      "date": "2026-11-06",
+      "source": "codex",
+      "model": "gpt-6.1-sol",
+      "inputTok": 1103593,
+      "outputTok": 518744,
+      "cacheReadTok": 71061376,
+      "cacheCreateTok": 0
+    },
+    {
+      "date": "2026-11-07",
+      "source": "codex",
+      "model": "gpt-6.1-sol",
+      "inputTok": 1295210,
+      "outputTok": 726421,
+      "cacheReadTok": 97892608,
+      "cacheCreateTok": 0
+    },
+    {
+      "date": "2026-11-08",
+      "source": "codex",
+      "model": "gpt-6.1-sol",
+      "inputTok": 1199908,
+      "outputTok": 609283,
+      "cacheReadTok": 95702272,
+      "cacheCreateTok": 0
+    },
+    {
+      "date": "2026-11-09",
+      "source": "codex",
+      "model": "gpt-6.1-sol",
+      "inputTok": 1415765,
+      "outputTok": 788508,
+      "cacheReadTok": 109607808,
+      "cacheCreateTok": 0
+    },
+    {
+      "date": "2026-11-11",
+      "source": "codex",
+      "model": "gpt-6.1-sol",
+      "inputTok": 257693,
+      "outputTok": 99127,
+      "cacheReadTok": 12891264,
+      "cacheCreateTok": 0
+    },
+    {
+      "date": "2026-11-12",
+      "source": "codex",
+      "model": "gpt-6.1-sol",
+      "inputTok": 315612,
+      "outputTok": 105912,
+      "cacheReadTok": 13621120,
+      "cacheCreateTok": 0
+    },
+    {
+      "date": "2026-11-14",
+      "source": "codex",
+      "model": "gpt-6.1-sol",
+      "inputTok": 434788,
+      "outputTok": 97447,
+      "cacheReadTok": 12921600,
+      "cacheCreateTok": 0
+    },
+    {
+      "date": "2026-11-15",
+      "source": "codex",
+      "model": "gpt-6.1-sol",
+      "inputTok": 269948,
+      "outputTok": 22945,
+      "cacheReadTok": 2834432,
+      "cacheCreateTok": 0
+    },
+    {
+      "date": "2026-11-16",
+      "source": "codex",
+      "model": "gpt-6.1-sol",
+      "inputTok": 492410,
+      "outputTok": 175315,
+      "cacheReadTok": 21904512,
+      "cacheCreateTok": 0
+    },
+    {
+      "date": "2026-11-17",
+      "source": "codex",
+      "model": "gpt-6.1-sol",
+      "inputTok": 980174,
+      "outputTok": 396370,
+      "cacheReadTok": 45445376,
+      "cacheCreateTok": 0
+    },
+    {
+      "date": "2026-11-18",
+      "source": "codex",
+      "model": "gpt-6.1-sol",
+      "inputTok": 645325,
+      "outputTok": 124722,
+      "cacheReadTok": 13247744,
+      "cacheCreateTok": 0
+    },
+    {
+      "date": "2026-11-18",
+      "source": "codex",
+      "model": "gpt-6.2-sol",
+      "inputTok": 1410141,
+      "outputTok": 151116,
+      "cacheReadTok": 44612096,
+      "cacheCreateTok": 0
+    },
+    {
+      "date": "2026-11-19",
+      "source": "codex",
+      "model": "gpt-6.2-sol",
+      "inputTok": 1871974,
+      "outputTok": 75069,
+      "cacheReadTok": 26594176,
+      "cacheCreateTok": 0
+    },
+    {
+      "date": "2026-11-20",
+      "source": "codex",
+      "model": "gpt-6.2-sol",
+      "inputTok": 1780552,
+      "outputTok": 189240,
+      "cacheReadTok": 46080640,
+      "cacheCreateTok": 0
+    },
+    {
+      "date": "2026-11-22",
+      "source": "codex",
+      "model": "gpt-6.2-sol",
+      "inputTok": 1191255,
+      "outputTok": 81969,
+      "cacheReadTok": 35796864,
+      "cacheCreateTok": 0
+    },
+    {
+      "date": "2026-11-23",
+      "source": "codex",
+      "model": "gpt-6.2-sol",
+      "inputTok": 1971982,
+      "outputTok": 229733,
+      "cacheReadTok": 69603712,
+      "cacheCreateTok": 0
+    },
+    {
+      "date": "2026-11-24",
+      "source": "codex",
+      "model": "gpt-6.2-astra",
+      "inputTok": 87711,
+      "outputTok": 10761,
+      "cacheReadTok": 1009920,
+      "cacheCreateTok": 0
+    },
+    {
+      "date": "2026-11-24",
+      "source": "codex",
+      "model": "gpt-6.2-sol",
+      "inputTok": 704417,
+      "outputTok": 18933,
+      "cacheReadTok": 7546368,
+      "cacheCreateTok": 0
+    },
+    {
+      "date": "2026-11-25",
+      "source": "codex",
+      "model": "gpt-6.2-astra",
+      "inputTok": 2814221,
+      "outputTok": 963637,
+      "cacheReadTok": 579403520,
+      "cacheCreateTok": 0
+    },
+    {
+      "date": "2026-11-25",
+      "source": "codex",
+      "model": "gpt-6.2-sol",
+      "inputTok": 5422887,
+      "outputTok": 1306872,
+      "cacheReadTok": 541303424,
+      "cacheCreateTok": 0
+    },
+    {
+      "date": "2026-11-26",
+      "source": "codex",
+      "model": "gpt-6.2-astra",
+      "inputTok": 350660,
+      "outputTok": 17635,
+      "cacheReadTok": 3936256,
+      "cacheCreateTok": 0
+    },
+    {
+      "date": "2026-11-26",
+      "source": "codex",
+      "model": "gpt-6.2-sol",
+      "inputTok": 2234451,
+      "outputTok": 416343,
+      "cacheReadTok": 193268608,
+      "cacheCreateTok": 0
+    },
+    {
+      "date": "2026-11-27",
+      "source": "codex",
+      "model": "gpt-6.2-sol",
+      "inputTok": 1649054,
+      "outputTok": 97639,
+      "cacheReadTok": 51061120,
+      "cacheCreateTok": 0
+    },
+    {
+      "date": "2026-11-29",
+      "source": "codex",
+      "model": "gpt-6.2-sol",
+      "inputTok": 2716307,
+      "outputTok": 607122,
+      "cacheReadTok": 323914624,
+      "cacheCreateTok": 0
+    },
+    {
+      "date": "2026-11-30",
+      "source": "codex",
+      "model": "gpt-6.2-sol",
+      "inputTok": 8527256,
+      "outputTok": 1394722,
+      "cacheReadTok": 632361472,
+      "cacheCreateTok": 0
+    },
+    {
+      "date": "2026-12-01",
+      "source": "codex",
+      "model": "gpt-6.2-astra",
+      "inputTok": 1093702,
+      "outputTok": 231319,
+      "cacheReadTok": 60202368,
+      "cacheCreateTok": 0
+    },
+    {
+      "date": "2026-12-01",
+      "source": "codex",
+      "model": "gpt-6.2-sol",
+      "inputTok": 7480391,
+      "outputTok": 1301053,
+      "cacheReadTok": 516137600,
+      "cacheCreateTok": 0
+    },
+    {
+      "date": "2026-12-02",
+      "source": "claude",
+      "model": "claude-opus-5-5",
+      "inputTok": 511,
+      "outputTok": 221841,
+      "cacheReadTok": 59522996,
+      "cacheCreateTok": 789236
+    },
+    {
+      "date": "2026-12-02",
+      "source": "codex",
+      "model": "gpt-6.2-astra",
+      "inputTok": 10980125,
+      "outputTok": 3139304,
+      "cacheReadTok": 1222156160,
+      "cacheCreateTok": 0
+    },
+    {
+      "date": "2026-12-02",
+      "source": "codex",
+      "model": "gpt-6.2-sol",
+      "inputTok": 66788,
+      "outputTok": 2738,
+      "cacheReadTok": 245760,
+      "cacheCreateTok": 0
+    },
+    {
+      "date": "2026-12-03",
+      "source": "claude",
+      "model": "claude-haiku-5-5",
+      "inputTok": 8,
+      "outputTok": 3263,
+      "cacheReadTok": 19051,
+      "cacheCreateTok": 16978
+    },
+    {
+      "date": "2026-12-03",
+      "source": "claude",
+      "model": "claude-opus-5-5",
+      "inputTok": 1098,
+      "outputTok": 560052,
+      "cacheReadTok": 113939951,
+      "cacheCreateTok": 1499285
+    },
+    {
+      "date": "2026-12-03",
+      "source": "codex",
+      "model": "gpt-6.2-astra",
+      "inputTok": 13218421,
+      "outputTok": 3608990,
+      "cacheReadTok": 1671132288,
+      "cacheCreateTok": 0
+    },
+    {
+      "date": "2026-12-03",
+      "source": "codex",
+      "model": "gpt-6.2-sol",
+      "inputTok": 71431,
+      "outputTok": 5976,
+      "cacheReadTok": 434432,
+      "cacheCreateTok": 0
+    },
+    {
+      "date": "2026-12-04",
+      "source": "claude",
+      "model": "claude-haiku-5-5",
+      "inputTok": 10,
+      "outputTok": 6361,
+      "cacheReadTok": 64201,
+      "cacheCreateTok": 47497
+    },
+    {
+      "date": "2026-12-04",
+      "source": "claude",
+      "model": "claude-opus-5-5",
+      "inputTok": 2720,
+      "outputTok": 1220499,
+      "cacheReadTok": 194204371,
+      "cacheCreateTok": 5235479
+    },
+    {
+      "date": "2026-12-04",
+      "source": "codex",
+      "model": "gpt-6.2-astra",
+      "inputTok": 938446,
+      "outputTok": 349262,
+      "cacheReadTok": 183763200,
+      "cacheCreateTok": 0
+    },
+    {
+      "date": "2026-12-05",
+      "source": "claude",
+      "model": "claude-opus-5-5",
+      "inputTok": 1151,
+      "outputTok": 823238,
+      "cacheReadTok": 100447065,
+      "cacheCreateTok": 3305684
+    },
+    {
+      "date": "2026-12-05",
+      "source": "claude",
+      "model": "claude-sonnet-5-5",
+      "inputTok": 276,
+      "outputTok": 77588,
+      "cacheReadTok": 10947026,
+      "cacheCreateTok": 1525995
+    },
+    {
+      "date": "2026-12-06",
+      "source": "antigravity",
+      "model": "gemini-4-neon-high",
+      "inputTok": 598446,
+      "outputTok": 149467,
+      "cacheReadTok": 18442633,
+      "cacheCreateTok": 0
+    },
+    {
+      "date": "2026-12-06",
+      "source": "claude",
+      "model": "claude-haiku-5-5",
+      "inputTok": 10,
+      "outputTok": 20450,
+      "cacheReadTok": 154097,
+      "cacheCreateTok": 107409
+    },
+    {
+      "date": "2026-12-06",
+      "source": "claude",
+      "model": "claude-opus-5-5",
+      "inputTok": 1299,
+      "outputTok": 689871,
+      "cacheReadTok": 115570675,
+      "cacheCreateTok": 3059609
+    },
+    {
+      "date": "2026-12-06",
+      "source": "claude",
+      "model": "claude-sonnet-5-5",
+      "inputTok": 440,
+      "outputTok": 83537,
+      "cacheReadTok": 14712581,
+      "cacheCreateTok": 1842181
+    },
+    {
+      "date": "2026-12-07",
+      "source": "antigravity",
+      "model": "gemini-4-neon-high",
+      "inputTok": 1737342,
+      "outputTok": 200229,
+      "cacheReadTok": 59262078,
+      "cacheCreateTok": 0
+    },
+    {
+      "date": "2026-12-07",
+      "source": "claude",
+      "model": "claude-haiku-5-5",
+      "inputTok": 18,
+      "outputTok": 20962,
+      "cacheReadTok": 250542,
+      "cacheCreateTok": 171043
+    },
+    {
+      "date": "2026-12-07",
+      "source": "claude",
+      "model": "claude-opus-5-5",
+      "inputTok": 831,
+      "outputTok": 619699,
+      "cacheReadTok": 107112956,
+      "cacheCreateTok": 2888105
+    },
+    {
+      "date": "2026-12-08",
+      "source": "claude",
+      "model": "claude-haiku-5-5",
+      "inputTok": 8,
+      "outputTok": 9206,
+      "cacheReadTok": 8279,
+      "cacheCreateTok": 60245
+    },
+    {
+      "date": "2026-12-08",
+      "source": "claude",
+      "model": "claude-opus-5-5",
+      "inputTok": 2414,
+      "outputTok": 1706479,
+      "cacheReadTok": 298473675,
+      "cacheCreateTok": 4717080
+    },
+    {
+      "date": "2026-12-09",
+      "source": "claude",
+      "model": "claude-opus-5-5",
+      "inputTok": 1369,
+      "outputTok": 674756,
+      "cacheReadTok": 97701464,
+      "cacheCreateTok": 2114708
+    }
+  ]
+}

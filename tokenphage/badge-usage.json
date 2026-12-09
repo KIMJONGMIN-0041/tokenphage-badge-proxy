@@ -1,0 +1,158 @@
+{
+  "collectedDate": "2026-12-09",
+  "collectedAt": "2026-12-08T19:00:17.978Z",
+  "pcCodexTokens": 24322268040,
+  "pcClaudeTokens": 4370792008,
+  "pcAntigravityTokens": 586869708,
+  "antigravityTokens": 26481064,
+  "topModels": [
+    {
+      "model": "gpt-6.1-sol",
+      "tokens": 385465910
+    },
+    {
+      "model": "codex-auto-review",
+      "tokens": 149169344
+    },
+    {
+      "model": "claude-opus-5-5",
+      "tokens": 143954801
+    },
+    {
+      "model": "gpt-5.6-sol",
+      "tokens": 140271321
+    },
+    {
+      "model": "gpt-5.5",
+      "tokens": 60227689
+    }
+  ],
+  "modelTotals": [
+    {
+      "model": "gpt-6.1-sol",
+      "tokens": 385465910
+    },
+    {
+      "model": "codex-auto-review",
+      "tokens": 149169344
+    },
+    {
+      "model": "claude-opus-5-5",
+      "tokens": 143954801
+    },
+    {
+      "model": "gpt-5.6-sol",
+      "tokens": 140271321
+    },
+    {
+      "model": "gpt-5.5",
+      "tokens": 60227689
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "tokens": 36586295
+    },
+    {
+      "model": "gpt-6-sol",
+      "tokens": 24310419
+    },
+    {
+      "model": "gpt-6-astra",
+      "tokens": 21773401
+    },
+    {
+      "model": "gemini-4-neon-xhigh",
+      "tokens": 14942358
+    },
+    {
+      "model": "gemini-4-neon-high",
+      "tokens": 8440238
+    },
+    {
+      "model": "gpt-6.2-astra",
+      "tokens": 4546560
+    },
+    {
+      "model": "gpt-6.1-terra",
+      "tokens": 3601074
+    },
+    {
+      "model": "gpt-5.3-codex",
+      "tokens": 2750022
+    },
+    {
+      "model": "gpt-5.6-terra",
+      "tokens": 2631425
+    },
+    {
+      "model": "gemini-4-hydrogen-tiered-xhigh",
+      "tokens": 2410314
+    },
+    {
+      "model": "claude-fable-5-2",
+      "tokens": 1569778
+    },
+    {
+      "model": "gpt-5.4",
+      "tokens": 1432124
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "tokens": 1270644
+    },
+    {
+      "model": "gpt-6-luna",
+      "tokens": 435798
+    },
+    {
+      "model": "claude-opus-5-5-medium",
+      "tokens": 385511
+    },
+    {
+      "model": "claude-opus-5-5-high",
+      "tokens": 302643
+    },
+    {
+      "model": "gpt-5.6-luna",
+      "tokens": 74658
+    }
+  ],
+  "inputTokens": 29142614901,
+  "cacheReadTokens": 28273377429,
+  "leadingModelCacheReadTokens": 15765941632,
+  "cacheHitRate": 0.9701729760711976,
+  "dailyTokens": [
+    8974944,
+    8710453,
+    7016092,
+    106216,
+    6683670,
+    1916470,
+    18494014,
+    16986776,
+    16757027,
+    7259060,
+    8207854,
+    4909707,
+    6498520,
+    7289341,
+    2077357,
+    3991641,
+    2860414,
+    707520,
+    0,
+    2924234,
+    14801164,
+    11111678,
+    14480049,
+    6918934,
+    10534410,
+    3565751,
+    10247577,
+    14736855,
+    23430882,
+    1919673
+  ],
+  "pcAgentRuntimeMs": 5195438530,
+  "pcAntigravityRuntimeMs": 110391098
+}

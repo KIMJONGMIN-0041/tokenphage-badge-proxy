@@ -44,6 +44,8 @@ from urllib.parse import parse_qs, urlsplit
 from urllib.request import Request, urlopen
 import xml.etree.ElementTree as ET
 
+import local_usage
+
 SVG = "http://www.w3.org/2000/svg"
 ET.register_namespace("", SVG)
 ET.register_namespace("xlink", "http://www.w3.org/1999/xlink")
@@ -425,6 +427,13 @@ def finish_card(root, card, width, original_colors, accent_color=PURPLE):
 
 
 def fetch_badge(username, theme):
+    payload = fetch_api_badge(username, theme)
+    # This fork: overlay the PC and server snapshots in tokenphage/ (see local_usage.py).
+    usage = local_usage.load_usage()
+    return payload if usage is None else local_usage.localize(username, theme, payload, usage)
+
+
+def fetch_api_badge(username, theme):
     upstream = f"https://api.tokenphage.com/badge/{username}?theme={theme}&mode=dark"
     request = Request(upstream, headers={
         "Accept": "image/svg+xml",
