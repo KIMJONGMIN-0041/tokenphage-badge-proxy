@@ -85,6 +85,34 @@ class ChiikawaTests(unittest.TestCase):
         self.assertEqual(score_weekly_levels([2, 2, 1, 2, 3, 3, 5]).stage, 4)
         self.assertEqual(score_weekly_levels([4, 4, 5, 4, 5, 5, 4]).stage, 5)
 
+    def test_level_up_plan_and_progress_rendering(self):
+        # LV.4 Thrillcrazyer profile: 66/100 -> needs +16pt (82pt) for LV.5 via 3 L5 days
+        e4 = score_weekly_levels([2, 2, 1, 2, 3, 3, 5])
+        self.assertEqual(e4.stage, 4)
+        self.assertEqual(e4.level_up_plan(), (16, 3, "L5"))
+
+        # LV.1 inactive profile: 0/100 -> needs +25pt for LV.2 via L3+ days
+        e1 = score_weekly_levels([0, 0, 0, 0, 0, 0, 0])
+        plan1 = e1.level_up_plan()
+        self.assertIsNotNone(plan1)
+        self.assertEqual(plan1[0], 25)
+        self.assertEqual(plan1[2], "L3+")
+        self.assertGreaterEqual(plan1[1], 1)
+
+        # LV.5 MAX profile -> None
+        e5 = score_weekly_levels([4, 4, 5, 4, 5, 5, 4])
+        self.assertIsNone(e5.level_up_plan())
+
+        # Verify SVG includes level-progress group and concrete next-level hint
+        card_lv4 = render_chiikawa_weekly_card("tester", e4, BADGE_FONT).decode("utf-8")
+        self.assertIn("chiikawa-level-progress", card_lv4)
+        self.assertIn("+16pt → LV.5 (3 L5 days)", card_lv4)
+        self.assertIn("NEXT: LV.5 (82pt)", card_lv4)
+        self.assertIn("+16pt · 3 more L5 days", card_lv4)
+
+        card_lv5 = render_chiikawa_weekly_card("tester", e5, BADGE_FONT).decode("utf-8")
+        self.assertIn("MAX (92/100)", card_lv5)
+
     def test_excludes_today_uses_minus_8_to_minus_1(self):
         # 22 prior days (L1), 7 completed days D-7..D-1 (all L5), and today (L0) which MUST be excluded.
         claude_bars = [(3, "#3a1e10")] * 22 + [(28, "#ffb38d")] * 7 + [(1, "#1e293b")]

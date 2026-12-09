@@ -218,6 +218,43 @@ class WeeklyEffort:
             return None
         return max(0, STAGES[self.stage + 1].min_score - self.score)
 
+    @property
+    def next_stage_target(self) -> int:
+        if self.stage >= 5:
+            return 100
+        return STAGES[self.stage + 1].min_score
+
+    def level_up_plan(self) -> tuple[int, int, str] | None:
+        """Estimate minimum days to upgrade in the 7-day window to reach the next stage.
+
+        Returns (points_needed, days_needed, target_level_label) or None at LV.5.
+        """
+        if self.stage >= 5:
+            return None
+        target_score = STAGES[self.stage + 1].min_score
+        gap = max(1, target_score - self.score)
+        sim_target = 3 if self.stage <= 2 else 5
+        sim_label = "L3+" if sim_target == 3 else "L5"
+        levels = sorted(self.daily_levels)
+        for days in range(1, 8):
+            trial = list(levels)
+            changed = 0
+            for idx in range(len(trial)):
+                if changed >= days:
+                    break
+                if trial[idx] < sim_target:
+                    trial[idx] = sim_target
+                    changed += 1
+            if score_weekly_levels(trial).score >= target_score:
+                return (gap, days, sim_label)
+        for days in range(1, 8):
+            trial = list(levels)
+            for idx in range(min(days, len(trial))):
+                trial[idx] = 5
+            if score_weekly_levels(trial).score >= target_score:
+                return (gap, days, "L5")
+        return (gap, 7, "L5")
+
 
 def _svg_tag(name: str) -> str:
     return f"{{{SVG}}}{name}"
@@ -573,8 +610,9 @@ def add_level_tag(
     x: int | float,
     y: int | float,
     character: str = "chiikawa",
+    compact: bool = False,
 ) -> set[ET.Element]:
-    """Render a compact, subtle `LV.X` badge above the username."""
+    """Render a compact `LV.X` badge plus next-level progress hint above the username."""
     spec = get_character(character)
     info = stage_info_for(effort.stage, spec.key)
     tag = ET.SubElement(parent, _svg_tag("g"), {"id": spec.level_badge_id})
@@ -587,7 +625,46 @@ def add_level_tag(
         "font-size": "9", "font-weight": "700", "fill": info.accent,
         "letter-spacing": "0.4",
     }).text = info.code
-    return set(tag.iter())
+
+    elements = set(tag.iter())
+    progress = ET.SubElement(parent, _svg_tag("g"), {"id": f"{spec.key}-level-progress"})
+    plan = effort.level_up_plan()
+
+    if compact:
+        hint = "MAX" if plan is None else f"+{plan[0]}pt → LV.{effort.stage + 1}"
+        ET.SubElement(progress, _svg_tag("text"), {
+            "x": str(x + 40), "y": str(y + 10.5),
+            "font-size": "8.5", "font-weight": "600", "fill": "#afafb4",
+        }).text = hint
+        elements.update(progress.iter())
+        return elements
+
+    bar_x = x + 40
+    bar_y = y + 5.5
+    bar_w = 40
+    target = effort.next_stage_target
+    ratio = 1.0 if plan is None else min(1.0, max(0.08, effort.score / max(1, target)))
+    ET.SubElement(progress, _svg_tag("rect"), {
+        "x": str(bar_x), "y": str(bar_y), "width": str(bar_w), "height": "4",
+        "rx": "2", "fill": "#3a3a42",
+    })
+    ET.SubElement(progress, _svg_tag("rect"), {
+        "x": str(bar_x), "y": str(bar_y), "width": f"{bar_w * ratio:.1f}", "height": "4",
+        "rx": "2", "fill": info.accent,
+    })
+
+    if plan is None:
+        hint = f"MAX ({effort.score}/100)"
+    else:
+        gap, days, lvl_lbl = plan
+        day_word = "day" if days == 1 else "days"
+        hint = f"+{gap}pt → LV.{effort.stage + 1} ({days} {lvl_lbl} {day_word})"
+    ET.SubElement(progress, _svg_tag("text"), {
+        "x": str(bar_x + bar_w + 6), "y": str(y + 10.5),
+        "font-size": "8.5", "font-weight": "600", "fill": "#afafb4",
+    }).text = hint
+    elements.update(progress.iter())
+    return elements
 
 
 def add_stage_panel(
@@ -726,15 +803,19 @@ def render_weekly_card(
             "font-weight": "700" if idx == 6 else "500",
         }).text = lbl
 
-    gap = effort.next_stage_gap
-    if gap is None:
-        status_text = "MAX LEVEL · LV.5"
+    plan = effort.level_up_plan()
+    if plan is None:
+        left_label = "MAX LEVEL · LV.5"
+        status_text = f"SCORE {effort.score}/100"
     else:
+        gap, days, lvl_lbl = plan
         nxt = spec.stages[effort.stage + 1]
-        status_text = f"+{gap} PTS TO {nxt.code}"
+        day_word = "day" if days == 1 else "days"
+        left_label = f"NEXT: {nxt.code} ({nxt.min_score}pt)"
+        status_text = f"+{gap}pt · {days} more {lvl_lbl} {day_word}"
     ET.SubElement(right, _svg_tag("text"), {
         "x": "0", "y": "176", "font-size": "9.5", "font-weight": "600", "fill": "#afafb4",
-    }).text = "EVOLUTION PROGRESS"
+    }).text = left_label
     ET.SubElement(right, _svg_tag("text"), {
         "x": "334", "y": "176", "text-anchor": "end",
         "font-size": "9.5", "font-weight": "600", "fill": info.accent,
@@ -747,6 +828,12 @@ def render_weekly_card(
     ET.SubElement(right, _svg_tag("rect"), {
         "x": "0", "y": "184", "width": str(fill_w), "height": "8", "rx": "4", "fill": info.accent,
     })
+    if plan is not None:
+        marker_x = round(334 * effort.next_stage_target / 100.0)
+        ET.SubElement(right, _svg_tag("rect"), {
+            "x": str(marker_x - 1), "y": "182", "width": "2", "height": "12",
+            "rx": "1", "fill": "#ffffff", "opacity": "0.75",
+        })
 
     for label in root.iter(_svg_tag("text")):
         label.set("font-family", badge_font)

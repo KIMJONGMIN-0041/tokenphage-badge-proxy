@@ -300,7 +300,7 @@ def customize_grass(payload, pet, stage_override=None):
             if (label.text or "").startswith("@") and label.get("y") == "27":
                 label.set("y", "32")
                 break
-        original_colors.update(add_level_tag(card, effort, x=68, y=4, character="chiikawa"))
+        original_colors.update(add_level_tag(card, effort, x=68, y=4, character="chiikawa", compact=True))
 
         pill = ET.SubElement(card, svg_tag("g"), {"id": "chiikawa-grass-stage"})
         ET.SubElement(pill, svg_tag("rect"), {
@@ -321,7 +321,7 @@ def customize_grass(payload, pet, stage_override=None):
             if (label.text or "").startswith("@") and label.get("y") == "27":
                 label.set("y", "32")
                 break
-        original_colors.update(add_level_tag(card, effort, x=68, y=4, character="usagi"))
+        original_colors.update(add_level_tag(card, effort, x=68, y=4, character="usagi", compact=True))
 
         pill = ET.SubElement(card, svg_tag("g"), {"id": spec.grass_id})
         ET.SubElement(pill, svg_tag("rect"), {
@@ -342,7 +342,7 @@ def customize_grass(payload, pet, stage_override=None):
             if (label.text or "").startswith("@") and label.get("y") == "27":
                 label.set("y", "32")
                 break
-        original_colors.update(add_level_tag(card, effort, x=68, y=4, character=pet_kind))
+        original_colors.update(add_level_tag(card, effort, x=68, y=4, character=pet_kind, compact=True))
 
         pill = ET.SubElement(card, svg_tag("g"), {"id": spec.grass_id})
         ET.SubElement(pill, svg_tag("rect"), {
@@ -360,7 +360,7 @@ def customize_grass(payload, pet, stage_override=None):
             if (label.text or "").startswith("@") and label.get("y") == "27":
                 label.set("y", "32")
                 break
-        original_colors.update(add_level_tag(card, effort, x=68, y=4, character="chiikawa"))
+        original_colors.update(add_level_tag(card, effort, x=68, y=4, character="chiikawa", compact=True))
     else:
         add_pet(walker, pet_data, 334, 12, 48, 52, grass_animation())
     return finish_card(root, card, width, original_colors, accent_color=accent)
