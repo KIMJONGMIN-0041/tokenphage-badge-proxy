@@ -71,7 +71,7 @@ class RakkoTests(unittest.TestCase):
         text_claude = rendered_claude.decode("utf-8")
         root_claude = ET.fromstring(rendered_claude)
         badge_texts = [
-            el.text for el in root_claude.findall(f".//{{{SVG_NS}}}g[@id='chiikawa-level-badge']/{{{SVG_NS}}}text")
+            el.text for el in root_claude.findall(f".//{{{SVG_NS}}}g[@id='rakko-level-badge']/{{{SVG_NS}}}text")
         ]
         self.assertEqual(badge_texts, ["LV.5"])
         panel_texts = [
@@ -92,7 +92,7 @@ class RakkoTests(unittest.TestCase):
         grass_text = rendered_grass.decode("utf-8")
         ET.fromstring(rendered_grass)
         self.assertIn("rakko-grass-stage", grass_text)
-        self.assertIn("chiikawa-level-badge", grass_text)
+        self.assertIn("rakko-level-badge", grass_text)
         self.assertIn("Rakko LV.", grass_text)
 
     def test_rakko_themes_and_build_pages(self):
@@ -126,12 +126,16 @@ class RakkoTests(unittest.TestCase):
                     build_pages.main()
                 expected = [
                     "badges/tester.svg",
-                    "badges/tester-hachiware.svg",
-                    "badges/tester-chiikawa.svg",
-                    "badges/tester-grass-claude.svg",
+                    "badges/tester-hachiware-claude.svg",
+                    "badges/tester-momonga-claude.svg",
                     "badges/tester-rakko-claude.svg",
-                    "badges/tester-rakko-grass-claude.svg",
+                    "badges/tester-chiikawa.svg",
+                    "badges/tester-hachiware.svg",
+                    "badges/tester-momonga.svg",
                     "badges/tester-rakko.svg",
+                    "badges/tester-grass-claude.svg",
+                    "badges/tester-hachiware-grass-claude.svg",
+                    "badges/tester-rakko-grass-claude.svg",
                     "index.html",
                 ]
                 for rel in expected:
