@@ -14,11 +14,11 @@
 
 | 단계 | 점수 구간 (0~100) | 라벨 | 시각화 의미 | 디자인 & SVG 애니메이션 포인트 |
 | --- | --- | --- | --- | --- |
-| **LV.1** | `0 ~ 24` | `RESTING` (휴식 중) | 최근 1주간 휴식 / 충전 중 | 연보라 베개 위에서 잠든 치이카와 + 숨쉬기 바운스 + 떠오르는 `z Z` |
-| **LV.2** | `25 ~ 44` | `WARMING UP` (워밍업) | 가볍게 코딩 시동 거는 중 | 따뜻한 머그컵을 든 치이카와 + 잔잔한 바운스 + 반짝임 |
-| **LV.3** | `45 ~ 64` | `FOCUSED` (집중 코딩) | 꾸준히 집중해서 작업 중 | 동그란 안경 + 진지한 눈썹 + 노트북 타이핑 + 라벤더 스파클 |
-| **LV.4** | `65 ~ 81` | `OVERDRIVE` (풀파워 몰입) | 최근 1주간 엄청 열심히 몰입 중 | 사스마타(토벌봉) + 땀방울 + 보라/핑크 불꽃 + 회전 오라 링 & 불티 |
-| **LV.5** | `82 ~ 100` | `AWAKENED` (전설의 각성) | 최상위 몰입 / 전설적인 주간 기록 | 보석 황금 왕관 + 퍼덕이는 천사 날개 + 퍼플·골드 로얄 망토 + 황금·사쿠라·라벤더 불꽃 오라 + 이중 회전 마법진 & 24줄기 광선 & 별빛 샤워 |
+| **LV.1** | `0 ~ 19` | `RESTING` (휴식 중) | 최근 1주간 휴식 / 충전 중 | 연보라 베개 위에서 잠든 치이카와 + 숨쉬기 바운스 + 떠오르는 `z Z` |
+| **LV.2** | `20 ~ 34` | `WARMING UP` (워밍업) | 가볍게 코딩 시동 거는 중 | 따뜻한 머그컵을 든 치이카와 + 잔잔한 바운스 + 반짝임 |
+| **LV.3** | `35 ~ 49` | `FOCUSED` (집중 코딩) | 꾸준히 집중해서 작업 중 | 동그란 안경 + 진지한 눈썹 + 노트북 타이핑 + 라벤더 스파클 |
+| **LV.4** | `50 ~ 64` | `OVERDRIVE` (풀파워 몰입) | 최근 1주간 엄청 열심히 몰입 중 | 사스마타(토벌봉) + 땀방울 + 보라/핑크 불꽃 + 회전 오라 링 & 불티 |
+| **LV.5** | `65 ~ 100` | `AWAKENED` (전설의 각성) | 최상위 몰입 / 전설적인 주간 기록 | 보석 황금 왕관 + 퍼덕이는 천사 날개 + 퍼플·골드 로얄 망토 + 황금·사쿠라·라벤더 불꽃 오라 + 이중 회전 마법진 & 24줄기 광선 & 별빛 샤워 |
 
 ---
 
@@ -75,7 +75,7 @@ $$\text{Score} = \text{round}\!\left(100 \times \left(0.70 \cdot \frac{\sum_{i=1
 | `pets.py` | 기본 캐릭터를 `chiikawa-stages`로 설정하고 `resolve_pet()` 추가 (기존 `https://codex-pets.net/#/pets/...` URL과 100% 하위 호환) |
 | `server.py` | `claude`, `grass-claude` 테마에 자동 7일 치이카와 단계 적용 + 신규 `chiikawa` 전용 주간 리포트 테마 추가 + `?stage=1..5` 강제 미리보기 지원 |
 | `build_pages.py` | 정적 GitHub Pages 빌드 시 3종 배지(`{user}.svg`, `{user}-chiikawa.svg`, `{user}-grass-claude.svg`) 생성 및 `--stage` 옵션 지원 |
-| `.github/workflows/badge.yml` | GitHub Actions 변수 `TOKENPHAGE_CHIIKAWA_STAGE` 연동 추가 |
+| `.github/workflows/badge.yml` | GitHub Actions `--auto-only` 강제 실행 (수동 단계 고정 비활성화, 실제 `D-7 ~ D-1` 자동 생성) |
 | `scripts/build_chiikawa_svgs.py` | Nano Banana 스프라이트 → 투명 WebP + 애니메이션 SVG 5종 자동 빌드 스크립트 |
 | `tests/test_chiikawa.py` | 점수 계산, `claude`/`grass-claude` 파서 일치성, 5단계 SVG 렌더링, 오버라이드 단위 테스트 |
 
@@ -102,8 +102,7 @@ $$\text{Score} = \text{round}\!\left(100 \times \left(0.70 \cdot \frac{\sum_{i=1
 
 `Settings → Secrets and variables → Actions → Variables`:
 
-- **자동 7일 진화 치이카와 (기본값)**: `TOKENPHAGE_PET_URL` 비워두거나 `chiikawa-stages` 입력
-- **특정 단계 고정**: `TOKENPHAGE_CHIIKAWA_STAGE`에 `1`~`5` 입력 (또는 `TOKENPHAGE_PET_URL=chiikawa-5`)
+- **자동 7일 진화 치이카와 (기본값)**: `TOKENPHAGE_PET_URL` 비워두거나 `chiikawa-stages` 입력 (GitHub Actions는 `--auto-only`로 실행되어 항상 실제 `D-7 ~ D-1` 사용량으로만 자동 판정)
 - **기존 Codex Pets 캐릭터로 되돌리기**: `TOKENPHAGE_PET_URL=https://codex-pets.net/#/pets/chiikawa-svg`
 
 ### C. 로컬 테스트 & 단계별 미리보기

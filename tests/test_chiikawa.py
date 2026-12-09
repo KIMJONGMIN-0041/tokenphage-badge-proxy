@@ -80,37 +80,57 @@ class ChiikawaTests(unittest.TestCase):
         self.assertEqual(score_weekly_levels([0, 0, 0, 0, 0, 0, 0]).stage, 1)
         self.assertEqual(score_weekly_levels([0, 0, 1, 0, 0, 1, 0]).stage, 1)
         self.assertEqual(score_weekly_levels([0, 1, 2, 0, 1, 2, 1]).stage, 2)
-        self.assertEqual(score_weekly_levels([1, 2, 2, 3, 2, 2, 1]).stage, 3)
-        self.assertEqual(score_weekly_levels([2, 2, 1, 2, 3, 3, 5]).stage, 4)
+        self.assertEqual(score_weekly_levels([1, 1, 2, 2, 1, 2, 1]).stage, 3)
+        # 64/100 sits right below LV.5 (65+)
+        e4_edge = score_weekly_levels([2, 2, 1, 2, 3, 2, 5])
+        self.assertEqual(e4_edge.score, 64)
+        self.assertEqual(e4_edge.stage, 4)
+        # 66/100 (Thrillcrazyer live baseline) lands right on the lower edge of LV.5 (65..100)
+        e5_edge = score_weekly_levels([2, 2, 1, 2, 3, 3, 5])
+        self.assertEqual(e5_edge.score, 66)
+        self.assertEqual(e5_edge.stage, 5)
         self.assertEqual(score_weekly_levels([4, 4, 5, 4, 5, 5, 4]).stage, 5)
 
-    def test_level_up_plan_and_progress_rendering(self):
-        # LV.4 Thrillcrazyer profile: 66/100 -> needs +16pt (82pt) for LV.5 via 3 L5 days
-        e4 = score_weekly_levels([2, 2, 1, 2, 3, 3, 5])
-        self.assertEqual(e4.stage, 4)
-        self.assertEqual(e4.level_up_plan(), (16, 3, "L5"))
+    def test_effort_for_stage_presets_match_thresholds(self):
+        for stage in range(1, 6):
+            effort = effort_for_stage(stage)
+            info = STAGES[stage]
+            self.assertGreaterEqual(effort.score, info.min_score)
+            self.assertLessEqual(effort.score, info.max_score)
+            self.assertEqual(effort.stage, stage)
 
-        # LV.1 inactive profile: 0/100 -> needs +25pt for LV.2 via L3+ days
+    def test_level_up_plan_and_progress_rendering(self):
+        # LV.4 edge profile: 64/100 -> needs +1pt (65pt) for LV.5 via 1 L5 day
+        e4 = score_weekly_levels([2, 2, 1, 2, 3, 2, 5])
+        self.assertEqual(e4.stage, 4)
+        self.assertEqual(e4.level_up_plan(), (1, 1, "L5"))
+
+        # LV.1 inactive profile: 0/100 -> needs +20pt for LV.2 via L3+ days
         e1 = score_weekly_levels([0, 0, 0, 0, 0, 0, 0])
         plan1 = e1.level_up_plan()
         self.assertIsNotNone(plan1)
-        self.assertEqual(plan1[0], 25)
+        self.assertEqual(plan1[0], 20)
         self.assertEqual(plan1[2], "L3+")
         self.assertGreaterEqual(plan1[1], 1)
 
-        # LV.5 MAX profile -> None
+        # LV.5 lower-edge profile (66/100) & high LV.5 profile -> None
+        e5_edge = score_weekly_levels([2, 2, 1, 2, 3, 3, 5])
+        self.assertEqual(e5_edge.stage, 5)
+        self.assertIsNone(e5_edge.level_up_plan())
         e5 = score_weekly_levels([4, 4, 5, 4, 5, 5, 4])
         self.assertIsNone(e5.level_up_plan())
 
         # Verify SVG includes level-progress group and concrete next-level hint
         card_lv4 = render_chiikawa_weekly_card("tester", e4, BADGE_FONT).decode("utf-8")
         self.assertIn("chiikawa-level-progress", card_lv4)
-        self.assertIn("+16pt → LV.5 (3 L5 days)", card_lv4)
-        self.assertIn("NEXT: LV.5 (82pt)", card_lv4)
-        self.assertIn("+16pt · 3 more L5 days", card_lv4)
+        self.assertIn("+1pt → LV.5 (1 L5 day)", card_lv4)
+        self.assertIn("NEXT: LV.5 (65pt)", card_lv4)
+        self.assertIn("+1pt · 1 more L5 day", card_lv4)
 
         card_lv5 = render_chiikawa_weekly_card("tester", e5, BADGE_FONT).decode("utf-8")
         self.assertIn("MAX (92/100)", card_lv5)
+        card_lv5_edge = render_chiikawa_weekly_card("tester", e5_edge, BADGE_FONT).decode("utf-8")
+        self.assertIn("MAX (66/100)", card_lv5_edge)
 
     def test_excludes_today_uses_minus_8_to_minus_1(self):
         # 22 prior days (L1), 7 completed days D-7..D-1 (all L5), and today (L0) which MUST be excluded.
@@ -227,6 +247,86 @@ class ChiikawaTests(unittest.TestCase):
             self.assertNotIn("badges/tester-rakko.svg", rel_paths)
             # Single character selection also switches default badge to Usagi
             self.assertIn("usagi-effort-panel", (out / "badges/tester.svg").read_text(encoding="utf-8"))
+
+    def test_build_pages_auto_only_blocks_manual_stage_and_pinned_pet(self):
+        import os
+        import sys
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        import build_pages
+
+        # All-zero D-7..D-1 activity => true auto stage is LV.1
+        claude_lv1 = _make_mock_claude_svg([(1, "#1e293b")] * 30)
+        grass_lv1 = _make_mock_grass_svg(["#1c2536"] * 30, streak=0)
+        odometer_payload = _make_mock_odometer_svg("001")
+
+        def fake_fetch(_username: str, theme: str) -> bytes:
+            if theme == "claude":
+                return claude_lv1
+            if theme == "grass-claude":
+                return grass_lv1
+            return odometer_payload
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            with patch("server.fetch_badge", side_effect=fake_fetch):
+                # Even if stage=5 AND pet_spec='hachiware-5', auto_only MUST force auto LV.1
+                build_pages.build_site(
+                    "tester",
+                    "hachiware-5",
+                    5,
+                    out,
+                    characters="hachiware",
+                    auto_only=True,
+                )
+            default_svg = (out / "badges/tester.svg").read_text(encoding="utf-8")
+            hw_svg = (out / "badges/tester-hachiware-claude.svg").read_text(encoding="utf-8")
+            self.assertIn(">LV.1<", default_svg)
+            self.assertNotIn(">LV.5<", default_svg)
+            self.assertIn(">LV.1<", hw_svg)
+            self.assertNotIn(">LV.5<", hw_svg)
+
+        # CLI: --auto-only rejects explicit --stage 5
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.object(
+                sys,
+                "argv",
+                ["build_pages.py", "tester", "--auto-only", "--stage", "5", "--output", tmp],
+            ):
+                with self.assertRaises(SystemExit) as ctx:
+                    build_pages.main()
+                self.assertEqual(ctx.exception.code, 2)
+
+        # CLI: --auto-only ignores TOKENPHAGE_STAGE=5 env var and unpins TOKENPHAGE_PET_URL=chiikawa-5
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            env_patch = {
+                "TOKENPHAGE_STAGE": "5",
+                "TOKENPHAGE_CHIIKAWA_STAGE": "5",
+                "TOKENPHAGE_PET_URL": "chiikawa-5",
+            }
+            with patch.dict(os.environ, env_patch, clear=False), patch(
+                "server.fetch_badge", side_effect=fake_fetch
+            ), patch.object(
+                sys,
+                "argv",
+                ["build_pages.py", "tester", "--characters", "chiikawa", "--auto-only", "--output", tmp],
+            ):
+                build_pages.main()
+            svg_text = (out / "badges/tester.svg").read_text(encoding="utf-8")
+            self.assertIn(">LV.1<", svg_text)
+            self.assertNotIn(">LV.5<", svg_text)
+
+    def test_github_actions_workflow_enforces_auto_only(self):
+        from pathlib import Path
+
+        workflow = Path(__file__).resolve().parent.parent / ".github" / "workflows" / "badge.yml"
+        text = workflow.read_text(encoding="utf-8")
+        self.assertIn("--auto-only", text)
+        self.assertNotIn("TOKENPHAGE_STAGE", text)
+        self.assertNotIn("TOKENPHAGE_CHIIKAWA_STAGE", text)
+        self.assertNotIn("\n      stage:\n", text)
 
 
 if __name__ == "__main__":

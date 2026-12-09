@@ -141,43 +141,43 @@ class StageInfo:
 
 
 STAGES: dict[int, StageInfo] = {
-    1: StageInfo(1, "LV.1", "RESTING", "휴식 중", "Recharging energy", CHIIKAWA_PINK, 0, 24),
-    2: StageInfo(2, "LV.2", "WARMING UP", "워밍업", "Steady warm-up pace", CHIIKAWA_PINK, 25, 44),
-    3: StageInfo(3, "LV.3", "FOCUSED", "집중 코딩", "Diligent coding flow", CHIIKAWA_PINK, 45, 64),
-    4: StageInfo(4, "LV.4", "OVERDRIVE", "풀파워 몰입", "High-intensity grind", CHIIKAWA_PINK, 65, 81),
-    5: StageInfo(5, "LV.5", "AWAKENED", "전설의 각성", "Legendary weekly streak", CHIIKAWA_PINK, 82, 100),
+    1: StageInfo(1, "LV.1", "RESTING", "휴식 중", "Recharging energy", CHIIKAWA_PINK, 0, 19),
+    2: StageInfo(2, "LV.2", "WARMING UP", "워밍업", "Steady warm-up pace", CHIIKAWA_PINK, 20, 34),
+    3: StageInfo(3, "LV.3", "FOCUSED", "집중 코딩", "Diligent coding flow", CHIIKAWA_PINK, 35, 49),
+    4: StageInfo(4, "LV.4", "OVERDRIVE", "풀파워 몰입", "High-intensity grind", CHIIKAWA_PINK, 50, 64),
+    5: StageInfo(5, "LV.5", "AWAKENED", "전설의 각성", "Legendary weekly streak", CHIIKAWA_PINK, 65, 100),
 }
 
 MOMONGA_STAGES: dict[int, StageInfo] = {
-    1: StageInfo(1, "LV.1", "RESTING", "꼬리 뒹굴기", "Lounging on fluffy blue tail", MOMONGA_PURPLE, 0, 24),
-    2: StageInfo(2, "LV.2", "WARMING UP", "귀여운 척 어필", "Shameless cute pose charm", MOMONGA_PURPLE, 25, 44),
-    3: StageInfo(3, "LV.3", "FOCUSED", "카니 머리띠·간식", "Kani crab headband & peach snack", MOMONGA_PURPLE, 45, 64),
-    4: StageInfo(4, "LV.4", "OVERDRIVE", "다크 매지컬 폭주", "Dark Magical skull-wing wand", MOMONGA_PURPLE, 65, 81),
-    5: StageInfo(5, "LV.5", "AWAKENED", "하늘다람쥐 활강", "Full-spread flying-squirrel glide", MOMONGA_PURPLE, 82, 100),
+    1: StageInfo(1, "LV.1", "RESTING", "꼬리 뒹굴기", "Lounging on fluffy blue tail", MOMONGA_PURPLE, 0, 19),
+    2: StageInfo(2, "LV.2", "WARMING UP", "귀여운 척 어필", "Shameless cute pose charm", MOMONGA_PURPLE, 20, 34),
+    3: StageInfo(3, "LV.3", "FOCUSED", "카니 머리띠·간식", "Kani crab headband & peach snack", MOMONGA_PURPLE, 35, 49),
+    4: StageInfo(4, "LV.4", "OVERDRIVE", "다크 매지컬 폭주", "Dark Magical skull-wing wand", MOMONGA_PURPLE, 50, 64),
+    5: StageInfo(5, "LV.5", "AWAKENED", "하늘다람쥐 활강", "Full-spread flying-squirrel glide", MOMONGA_PURPLE, 65, 100),
 }
 
 HACHIWARE_STAGES: dict[int, StageInfo] = {
-    1: StageInfo(1, "LV.1", "RESTING", "휴식 중", "Recharging energy", HACHIWARE_BLUE, 0, 24),
-    2: StageInfo(2, "LV.2", "WARMING UP", "워밍업", "Steady warm-up pace", HACHIWARE_BLUE, 25, 44),
-    3: StageInfo(3, "LV.3", "FOCUSED", "집중 코딩", "Diligent coding flow", HACHIWARE_BLUE, 45, 64),
-    4: StageInfo(4, "LV.4", "OVERDRIVE", "풀파워 몰입", "High-intensity grind", HACHIWARE_BLUE, 65, 81),
-    5: StageInfo(5, "LV.5", "AWAKENED", "전설의 각성", "Legendary weekly streak", HACHIWARE_BLUE, 82, 100),
+    1: StageInfo(1, "LV.1", "RESTING", "휴식 중", "Recharging energy", HACHIWARE_BLUE, 0, 19),
+    2: StageInfo(2, "LV.2", "WARMING UP", "워밍업", "Steady warm-up pace", HACHIWARE_BLUE, 20, 34),
+    3: StageInfo(3, "LV.3", "FOCUSED", "집중 코딩", "Diligent coding flow", HACHIWARE_BLUE, 35, 49),
+    4: StageInfo(4, "LV.4", "OVERDRIVE", "풀파워 몰입", "High-intensity grind", HACHIWARE_BLUE, 50, 64),
+    5: StageInfo(5, "LV.5", "AWAKENED", "전설의 각성", "Legendary weekly streak", HACHIWARE_BLUE, 65, 100),
 }
 
 USAGI_STAGES: dict[int, StageInfo] = {
-    1: StageInfo(1, "LV.1", "RESTING", "휴식 중", "Recharging energy", USAGI_GOLD, 0, 24),
-    2: StageInfo(2, "LV.2", "WARMING UP", "워밍업", "Steady warm-up pace", USAGI_GOLD, 25, 44),
-    3: StageInfo(3, "LV.3", "FOCUSED", "집중 코딩", "Diligent coding flow", USAGI_GOLD, 45, 64),
-    4: StageInfo(4, "LV.4", "OVERDRIVE", "풀파워 몰입", "High-intensity grind", USAGI_GOLD, 65, 81),
-    5: StageInfo(5, "LV.5", "AWAKENED", "전설의 각성", "Legendary weekly streak", USAGI_GOLD, 82, 100),
+    1: StageInfo(1, "LV.1", "RESTING", "휴식 중", "Recharging energy", USAGI_GOLD, 0, 19),
+    2: StageInfo(2, "LV.2", "WARMING UP", "워밍업", "Steady warm-up pace", USAGI_GOLD, 20, 34),
+    3: StageInfo(3, "LV.3", "FOCUSED", "집중 코딩", "Diligent coding flow", USAGI_GOLD, 35, 49),
+    4: StageInfo(4, "LV.4", "OVERDRIVE", "풀파워 몰입", "High-intensity grind", USAGI_GOLD, 50, 64),
+    5: StageInfo(5, "LV.5", "AWAKENED", "전설의 각성", "Legendary weekly streak", USAGI_GOLD, 65, 100),
 }
 
 RAKKO_STAGES: dict[int, StageInfo] = {
-    1: StageInfo(1, "LV.1", "RESTING", "휴식 중", "Recharging on a cozy pillow", RAKKO_CORAL, 0, 24),
-    2: StageInfo(2, "LV.2", "WARMING UP", "워밍업", "Sipping a whipped-cream sweet drink", RAKKO_CORAL, 25, 44),
-    3: StageInfo(3, "LV.3", "FOCUSED", "집중 코딩", "Glasses on, diligent laptop coding", RAKKO_CORAL, 45, 64),
-    4: StageInfo(4, "LV.4", "OVERDRIVE", "풀파워 몰입", "Wielding the Top-1 Hunter broadsword", RAKKO_CORAL, 65, 81),
-    5: StageInfo(5, "LV.5", "AWAKENED", "최강의 1위 용사 각성", "Legendary #1 Hunter King awakening", RAKKO_CORAL, 82, 100),
+    1: StageInfo(1, "LV.1", "RESTING", "휴식 중", "Recharging on a cozy pillow", RAKKO_CORAL, 0, 19),
+    2: StageInfo(2, "LV.2", "WARMING UP", "워밍업", "Sipping a whipped-cream sweet drink", RAKKO_CORAL, 20, 34),
+    3: StageInfo(3, "LV.3", "FOCUSED", "집중 코딩", "Glasses on, diligent laptop coding", RAKKO_CORAL, 35, 49),
+    4: StageInfo(4, "LV.4", "OVERDRIVE", "풀파워 몰입", "Wielding the Top-1 Hunter broadsword", RAKKO_CORAL, 50, 64),
+    5: StageInfo(5, "LV.5", "AWAKENED", "최강의 1위 용사 각성", "Legendary #1 Hunter King awakening", RAKKO_CORAL, 65, 100),
 }
 
 
@@ -466,9 +466,9 @@ def effort_for_stage(stage: int) -> WeeklyEffort:
     stage = max(1, min(5, int(stage)))
     presets = {
         1: (0, 0, 1, 0, 0, 1, 0),
-        2: (0, 1, 2, 1, 0, 2, 1),
-        3: (1, 2, 2, 3, 2, 3, 2),
-        4: (2, 3, 3, 4, 3, 5, 3),
+        2: (0, 1, 2, 1, 0, 1, 1),
+        3: (1, 1, 2, 2, 1, 2, 1),
+        4: (2, 2, 2, 3, 2, 3, 2),
         5: (4, 4, 5, 4, 5, 5, 4),
     }
     base = score_weekly_levels(presets[stage])

@@ -18,17 +18,6 @@ on:
           - momonga
           - usagi
           - rakko
-      stage:
-        description: 'Force stage LV.1-5 (or auto from D-7 ~ D-1)'
-        type: choice
-        default: auto
-        options:
-          - auto
-          - '1'
-          - '2'
-          - '3'
-          - '4'
-          - '5'
       scene:
         description: 'Grass play-space background scene'
         type: choice
@@ -65,8 +54,7 @@ jobs:
           TOKENPHAGE_CHARACTERS: ${{ inputs.character || vars.TOKENPHAGE_CHARACTERS || 'all' }}
           TOKENPHAGE_PET_URL: ${{ vars.TOKENPHAGE_PET_URL }}
           TOKENPHAGE_GRASS_SCENE: ${{ inputs.scene || vars.TOKENPHAGE_GRASS_SCENE || 'meadow' }}
-          TOKENPHAGE_STAGE: ${{ inputs.stage != '' && inputs.stage != 'auto' && inputs.stage || vars.TOKENPHAGE_STAGE || vars.TOKENPHAGE_CHIIKAWA_STAGE }}
-        run: python build_pages.py "$BADGE_USERNAME" --characters "$TOKENPHAGE_CHARACTERS" --scene "$TOKENPHAGE_GRASS_SCENE"
+        run: python build_pages.py "$BADGE_USERNAME" --characters "$TOKENPHAGE_CHARACTERS" --scene "$TOKENPHAGE_GRASS_SCENE" --auto-only
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
