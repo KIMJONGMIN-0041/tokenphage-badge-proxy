@@ -68,12 +68,12 @@ STAGE_META = {
     5: {
         "code": "LV.5",
         "title": "AWAKENED",
-        "ko": "전설의 각성",
+        "ko": "초매지컬 1위 각성",
         "accent": "#ffd166",
-        "glow": "#D08BF5",
-        "fill_ratio": 0.76,
-        "y_offset": 4,
-        "walk_fill": 0.82,
+        "glow": "#ffd166",
+        "fill_ratio": 0.90,
+        "y_offset": 2,
+        "walk_fill": 0.90,
         "walk_y": 4,
     },
 }
@@ -295,45 +295,82 @@ def stage_effects_svg(stage: int) -> tuple[str, str]:
     </g>"""
         return back, front
 
+    # LV.5 ULTRA-GLORIOUS SUPER MAGICAL PHANTOM #1 HUNTER EFFECTS:
+    # 24-ray golden & rose-gold sunburst + double counter-rotating ornate magic circles +
+    # orbiting golden crest diamonds + drifting crimson rose petals + 8 twinkling diamond stars!
     rays = []
-    for angle in range(0, 360, 30):
-        long_ray = angle % 60 == 0
-        y1 = 10 if long_ray else 16
-        y2 = 25 if long_ray else 27
-        color = "#ffd166" if long_ray else "#D08BF5"
-        width = "2.2" if long_ray else "1.6"
+    for angle in range(0, 360, 15):
+        major = angle % 45 == 0
+        medium = angle % 30 == 0
+        y1 = 4 if major else (9 if medium else 14)
+        y2 = 24 if major else (22 if medium else 23)
+        color = "#ffd166" if major else ("#ff5c82" if medium else "#D08BF5")
+        width = "2.4" if major else ("1.8" if medium else "1.2")
         rays.append(
             f'      <line x1="90" y1="{y1}" x2="90" y2="{y2}" stroke="{color}" '
             f'stroke-width="{width}" stroke-linecap="round" transform="rotate({angle} 90 92)"/>'
         )
     rays_markup = "\n".join(rays)
+
+    nodes = []
+    for angle in range(0, 360, 45):
+        fill = "#ffd166" if angle % 90 == 0 else "#ff5c82"
+        nodes.append(
+            f'      <polygon points="90,19 93.2,23 90,27 86.8,23" fill="{fill}" transform="rotate({angle} 90 92)"/>'
+        )
+    nodes_markup = "\n".join(nodes)
+
     back = f"""
-    <circle cx="90" cy="92" r="76" fill="url(#rakkoGlow5)" opacity="0.70">
-      <animate attributeName="r" values="70;80;70" dur="2.0s" repeatCount="indefinite"/>
-      <animate attributeName="opacity" values="0.56;0.82;0.56" dur="2.0s" repeatCount="indefinite"/>
+    <circle cx="90" cy="92" r="82" fill="url(#rakkoGlow5)" opacity="0.82">
+      <animate attributeName="r" values="76;85;76" dur="2.0s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0.68;0.92;0.68" dur="2.0s" repeatCount="indefinite"/>
     </circle>
-    <g opacity="0.9">
-      <circle cx="90" cy="92" r="61" fill="none" stroke="#D08BF5" stroke-width="2.4" stroke-dasharray="22 8 6 8"/>
-      <animateTransform attributeName="transform" type="rotate" from="0 90 92" to="360 90 92" dur="16s" repeatCount="indefinite"/>
+    <g opacity="0.92">
+      <circle cx="90" cy="92" r="69" fill="none" stroke="#ffd166" stroke-width="2.2" stroke-dasharray="18 7 5 7"/>
+{nodes_markup}
+      <animateTransform attributeName="transform" type="rotate" from="0 90 92" to="360 90 92" dur="18s" repeatCount="indefinite"/>
     </g>
-    <g opacity="0.88">
+    <g opacity="0.85">
+      <circle cx="90" cy="92" r="59" fill="none" stroke="#ff5c82" stroke-width="1.8" stroke-dasharray="10 6 3 6"/>
+      <circle cx="90" cy="92" r="53" fill="none" stroke="#D08BF5" stroke-width="1.3" stroke-dasharray="4 6" opacity="0.8"/>
+      <animateTransform attributeName="transform" type="rotate" from="360 90 92" to="0 90 92" dur="13s" repeatCount="indefinite"/>
+    </g>
+    <g opacity="0.90">
 {rays_markup}
-      <animateTransform attributeName="transform" type="rotate" from="360 90 92" to="0 90 92" dur="28s" repeatCount="indefinite"/>
+      <animateTransform attributeName="transform" type="rotate" from="360 90 92" to="0 90 92" dur="26s" repeatCount="indefinite"/>
     </g>"""
     front = """
     <g>
-      <path d="M27 36 L30 43 L37 46 L30 49 L27 56 L24 49 L17 46 L24 43 Z" fill="#ffd166">
-        <animate attributeName="opacity" values="0.3;1;0.3" dur="1.4s" repeatCount="indefinite"/>
+      <path d="M22 64 C26 62 28 67 23 71 C19 68 19 64 22 64 Z" fill="#ff5c82" opacity="0.9">
+        <animate attributeName="opacity" values="0;0.95;0" dur="3.0s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="translate" values="0 -14;10 26" dur="3.0s" repeatCount="indefinite"/>
       </path>
-      <path d="M153 34 L156 41 L163 44 L156 47 L153 54 L150 47 L143 44 L150 41 Z" fill="#ffd166">
-        <animate attributeName="opacity" values="0.3;1;0.3" dur="1.4s" begin="0.7s" repeatCount="indefinite"/>
+      <path d="M158 58 C162 56 164 61 159 65 C155 62 155 58 158 58 Z" fill="#ff3b6b" opacity="0.9">
+        <animate attributeName="opacity" values="0;0.95;0" dur="2.8s" begin="1.1s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="translate" values="0 -12;-12 28" dur="2.8s" begin="1.1s" repeatCount="indefinite"/>
       </path>
-      <path d="M26 132 L28.2 137.2 L33.5 139.5 L28.2 141.8 L26 147 L23.8 141.8 L18.5 139.5 L23.8 137.2 Z" fill="#D08BF5">
-        <animate attributeName="opacity" values="0.25;1;0.25" dur="1.6s" begin="0.3s" repeatCount="indefinite"/>
+      <path d="M148 118 C151 116 153 120 149 124 C146 121 146 118 148 118 Z" fill="#ff85a2" opacity="0.85">
+        <animate attributeName="opacity" values="0;0.9;0" dur="3.2s" begin="0.5s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="translate" values="0 -10;-8 22" dur="3.2s" begin="0.5s" repeatCount="indefinite"/>
       </path>
-      <path d="M154 130 L156.2 135.2 L161.5 137.5 L156.2 139.8 L154 145 L151.8 139.8 L146.5 137.5 L151.8 135.2 Z" fill="#ffd166">
-        <animate attributeName="opacity" values="0.25;1;0.25" dur="1.6s" begin="1.0s" repeatCount="indefinite"/>
+      <path d="M24 30 L27.5 38 L35.5 41.5 L27.5 45 L24 53 L20.5 45 L12.5 41.5 L20.5 38 Z" fill="#ffd166">
+        <animate attributeName="opacity" values="0.3;1;0.3" dur="1.3s" repeatCount="indefinite"/>
       </path>
+      <path d="M156 28 L159.5 36 L167.5 39.5 L159.5 43 L156 51 L152.5 43 L144.5 39.5 L152.5 36 Z" fill="#ffd166">
+        <animate attributeName="opacity" values="0.3;1;0.3" dur="1.3s" begin="0.65s" repeatCount="indefinite"/>
+      </path>
+      <path d="M20 134 L22.5 140 L28.5 142.5 L22.5 145 L20 151 L17.5 145 L11.5 142.5 L17.5 140 Z" fill="#fff2b2">
+        <animate attributeName="opacity" values="0.2;1;0.2" dur="1.5s" begin="0.3s" repeatCount="indefinite"/>
+      </path>
+      <path d="M160 132 L162.5 138 L168.5 140.5 L162.5 143 L160 149 L157.5 143 L151.5 140.5 L157.5 138 Z" fill="#ff5c82">
+        <animate attributeName="opacity" values="0.25;1;0.25" dur="1.5s" begin="0.95s" repeatCount="indefinite"/>
+      </path>
+      <circle cx="42" cy="22" r="2.2" fill="#ffffff">
+        <animate attributeName="opacity" values="0.15;1;0.15" dur="1.1s" begin="0.2s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="138" cy="20" r="2.4" fill="#ffd166">
+        <animate attributeName="opacity" values="0.2;1;0.2" dur="1.2s" begin="0.8s" repeatCount="indefinite"/>
+      </circle>
     </g>"""
     return back, front
 
@@ -352,8 +389,9 @@ def render_stage_svg(stage: int, atlas_uri: str) -> str:
     elif stage == 5:
         grad = """
     <radialGradient id="rakkoGlow5" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#ffd166" stop-opacity="0.75"/>
-      <stop offset="48%" stop-color="#D08BF5" stop-opacity="0.45"/>
+      <stop offset="0%" stop-color="#ffd166" stop-opacity="0.82"/>
+      <stop offset="38%" stop-color="#ff5c82" stop-opacity="0.48"/>
+      <stop offset="72%" stop-color="#D08BF5" stop-opacity="0.26"/>
       <stop offset="100%" stop-color="#29292c" stop-opacity="0"/>
     </radialGradient>"""
     else:
@@ -435,8 +473,9 @@ def build_showcase_svg(stage_atlas_uris: dict[int, str]) -> str:
       <stop offset="100%" stop-color="#29292c" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="rakkoGlow5" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#ffd166" stop-opacity="0.75"/>
-      <stop offset="48%" stop-color="#D08BF5" stop-opacity="0.45"/>
+      <stop offset="0%" stop-color="#ffd166" stop-opacity="0.82"/>
+      <stop offset="38%" stop-color="#ff5c82" stop-opacity="0.48"/>
+      <stop offset="72%" stop-color="#D08BF5" stop-opacity="0.26"/>
       <stop offset="100%" stop-color="#29292c" stop-opacity="0"/>
     </radialGradient>
   </defs>
@@ -454,9 +493,16 @@ def build_showcase_svg(stage_atlas_uris: dict[int, str]) -> str:
 
 def main():
     parser = argparse.ArgumentParser(description="Convert Rakko stage + walk images into animated SVGs.")
-    parser.add_argument("--front", nargs=5, type=Path, required=True, help="5 front stage image paths (LV.1..LV.5)")
-    parser.add_argument("--walk", nargs=5, type=Path, required=True, help="5 2-frame walk strip paths (LV.1..LV.5)")
+    parser.add_argument("--front", nargs=5, type=Path, help="5 front stage image paths (LV.1..LV.5)")
+    parser.add_argument("--walk", nargs=5, type=Path, help="5 2-frame walk strip paths (LV.1..LV.5)")
+    parser.add_argument(
+        "--prebuilt-dir",
+        type=Path,
+        help="Directory containing pre-normalized 240x240 RGBA s{1..5}_front.png, s{1..5}_walk_a.png, s{1..5}_walk_b.png",
+    )
     args = parser.parse_args()
+    if not args.prebuilt_dir and (not args.front or not args.walk):
+        parser.error("Provide either --prebuilt-dir or both --front and --walk.")
 
     ASSETS_DIR.mkdir(parents=True, exist_ok=True)
     SPRITES_DIR.mkdir(parents=True, exist_ok=True)
@@ -464,14 +510,21 @@ def main():
     (ROOT / "docs" / "previews").mkdir(parents=True, exist_ok=True)
 
     stage_atlas_uris: dict[int, str] = {}
-    for stage, (front_path, walk_path) in enumerate(zip(args.front, args.walk), start=1):
+    for stage in range(1, 6):
         meta = STAGE_META[stage]
-        with Image.open(front_path) as img:
-            front_rgba = remove_chroma_green(img)
-        front_norm = normalize_sprite(
-            front_rgba, canvas_size=CELL_PX, fill_ratio=meta["fill_ratio"], y_offset=meta["y_offset"]
-        )
-        walk_a, walk_b = split_walk_strip(walk_path, fill_ratio=meta["walk_fill"], y_offset=meta["walk_y"])
+        if args.prebuilt_dir:
+            front_norm = Image.open(args.prebuilt_dir / f"s{stage}_front.png").convert("RGBA")
+            walk_a = Image.open(args.prebuilt_dir / f"s{stage}_walk_a.png").convert("RGBA")
+            walk_b = Image.open(args.prebuilt_dir / f"s{stage}_walk_b.png").convert("RGBA")
+        else:
+            front_path = args.front[stage - 1]
+            walk_path = args.walk[stage - 1]
+            with Image.open(front_path) as img:
+                front_rgba = remove_chroma_green(img)
+            front_norm = normalize_sprite(
+                front_rgba, canvas_size=CELL_PX, fill_ratio=meta["fill_ratio"], y_offset=meta["y_offset"]
+            )
+            walk_a, walk_b = split_walk_strip(walk_path, fill_ratio=meta["walk_fill"], y_offset=meta["walk_y"])
 
         front_bytes, _ = to_webp_data_uri(front_norm)
         (SPRITES_DIR / f"stage-{stage}.webp").write_bytes(front_bytes)

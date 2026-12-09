@@ -127,7 +127,7 @@ RAKKO_STAGES: dict[int, StageInfo] = {
     2: StageInfo(2, "LV.2", "WARMING UP", "워밍업", "Sipping a whipped-cream sweet drink", "#b89ce8", 25, 44),
     3: StageInfo(3, "LV.3", "FOCUSED", "집중 코딩", "Glasses on, diligent laptop coding", "#D08BF5", 45, 64),
     4: StageInfo(4, "LV.4", "OVERDRIVE", "풀파워 몰입", "Wielding the Top-1 Hunter broadsword", "#f082c8", 65, 81),
-    5: StageInfo(5, "LV.5", "AWAKENED", "전설의 각성", "Crowned #1 Hunter legendary streak", "#ffd166", 82, 100),
+    5: StageInfo(5, "LV.5", "AWAKENED", "초매지컬 1위 각성", "Super Magical Phantom #1 Hunter awakening", "#ffd166", 82, 100),
 }
 
 
