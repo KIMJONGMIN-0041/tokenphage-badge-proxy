@@ -3,6 +3,7 @@ from chiikawa import (
     HACHIWARE_MODE,
     MOMONGA_MODE,
     RAKKO_MODE,
+    USAGI_MODE,
     WeeklyEffort,
     add_level_tag,
     add_stage_panel,
@@ -12,6 +13,7 @@ from chiikawa import (
     build_hachiware_grass_sprite,
     build_rakko_grass_sprite,
     build_stage_svg_element,
+    build_usagi_grass_sprite,
     load_local_hachiware_atlas,
     render_weekly_card,
     stage_info_for,
@@ -51,6 +53,7 @@ PALETTE = {
 BADGE_FONT = "'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace"
 PURPLE = "#D08BF5"
 HACHIWARE_BLUE = "#68b8f0"
+USAGI_GOLD = "#f5c842"
 TOKEN_WHITE = "#ffffff"
 ACTIVITY_GRAYS = {
     "#3a1e10": "#646464",
@@ -67,12 +70,17 @@ HACHIWARE_GRASS_LEVELS = {
     "#1c2536": "#31363d", "#5a2f1e": "#354d5e", "#8a3a1f": "#436b87",
     "#c05a30": "#538eb5", "#e58a5f": HACHIWARE_BLUE, "#f6c9a8": "#8fd6ff",
 }
+USAGI_GRASS_LEVELS = {
+    "#1c2536": "#38352e", "#5a2f1e": "#5c4f2c", "#8a3a1f": "#856d2c",
+    "#c05a30": "#b38f30", "#e58a5f": USAGI_GOLD, "#f6c9a8": "#ffe082",
+}
 SUPPORTED_THEMES = {
     "claude",
     "grass-claude",
     "chiikawa",
     "hachiware",
     "momonga",
+    "usagi",
     "rakko",
     "rakko-claude",
     "rakko-grass",
@@ -235,7 +243,12 @@ def customize_svg(payload, pet, odometer, stage_override=None):
         original_colors.update(add_stage_panel(card, effort, character=pet_kind))
     else:
         add_pet(card, pet_data, 19, 27, 144, 156)
-    accent = HACHIWARE_BLUE if pet_kind == "hachiware" else PURPLE
+    if pet_kind == "hachiware":
+        accent = HACHIWARE_BLUE
+    elif pet_kind == "usagi":
+        accent = USAGI_GOLD
+    else:
+        accent = PURPLE
     return finish_card(root, card, width, original_colors, accent_color=accent)
 
 
@@ -255,8 +268,12 @@ def customize_grass(payload, pet, stage_override=None):
     width = 700
     root.set("height", "222")
     root.set("viewBox", "0 0 700 222")
-    accent = HACHIWARE_BLUE if pet_kind == "hachiware" else PURPLE
-    levels = HACHIWARE_GRASS_LEVELS if pet_kind == "hachiware" else PURPLE_GRASS_LEVELS
+    if pet_kind == "hachiware":
+        accent, levels = HACHIWARE_BLUE, HACHIWARE_GRASS_LEVELS
+    elif pet_kind == "usagi":
+        accent, levels = USAGI_GOLD, USAGI_GRASS_LEVELS
+    else:
+        accent, levels = PURPLE, PURPLE_GRASS_LEVELS
     for child in list(card):
         if child.tag == svg_tag("rect") and child.get("width") == "699":
             card.remove(child)
@@ -303,6 +320,27 @@ def customize_grass(payload, pet, stage_override=None):
             "fill": "#2d2d33", "stroke": effort.info.accent, "stroke-width": "1.2",
         })
         mini = build_stage_svg_element(effort.stage, x=21, y=16, width=38, height=38, character="chiikawa")
+        pill.append(mini)
+        original_colors.update(pill.iter())
+    elif pet_kind == "usagi":
+        spec = CHARACTERS["usagi"]
+        info = stage_info_for(effort.stage, "usagi")
+        usagi_walker = build_usagi_grass_sprite(effort.stage, x=330, y=10, size=48)
+        walker.append(usagi_walker)
+        original_colors.update(usagi_walker.iter())
+
+        for label in card.findall(svg_tag("text")):
+            if (label.text or "").startswith("@") and label.get("y") == "27":
+                label.set("y", "32")
+                break
+        original_colors.update(add_level_tag(card, effort, x=68, y=4, character="usagi"))
+
+        pill = ET.SubElement(card, svg_tag("g"), {"id": spec.grass_id})
+        ET.SubElement(pill, svg_tag("rect"), {
+            "x": "19", "y": "14", "width": "42", "height": "42", "rx": "10",
+            "fill": "#2d2d33", "stroke": info.accent, "stroke-width": "1.2",
+        })
+        mini = build_stage_svg_element(effort.stage, x=21, y=16, width=38, height=38, character="usagi")
         pill.append(mini)
         original_colors.update(pill.iter())
     elif pet_kind == "rakko":
@@ -474,9 +512,9 @@ class BadgeHandler(BaseHTTPRequestHandler):
 <style>body{{max-width:44rem;margin:10vh auto;padding:1rem;background:#242426;color:#eee;font:16px system-ui}}label,input,select{{display:block}}input,select,button{{box-sizing:border-box;padding:.7rem;font:inherit;border-radius:.5rem}}input,select{{width:100%;margin:.4rem 0 1rem;background:#2f2f34;color:#eee;border:1px solid #45454d}}button{{cursor:pointer;background:#D08BF5;color:#1a1520;border:none;font-weight:700}}small{{color:#afafb4;display:block;margin:-.6rem 0 1rem}}</style>
 <h1>Choose a badge character</h1><form id="picker">
 <label>Character mode or Codex Pets URL<input name="pet" required value="{DEFAULT_PET}"></label>
-<small>Use <code>chiikawa-stages</code>, <code>{MOMONGA_MODE}</code>, <code>{HACHIWARE_MODE}</code>, or <code>{RAKKO_MODE}</code> (auto D-7..D-1 LV.1-5), <code>chiikawa-1</code>..<code>5</code>, <code>momonga-1</code>..<code>5</code>, <code>hachiware-1</code>..<code>5</code>, <code>rakko-1</code>..<code>5</code>, or a Codex Pets URL like <code>{CODEX_PET_EXAMPLE}</code>.</small>
+<small>Use <code>chiikawa-stages</code>, <code>{MOMONGA_MODE}</code>, <code>{HACHIWARE_MODE}</code>, <code>{USAGI_MODE}</code>, or <code>{RAKKO_MODE}</code> (auto D-7..D-1 LV.1-5), <code>chiikawa-1</code>..<code>5</code>, <code>momonga-1</code>..<code>5</code>, <code>hachiware-1</code>..<code>5</code>, <code>usagi-1</code>..<code>5</code>, <code>rakko-1</code>..<code>5</code>, or a Codex Pets URL like <code>{CODEX_PET_EXAMPLE}</code>.</small>
 <label>TokenPhage username<input name="username" required placeholder="Your GitHub username"></label>
-<label>Theme <select name="theme"><option value="claude">claude (Usage card · Chiikawa / Momonga / Hachiware / Rakko)</option><option value="rakko-claude">rakko-claude (Usage card · Rakko LV.1-5)</option><option value="chiikawa">chiikawa (7-Day Chiikawa report)</option><option value="momonga">momonga (7-Day Momonga report)</option><option value="hachiware">hachiware (7-Day Hachiware report)</option><option value="rakko">rakko (7-Day Rakko report)</option><option value="grass-claude">grass-claude (Annual heatmap)</option><option value="rakko-grass">rakko-grass (Annual heatmap · Rakko LV.1-5)</option></select></label>
+<label>Theme <select name="theme"><option value="claude">claude (Usage card · Chiikawa / Momonga / Hachiware / Usagi / Rakko)</option><option value="rakko-claude">rakko-claude (Usage card · Rakko LV.1-5)</option><option value="chiikawa">chiikawa (7-Day Chiikawa report)</option><option value="momonga">momonga (7-Day Momonga report)</option><option value="hachiware">hachiware (7-Day Hachiware report)</option><option value="usagi">usagi (7-Day Usagi report)</option><option value="rakko">rakko (7-Day Rakko report)</option><option value="grass-claude">grass-claude (Annual heatmap)</option><option value="rakko-grass">rakko-grass (Annual heatmap · Rakko LV.1-5)</option></select></label>
 <label>Force character stage (optional)<select name="stage"><option value="">Auto (D-7 ~ D-1)</option><option value="1">LV.1 · RESTING</option><option value="2">LV.2 · WARMING UP</option><option value="3">LV.3 · FOCUSED</option><option value="4">LV.4 · OVERDRIVE</option><option value="5">LV.5 · AWAKENED</option></select></label>
 <button>Open badge</button></form>
 <script>document.querySelector('form').onsubmit = event => {{
@@ -501,7 +539,7 @@ class BadgeHandler(BaseHTTPRequestHandler):
         if theme not in SUPPORTED_THEMES:
             self.send_error(
                 400,
-                "Supported themes: claude, hachiware, grass-claude, chiikawa, momonga, rakko, rakko-claude, rakko-grass",
+                "Supported themes: claude, hachiware, grass-claude, chiikawa, momonga, usagi, rakko, rakko-claude, rakko-grass",
             )
             return
 
@@ -517,7 +555,7 @@ class BadgeHandler(BaseHTTPRequestHandler):
         except ValueError:
             self.send_error(
                 400,
-                "Expected chiikawa-stages, momonga-stages, hachiware-stages, rakko-stages, or a Codex Pets page URL",
+                "Expected chiikawa-stages, momonga-stages, hachiware-stages, usagi-stages, rakko-stages, or a Codex Pets page URL",
             )
             return
         except HTTPError as error:

@@ -2,7 +2,7 @@ import argparse
 import os
 from pathlib import Path
 
-from pets import DEFAULT_PET, HACHIWARE_MODE, MOMONGA_MODE, RAKKO_MODE, resolve_pet
+from pets import DEFAULT_PET, HACHIWARE_MODE, MOMONGA_MODE, RAKKO_MODE, USAGI_MODE, resolve_pet
 from server import BADGE_PATH, render_badge
 
 
@@ -10,6 +10,7 @@ def build_site(username: str, pet_spec: str, stage: int | None, output: Path) ->
     pet = resolve_pet(pet_spec)
     hachiware_pet = resolve_pet(HACHIWARE_MODE)
     momonga_pet = resolve_pet(MOMONGA_MODE)
+    usagi_pet = resolve_pet(USAGI_MODE)
     rakko_pet = resolve_pet(RAKKO_MODE)
 
     svg = render_badge(username, pet, "claude", stage_override=stage)
@@ -26,6 +27,11 @@ def build_site(username: str, pet_spec: str, stage: int | None, output: Path) ->
     momonga_claude_path = f"badges/{username}-momonga-claude.svg"
     (output / momonga_claude_path).write_bytes(
         render_badge(username, momonga_pet, "claude", stage_override=stage)
+    )
+
+    usagi_claude_path = f"badges/{username}-usagi-claude.svg"
+    (output / usagi_claude_path).write_bytes(
+        render_badge(username, usagi_pet, "claude", stage_override=stage)
     )
 
     rakko_claude_path = f"badges/{username}-rakko-claude.svg"
@@ -48,6 +54,11 @@ def build_site(username: str, pet_spec: str, stage: int | None, output: Path) ->
         render_badge(username, momonga_pet, "momonga", stage_override=stage)
     )
 
+    usagi_path = f"badges/{username}-usagi.svg"
+    (output / usagi_path).write_bytes(
+        render_badge(username, usagi_pet, "usagi", stage_override=stage)
+    )
+
     rakko_path = f"badges/{username}-rakko.svg"
     (output / rakko_path).write_bytes(
         render_badge(username, rakko_pet, "rakko", stage_override=stage)
@@ -61,6 +72,11 @@ def build_site(username: str, pet_spec: str, stage: int | None, output: Path) ->
     hachiware_grass_path = f"badges/{username}-hachiware-grass-claude.svg"
     (output / hachiware_grass_path).write_bytes(
         render_badge(username, hachiware_pet, "grass-claude", stage_override=stage)
+    )
+
+    usagi_grass_path = f"badges/{username}-usagi-grass-claude.svg"
+    (output / usagi_grass_path).write_bytes(
+        render_badge(username, usagi_pet, "grass-claude", stage_override=stage)
     )
 
     rakko_grass_path = f"badges/{username}-rakko-grass-claude.svg"
@@ -79,6 +95,7 @@ def build_site(username: str, pet_spec: str, stage: int | None, output: Path) ->
   section {{ margin: 2rem 0; padding: 1.25rem; background: #242426; border: 1px solid #38383f; border-radius: 12px; }}
   input {{ width: 100%; box-sizing: border-box; padding: .55rem .7rem; margin-top: .35rem; background: #1b1b1e; color: #D08BF5; border: 1px solid #44444d; border-radius: 6px; font: 13px ui-monospace, monospace; }}
   .hachiware input {{ color: #68b8f0; }}
+  .usagi input {{ color: #f5c842; }}
 </style>
 <main>
   <h1>TokenPhage badges for {username}</h1>
@@ -100,6 +117,12 @@ def build_site(username: str, pet_spec: str, stage: int | None, output: Path) ->
       style="max-width:100%;height:auto"></a>
     <p hidden><label>Profile README Markdown<br><input readonly size="80"></label></p>
   </section>
+  <section class="usagi">
+    <h2>Usage card (Usagi · D-7~D-1 LV.1-5 walking SVG)</h2>
+    <a href="{usagi_claude_path}"><img src="{usagi_claude_path}" alt="TokenPhage Usagi usage card for {username}"
+      style="max-width:100%;height:auto"></a>
+    <p hidden><label>Profile README Markdown<br><input readonly size="80"></label></p>
+  </section>
   <section>
     <h2>Usage card (Rakko · D-7~D-1 LV.1-5 walking SVG)</h2>
     <a href="{rakko_claude_path}"><img src="{rakko_claude_path}" alt="TokenPhage Rakko usage card for {username}"
@@ -115,6 +138,12 @@ def build_site(username: str, pet_spec: str, stage: int | None, output: Path) ->
   <section class="hachiware">
     <h2>Annual activity heatmap (Hachiware · LV.1-5 sky-blue)</h2>
     <a href="{hachiware_grass_path}"><img src="{hachiware_grass_path}" alt="Annual token activity with Hachiware for {username}"
+      style="max-width:100%;height:auto"></a>
+    <p hidden><label>Profile README Markdown<br><input readonly size="80"></label></p>
+  </section>
+  <section class="usagi">
+    <h2>Annual activity heatmap (Usagi · LV.1-5 walking golden)</h2>
+    <a href="{usagi_grass_path}"><img src="{usagi_grass_path}" alt="Annual token activity with Usagi for {username}"
       style="max-width:100%;height:auto"></a>
     <p hidden><label>Profile README Markdown<br><input readonly size="80"></label></p>
   </section>
@@ -139,6 +168,12 @@ def build_site(username: str, pet_spec: str, stage: int | None, output: Path) ->
   <section>
     <h2>7-Day Momonga Effort Report (D-7 ~ D-1)</h2>
     <a href="{momonga_path}"><img src="{momonga_path}" alt="7-day Momonga effort report for {username}"
+      style="max-width:100%;height:auto"></a>
+    <p hidden><label>Profile README Markdown<br><input readonly size="80"></label></p>
+  </section>
+  <section class="usagi">
+    <h2>7-Day Usagi Effort Report (D-7 ~ D-1)</h2>
+    <a href="{usagi_path}"><img src="{usagi_path}" alt="7-day Usagi effort report for {username}"
       style="max-width:100%;height:auto"></a>
     <p hidden><label>Profile README Markdown<br><input readonly size="80"></label></p>
   </section>
