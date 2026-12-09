@@ -2,10 +2,14 @@ from chiikawa import (
     CHARACTERS,
     MOMONGA_MODE,
     WeeklyEffort,
+    add_level_tag,
     add_stage_panel,
     analyze_weekly_from_claude,
     analyze_weekly_from_grass,
+    build_chiikawa_grass_sprite,
+    build_hachiware_grass_sprite,
     build_stage_svg_element,
+    load_local_hachiware_atlas,
     render_weekly_card,
     stage_info_for,
 )
@@ -51,7 +55,7 @@ ACTIVITY_GRAYS = {
     "#d97757": "#d5d5d5",
     "#ffb38d": "#ffffff",
 }
-SUPPORTED_THEMES = {"claude", "grass-claude", "chiikawa", "momonga"}
+SUPPORTED_THEMES = {"claude", "grass-claude", "chiikawa", "hachiware", "momonga"}
 
 
 def svg_tag(name):
@@ -81,8 +85,8 @@ def runtime_hours(odometer):
 
 
 def _normalize_pet(pet):
-    """Accept either ('chiikawa'|'momonga'|'codex', data) tuple or legacy (name, uri, height) tuple."""
-    if isinstance(pet, tuple) and len(pet) == 2 and (pet[0] in CHARACTERS or pet[0] == "codex"):
+    """Accept either ('chiikawa'|'momonga'|'hachiware'|'codex', data) tuple or legacy (name, uri, height) tuple."""
+    if isinstance(pet, tuple) and len(pet) == 2 and (pet[0] in CHARACTERS or pet[0] in {"hachiware", "codex"}):
         return pet
     return ("codex", pet)
 
@@ -107,9 +111,10 @@ def _apply_stage_override(effort: WeeklyEffort, stage_override: int | None) -> W
 def customize_svg(payload, pet, odometer, stage_override=None):
     pet_kind, pet_data = _normalize_pet(pet)
     effort = None
-    if pet_kind in CHARACTERS:
+    if pet_kind in CHARACTERS or pet_kind == "hachiware":
         effort = analyze_weekly_from_claude(payload)
-        effort = _apply_stage_override(effort, stage_override if stage_override is not None else pet_data)
+        pinned = stage_override if stage_override is not None else (pet_data if pet_kind in CHARACTERS else None)
+        effort = _apply_stage_override(effort, pinned)
 
     root = ET.fromstring(payload)
     if root.tag != svg_tag("svg") or root.get("viewBox") != "0 0 540 210":
@@ -175,12 +180,17 @@ def customize_svg(payload, pet, odometer, stage_override=None):
         label.set("x", "30")
         if (label.text or "").startswith("@"):
             label.set("font-size", "22")
-            label.set("y", "42")
+            label.set("y", "48" if effort is not None else "42")
+        elif label.get("y") == "62" and effort is not None:
+            label.set("y", "65")
         # Reserve the space starting at x=295 for the two usage statistics.
         font_size = int(label.get("font-size", "10"))
         if len(label.text or "") * font_size * 0.61 > 250:
             label.set("textLength", "250")
             label.set("lengthAdjust", "spacingAndGlyphs")
+    if effort is not None:
+        tag_char = pet_kind if pet_kind in CHARACTERS else "chiikawa"
+        original_colors.update(add_level_tag(stats, effort, x=30, y=10, character=tag_char))
     for y, value, size, weight, color in (
         ("38", "🕒 AGENT USAGE TIME", "10", "500", "#afafb4"),
         ("62", f"{runtime_hours(odometer)}h", "22", "700", "#e0e0e3"),
@@ -208,9 +218,10 @@ def customize_svg(payload, pet, odometer, stage_override=None):
 def customize_grass(payload, pet, stage_override=None):
     pet_kind, pet_data = _normalize_pet(pet)
     effort = None
-    if pet_kind in CHARACTERS:
+    if pet_kind in CHARACTERS or pet_kind == "hachiware":
         effort = analyze_weekly_from_grass(payload)
-        effort = _apply_stage_override(effort, stage_override if stage_override is not None else pet_data)
+        pinned = stage_override if stage_override is not None else (pet_data if pet_kind in CHARACTERS else None)
+        effort = _apply_stage_override(effort, pinned)
 
     root = ET.fromstring(payload)
     card = root.find(svg_tag("a"))
@@ -241,27 +252,67 @@ def customize_grass(payload, pet, stage_override=None):
     if scene is None:
         raise ValueError("Missing grass scenery")
     walker = ET.SubElement(scene, svg_tag("g"))
+    travel_x = 205 if pet_kind == "chiikawa" else 265
     ET.SubElement(walker, svg_tag("animateTransform"), {
         "attributeName": "transform", "type": "translate",
-        "values": "0 0;0 0;265 0;265 0;0 0",
+        "values": f"0 0;0 0;{travel_x} 0;{travel_x} 0;0 0",
         "keyTimes": ";".join(f"{ms / GRASS_PHASE_MS[-1]:.8f}" for ms in GRASS_PHASE_MS),
         "dur": f"{GRASS_PHASE_MS[-1]}ms", "repeatCount": "indefinite",
     })
     original_colors = set()
-    if pet_kind in CHARACTERS:
-        char_spec = CHARACTERS[pet_kind]
-        info = stage_info_for(effort.stage, pet_kind)
-        stage_svg = build_stage_svg_element(effort.stage, x=330, y=6, width=56, height=56, character=pet_kind)
-        walker.append(stage_svg)
-        original_colors.update(stage_svg.iter())
-        pill = ET.SubElement(card, svg_tag("g"), {"id": char_spec.grass_id})
+    if pet_kind == "chiikawa":
+        # Both Chiikawa (walking current stage) AND Hachiware (hachiware-svg) walk together!
+        chiikawa_walker = build_chiikawa_grass_sprite(effort.stage, x=326, y=10, size=48)
+        hachiware_walker = build_hachiware_grass_sprite(x=380, y=8, width=48, height=52)
+        walker.append(chiikawa_walker)
+        walker.append(hachiware_walker)
+        original_colors.update(chiikawa_walker.iter())
+        original_colors.update(hachiware_walker.iter())
+
+        for label in card.findall(svg_tag("text")):
+            if (label.text or "").startswith("@") and label.get("y") == "27":
+                label.set("y", "32")
+                break
+        original_colors.update(add_level_tag(card, effort, x=68, y=4, character="chiikawa"))
+
+        pill = ET.SubElement(card, svg_tag("g"), {"id": "chiikawa-grass-stage"})
+        ET.SubElement(pill, svg_tag("rect"), {
+            "x": "19", "y": "14", "width": "42", "height": "42", "rx": "10",
+            "fill": "#2d2d33", "stroke": effort.info.accent, "stroke-width": "1.2",
+        })
+        mini = build_stage_svg_element(effort.stage, x=21, y=16, width=38, height=38, character="chiikawa")
+        pill.append(mini)
+        original_colors.update(pill.iter())
+    elif pet_kind == "momonga":
+        spec = CHARACTERS["momonga"]
+        info = stage_info_for(effort.stage, "momonga")
+        momonga_walker = build_stage_svg_element(effort.stage, x=330, y=6, width=56, height=56, character="momonga")
+        walker.append(momonga_walker)
+        original_colors.update(momonga_walker.iter())
+
+        for label in card.findall(svg_tag("text")):
+            if (label.text or "").startswith("@") and label.get("y") == "27":
+                label.set("y", "32")
+                break
+        original_colors.update(add_level_tag(card, effort, x=68, y=4, character="momonga"))
+
+        pill = ET.SubElement(card, svg_tag("g"), {"id": spec.grass_id})
         ET.SubElement(pill, svg_tag("rect"), {
             "x": "19", "y": "14", "width": "42", "height": "42", "rx": "10",
             "fill": "#2d2d33", "stroke": info.accent, "stroke-width": "1.2",
         })
-        mini = build_stage_svg_element(effort.stage, x=21, y=16, width=38, height=38, character=pet_kind)
+        mini = build_stage_svg_element(effort.stage, x=21, y=16, width=38, height=38, character="momonga")
         pill.append(mini)
         original_colors.update(pill.iter())
+    elif pet_kind == "hachiware":
+        hachiware_walker = build_hachiware_grass_sprite(x=334, y=10, width=48, height=52)
+        walker.append(hachiware_walker)
+        original_colors.update(hachiware_walker.iter())
+        for label in card.findall(svg_tag("text")):
+            if (label.text or "").startswith("@") and label.get("y") == "27":
+                label.set("y", "32")
+                break
+        original_colors.update(add_level_tag(card, effort, x=68, y=4, character="chiikawa"))
     else:
         add_pet(walker, pet_data, 334, 12, 48, 52, grass_animation())
     return finish_card(root, card, width, original_colors)
@@ -340,6 +391,15 @@ def render_badge(username, pet, theme="claude", stage_override=None):
         pinned = stage_override if stage_override is not None else (pet_data if pet_kind == theme else None)
         effort = _apply_stage_override(effort, pinned)
         return render_weekly_card(username, effort, BADGE_FONT, character=theme)
+    if theme == "hachiware":
+        name, uri, _cw, _ch, sheet_h = load_local_hachiware_atlas(compact=False)
+        hachiware_pet = ("hachiware", (name, uri, sheet_h))
+        return customize_svg(
+            fetch_badge(username, "claude"),
+            hachiware_pet,
+            fetch_badge(username, "odometer-claude"),
+            stage_override=stage_override,
+        )
     payload = fetch_badge(username, theme)
     if theme == "grass-claude":
         return customize_grass(payload, pet, stage_override=stage_override)
@@ -363,10 +423,10 @@ class BadgeHandler(BaseHTTPRequestHandler):
 <style>body{{max-width:44rem;margin:10vh auto;padding:1rem;background:#242426;color:#eee;font:16px system-ui}}label,input,select{{display:block}}input,select,button{{box-sizing:border-box;padding:.7rem;font:inherit;border-radius:.5rem}}input,select{{width:100%;margin:.4rem 0 1rem;background:#2f2f34;color:#eee;border:1px solid #45454d}}button{{cursor:pointer;background:#D08BF5;color:#1a1520;border:none;font-weight:700}}small{{color:#afafb4;display:block;margin:-.6rem 0 1rem}}</style>
 <h1>Choose a badge character</h1><form id="picker">
 <label>Character mode or Codex Pets URL<input name="pet" required value="{DEFAULT_PET}"></label>
-<small>Use <code>chiikawa-stages</code> or <code>{MOMONGA_MODE}</code> (auto 7-day LV.1-5), <code>chiikawa-1</code>..<code>5</code>, <code>momonga-1</code>..<code>5</code>, or a Codex Pets URL like <code>{CODEX_PET_EXAMPLE}</code>.</small>
+<small>Use <code>chiikawa-stages</code> or <code>{MOMONGA_MODE}</code> (auto D-7..D-1 LV.1-5), <code>hachiware</code>, <code>chiikawa-1</code>..<code>5</code>, <code>momonga-1</code>..<code>5</code>, or a Codex Pets URL like <code>{CODEX_PET_EXAMPLE}</code>.</small>
 <label>TokenPhage username<input name="username" required placeholder="Your GitHub username"></label>
-<label>Theme <select name="theme"><option value="claude">claude (Usage card)</option><option value="chiikawa">chiikawa (7-Day Chiikawa report)</option><option value="momonga">momonga (7-Day Momonga report)</option><option value="grass-claude">grass-claude (Annual heatmap)</option></select></label>
-<label>Force character stage (optional)<select name="stage"><option value="">Auto (from 7-day usage)</option><option value="1">LV.1 · RESTING</option><option value="2">LV.2 · WARMING UP</option><option value="3">LV.3 · FOCUSED</option><option value="4">LV.4 · OVERDRIVE</option><option value="5">LV.5 · AWAKENED</option></select></label>
+<label>Theme <select name="theme"><option value="claude">claude (Usage card · Chiikawa / Momonga)</option><option value="hachiware">hachiware (Usage card · Hachiware)</option><option value="chiikawa">chiikawa (7-Day Chiikawa report)</option><option value="momonga">momonga (7-Day Momonga report)</option><option value="grass-claude">grass-claude (Annual heatmap)</option></select></label>
+<label>Force character stage (optional)<select name="stage"><option value="">Auto (D-7 ~ D-1)</option><option value="1">LV.1 · RESTING</option><option value="2">LV.2 · WARMING UP</option><option value="3">LV.3 · FOCUSED</option><option value="4">LV.4 · OVERDRIVE</option><option value="5">LV.5 · AWAKENED</option></select></label>
 <button>Open badge</button></form>
 <script>document.querySelector('form').onsubmit = event => {{
   event.preventDefault();
@@ -388,7 +448,7 @@ class BadgeHandler(BaseHTTPRequestHandler):
         query = parse_qs(url.query)
         theme = query.get("theme", ["claude"])[0]
         if theme not in SUPPORTED_THEMES:
-            self.send_error(400, "Supported themes: claude, grass-claude, chiikawa, momonga")
+            self.send_error(400, "Supported themes: claude, hachiware, grass-claude, chiikawa, momonga")
             return
 
         try:
@@ -401,7 +461,7 @@ class BadgeHandler(BaseHTTPRequestHandler):
         try:
             pet = resolve_pet(pet_spec)
         except ValueError:
-            self.send_error(400, "Expected chiikawa-stages, momonga-stages, or a Codex Pets page URL")
+            self.send_error(400, "Expected chiikawa-stages, momonga-stages, hachiware, or a Codex Pets page URL")
             return
         except HTTPError as error:
             self.send_error(404 if error.code == 404 else 502, "Could not load Codex pet")

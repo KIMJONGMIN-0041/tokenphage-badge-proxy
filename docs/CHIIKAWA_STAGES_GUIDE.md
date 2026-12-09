@@ -40,21 +40,22 @@
 
 ```bash
 python3 scripts/build_chiikawa_svgs.py \
-  path/to/lv1.png \
-  path/to/lv2.png \
-  path/to/lv3.png \
-  path/to/lv4.png \
-  path/to/lv5.png
+  --front lv1.png lv2.png lv3.png lv4.png lv5.png \
+  --walk walk1.png walk2.png walk3.png walk4.png walk5.png
 ```
 
 ---
 
-## 3. 최근 7일 사용량 분석 알고리즘 (`chiikawa.py`)
+## 3. 최근 7일 사용량 분석 알고리즘 (`chiikawa.py`, 오늘 제외 `D-7 ~ D-1`)
 
-별도 API 키 없이 TokenPhage가 제공하는 공식 SVG 배지 데이터에서 최근 7일치 활동 레벨(`0~5`)을 정확히 추출합니다.
+진행 중인 오늘(`D-0`)은 집계에서 제외하고, 직전 완료된 7일(`levels[-8:-1]`, 즉 `D-7 ~ D-1`)의 활동 레벨(`0~5`)을 TokenPhage 공식 SVG 배지에서 추출합니다.
 
-- **`claude` 배지 파싱 (`analyze_weekly_from_claude`)**: `최근 30일` 막대 그래프(`g[@transform="translate(30, 164)"]`)의 마지막 7개 막대 색상(`#1e293b` → `0`, `#3a1e10` → `1`, `#6b3a1f` → `2`, `#a55733` → `3`, `#d97757` → `4`, `#ffb38d` → `5`) 추출
-- **`grass-claude` 배지 파싱 (`analyze_weekly_from_grass`)**: 연간 잔디 히트맵 셀(`9×9 rect`)의 마지막 7칸 색상(`#1c2536` → `0` ~ `#f6c9a8` → `5`)과 연속 스트릭(`N-day`) 추출
+- **`claude` 배지 파싱 (`analyze_weekly_from_claude`)**: `최근 30일` 막대 그래프(`g[@transform="translate(30, 164)"]`)에서 오늘을 제외한 직전 7일(`bars[-8:-1]`) 색상 추출
+- **`grass-claude` 배지 파싱 (`analyze_weekly_from_grass`)**: 연간 잔디 히트맵 셀(`9×9 rect`)에서 오늘을 제외한 직전 7일(`cells[-8:-1]`) 색상과 연속 스트릭(`N-day`) 추출
+- **UI 배치**: 캐릭터 아래에는 아무 텍스트도 넣지 않고 깔끔하게 비워두며, `@username` 바로 위에 작고 깔끔한 `LV.X` 배지만 표시합니다.
+- **걷는 모션 & 하치와레(`hachiware-svg`) 통합**:
+  - 치이카와 1~5단계 모두 `[정면 포즈, 우측 걷기 A/B, 좌측 걷기 A/B]` 5프레임 아틀라스로 카드 내부 및 잔디 히트맵에서 실제로 걸어 다닙니다.
+  - 연간 잔디 히트맵(`grass-claude`)에서는 **치이카와(LV.1~5)와 하치와레(`hachiware-svg`)가 함께 나란히 걸어 다니며**, 하치와레 전용 사용량 카드(`badges/{user}-hachiware.svg`, `?theme=hachiware`)도 함께 생성됩니다.
 
 ### 주간 노력 점수 (`0~100`) 계산식
 

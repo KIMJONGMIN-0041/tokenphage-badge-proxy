@@ -1,4 +1,4 @@
-"""Unit and integration tests for 7-day Momonga effort stages and multi-character support."""
+"""Unit and integration tests for D-7..D-1 Momonga effort stages and multi-character support."""
 
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ class MomongaTests(unittest.TestCase):
 
     def test_all_five_momonga_stage_svgs_load_and_render(self):
         for stage in range(1, 6):
-            el = build_stage_svg_element(stage, 0, 0, 144, 144, character="momonga")
+            el = build_stage_svg_element(stage, 0, 0, 160, 160, character="momonga")
             self.assertEqual(el.tag, f"{{{SVG_NS}}}svg")
             serialized = ET.tostring(el, encoding="unicode")
             self.assertIn(f"momonga-stage-{stage}", serialized)
@@ -53,7 +53,10 @@ class MomongaTests(unittest.TestCase):
             text = card_bytes.decode("utf-8")
             self.assertIn("Momonga 7-Day Effort", text)
             self.assertIn("momonga-effort-panel", text)
-            self.assertIn(MOMONGA_STAGES[stage].title, text)
+            self.assertIn("momonga-level-badge", text)
+            self.assertIn("D-7 ~ D-1", text)
+            self.assertNotIn("7D ", text)
+            self.assertIn(MOMONGA_STAGES[stage].code, text)
             self.assertIn(MOMONGA_STAGES[stage].accent, text)
 
     def test_customize_svg_and_grass_with_momonga_mode(self):
@@ -62,29 +65,37 @@ class MomongaTests(unittest.TestCase):
         self.assertEqual(pet, ("momonga", None))
         self.assertEqual(resolve_pet("momonga-4"), ("momonga", 4))
 
-        claude_payload = _make_mock_claude_svg([(1, "#1e293b")] * 23 + [(28, "#ffb38d")] * 7)
+        # 22 prior L0 + 7 completed days L5 + today L0 (excluded!) => LV.5
+        claude_payload = _make_mock_claude_svg([(1, "#1e293b")] * 22 + [(28, "#ffb38d")] * 7 + [(1, "#1e293b")])
         rendered_claude = customize_svg(claude_payload, pet, _make_mock_odometer_svg("120"))
         text_claude = rendered_claude.decode("utf-8")
-        ET.fromstring(rendered_claude)
-        self.assertIn("LV.5 · AWAKENED", text_claude)
-        self.assertIn("momonga-effort-panel", text_claude)
+        root_claude = ET.fromstring(rendered_claude)
+        badge_texts = [
+            el.text for el in root_claude.findall(f".//{{{SVG_NS}}}g[@id='momonga-level-badge']/{{{SVG_NS}}}text")
+        ]
+        self.assertEqual(badge_texts, ["LV.5"])
+        panel_texts = [
+            el.text for el in root_claude.findall(f".//{{{SVG_NS}}}g[@id='momonga-effort-panel']/{{{SVG_NS}}}text")
+        ]
+        self.assertEqual(panel_texts, [])
         self.assertIn("momonga-stage-5", text_claude)
 
         # Pinned pet spec overrides automatic score
         pinned_pet = resolve_pet("momonga-2")
         pinned_claude = customize_svg(claude_payload, pinned_pet, _make_mock_odometer_svg("120"))
-        self.assertIn("LV.2 · WARMING UP", pinned_claude.decode("utf-8"))
+        self.assertIn(">LV.2<", pinned_claude.decode("utf-8"))
         self.assertIn("momonga-stage-2", pinned_claude.decode("utf-8"))
 
         # Explicit stage_override wins over pinned pet spec
         override_claude = customize_svg(claude_payload, pinned_pet, _make_mock_odometer_svg("120"), stage_override=1)
-        self.assertIn("LV.1 · RESTING", override_claude.decode("utf-8"))
+        self.assertIn(">LV.1<", override_claude.decode("utf-8"))
 
         grass_payload = _make_mock_grass_svg(["#1c2536"] * 30, streak=0)
         rendered_grass = customize_grass(grass_payload, pet)
         ET.fromstring(rendered_grass)
         text_grass = rendered_grass.decode("utf-8")
         self.assertIn("momonga-grass-stage", text_grass)
+        self.assertIn("momonga-level-badge", text_grass)
         self.assertIn("momonga-stage-1", text_grass)
 
     def test_weekly_card_dispatches_characters_cleanly(self):
