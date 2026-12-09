@@ -44,10 +44,12 @@ def build_site(
     output: Path,
     characters: str | None = None,
     scene: str | None = None,
+    auto_only: bool = False,
 ) -> list[tuple[str, str]]:
     """Build static SVGs and index.html for the selected character(s). Returns list of (label, rel_path)."""
     selected = parse_characters(characters)
     resolved_scene = normalize_grass_scene(scene)
+    effective_stage = None if auto_only else stage
     badges_dir = output / "badges"
     badges_dir.mkdir(parents=True, exist_ok=True)
 
@@ -57,6 +59,9 @@ def build_site(
     else:
         primary_spec = pet_spec
     primary_pet = resolve_pet(primary_spec)
+    if auto_only and primary_pet[0] in CHARACTERS:
+        # Enforce automatic D-7 ~ D-1 stage calculation (strip any pinned stage like `hachiware-5`).
+        primary_pet = (primary_pet[0], None)
 
     generated: list[tuple[str, str]] = []
     rendered_cache: dict[tuple[str, str, str | None], bytes] = {}
@@ -66,7 +71,7 @@ def build_site(
         cache_key = (char_key, theme, scene_key)
         if cache_key not in rendered_cache:
             rendered_cache[cache_key] = render_badge(
-                username, pet_obj, theme, stage_override=stage, scene=scene_key
+                username, pet_obj, theme, stage_override=effective_stage, scene=scene_key
             )
         return rendered_cache[cache_key]
 
@@ -214,15 +219,17 @@ def main():
         default=os.environ.get("TOKENPHAGE_CHARACTERS") or "all",
         help=f"Characters to generate: 'all' or comma-separated subset of {', '.join(ALL_CHARACTERS)}.",
     )
-    stage_env = os.environ.get("TOKENPHAGE_STAGE") or os.environ.get("TOKENPHAGE_CHIIKAWA_STAGE")
-    if stage_env and stage_env.strip().lower() == "auto":
-        stage_env = ""
     parser.add_argument(
         "--stage",
         type=int,
         choices=range(1, 6),
-        default=(int(stage_env) if stage_env else None),
-        help="Optional character stage override (1-5); defaults to automatic D-7..D-1 usage analysis.",
+        default=None,
+        help="Optional local character stage override (1-5); disallowed when --auto-only is set.",
+    )
+    parser.add_argument(
+        "--auto-only",
+        action="store_true",
+        help="Enforce automatic D-7..D-1 stage calculation only; ignore TOKENPHAGE_STAGE and unpin stages like chiikawa-5.",
     )
     parser.add_argument(
         "--scene",
@@ -235,25 +242,50 @@ def main():
     if not BADGE_PATH.fullmatch(f"/badge/{args.username}"):
         parser.error("Expected a GitHub username")
 
+    if args.auto_only:
+        if args.stage is not None:
+            parser.error("--stage cannot be used with --auto-only")
+        effective_stage = None
+    elif args.stage is not None:
+        effective_stage = args.stage
+    else:
+        stage_env = os.environ.get("TOKENPHAGE_STAGE") or os.environ.get("TOKENPHAGE_CHIIKAWA_STAGE")
+        if stage_env and stage_env.strip().lower() != "auto":
+            try:
+                parsed_env_stage = int(stage_env.strip())
+            except ValueError:
+                parser.error(f"Invalid TOKENPHAGE_STAGE value: {stage_env!r}")
+            if parsed_env_stage not in range(1, 6):
+                parser.error("TOKENPHAGE_STAGE must be between 1 and 5")
+            effective_stage = parsed_env_stage
+        else:
+            effective_stage = None
+
     try:
         generated = build_site(
             args.username,
             args.pet,
-            args.stage,
+            effective_stage,
             args.output,
             characters=args.characters,
             scene=args.scene,
+            auto_only=args.auto_only,
         )
     except ValueError as err:
         parser.error(str(err))
 
     summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary_path:
+        stage_summary = (
+            "auto (D-7 ~ D-1 · enforced)"
+            if args.auto_only
+            else (str(effective_stage) if effective_stage is not None else "auto (D-7 ~ D-1)")
+        )
         lines = [
             f"## TokenPhage Badges Built for `@{args.username}`",
             "",
             f"- **Characters**: `{args.characters}`",
-            f"- **Stage**: `{args.stage if args.stage is not None else 'auto (D-7 ~ D-1)'}`",
+            f"- **Stage**: `{stage_summary}`",
             f"- **Grass scene**: `{args.scene}`",
             "",
             "| Badge | Relative Path |",
