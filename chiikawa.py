@@ -48,13 +48,28 @@ GRASS_CELL_LEVELS = {
     "#f6c9a8": 5,
 }
 
+CHIIKAWA_PINK = "#ff9eb5"
+HACHIWARE_BLUE = "#68b8f0"
+USAGI_GOLD = "#f5c842"
+MOMONGA_PURPLE = "#d08bf5"
+RAKKO_CORAL = "#f07b65"
+
+CHIIKAWA_LEVEL_BAR_COLORS = (
+    "#3a3a40",  # 0: inactive
+    "#63414c",  # 1: light
+    "#8c5266",  # 2: steady
+    "#b86783",  # 3: focused
+    "#e080a0",  # 4: overdrive
+    "#ff9eb5",  # 5: peak
+)
+
 LEVEL_BAR_COLORS = (
     "#3a3a40",  # 0: inactive
     "#615475",  # 1: light
     "#8366a8",  # 2: steady
     "#a875d4",  # 3: focused
-    "#d08bf5",  # 4: overdrive
-    "#ffd166",  # 5: peak
+    "#c280eb",  # 4: overdrive
+    "#d08bf5",  # 5: peak
 )
 
 HACHIWARE_LEVEL_BAR_COLORS = (
@@ -62,8 +77,8 @@ HACHIWARE_LEVEL_BAR_COLORS = (
     "#445d6e",  # 1: light
     "#557f9c",  # 2: steady
     "#68a6cc",  # 3: focused
-    "#52d1ff",  # 4: overdrive
-    "#ffd166",  # 5: peak
+    "#68b8f0",  # 4: overdrive
+    "#8fd6ff",  # 5: peak
 )
 
 USAGI_LEVEL_BAR_COLORS = (
@@ -72,8 +87,42 @@ USAGI_LEVEL_BAR_COLORS = (
     "#998242",  # 2: steady
     "#c7a33e",  # 3: focused
     "#f5c842",  # 4: overdrive
-    "#ffd166",  # 5: peak
+    "#ffe082",  # 5: peak
 )
+
+RAKKO_LEVEL_BAR_COLORS = (
+    "#3a3a40",  # 0: inactive
+    "#614039",  # 1: light
+    "#8a4e42",  # 2: steady
+    "#b55e4c",  # 3: focused
+    "#dc6f59",  # 4: overdrive
+    "#f07b65",  # 5: peak
+)
+
+CHIIKAWA_GRASS_LEVELS = {
+    "#1c2536": "#383035", "#5a2f1e": "#5e3b47", "#8a3a1f": "#874f63",
+    "#c05a30": "#b56783", "#e58a5f": "#de81a0", "#f6c9a8": CHIIKAWA_PINK,
+}
+
+MOMONGA_GRASS_LEVELS = {
+    "#1c2536": "#35313b", "#5a2f1e": "#503454", "#8a3a1f": "#71477e",
+    "#c05a30": "#955cab", "#e58a5f": "#b977d2", "#f6c9a8": MOMONGA_PURPLE,
+}
+
+HACHIWARE_GRASS_LEVELS = {
+    "#1c2536": "#31363d", "#5a2f1e": "#354d5e", "#8a3a1f": "#436b87",
+    "#c05a30": "#538eb5", "#e58a5f": HACHIWARE_BLUE, "#f6c9a8": "#8fd6ff",
+}
+
+USAGI_GRASS_LEVELS = {
+    "#1c2536": "#38352e", "#5a2f1e": "#5c4f2c", "#8a3a1f": "#856d2c",
+    "#c05a30": "#b38f30", "#e58a5f": USAGI_GOLD, "#f6c9a8": "#ffe082",
+}
+
+RAKKO_GRASS_LEVELS = {
+    "#1c2536": "#38302e", "#5a2f1e": "#5e3b34", "#8a3a1f": "#874c40",
+    "#c05a30": "#b55f4d", "#e58a5f": "#dc705a", "#f6c9a8": RAKKO_CORAL,
+}
 
 # Phase boundaries in ms for grass patrol: pause, run right, pause, run left.
 GRASS_PHASE_MS = (0, 2400, 10800, 13200, 21600)
@@ -92,43 +141,43 @@ class StageInfo:
 
 
 STAGES: dict[int, StageInfo] = {
-    1: StageInfo(1, "LV.1", "RESTING", "휴식 중", "Recharging energy", "#9b8ec4", 0, 24),
-    2: StageInfo(2, "LV.2", "WARMING UP", "워밍업", "Steady warm-up pace", "#b89ce8", 25, 44),
-    3: StageInfo(3, "LV.3", "FOCUSED", "집중 코딩", "Diligent coding flow", "#D08BF5", 45, 64),
-    4: StageInfo(4, "LV.4", "OVERDRIVE", "풀파워 몰입", "High-intensity grind", "#f082c8", 65, 81),
-    5: StageInfo(5, "LV.5", "AWAKENED", "전설의 각성", "Legendary weekly streak", "#ffd166", 82, 100),
+    1: StageInfo(1, "LV.1", "RESTING", "휴식 중", "Recharging energy", CHIIKAWA_PINK, 0, 24),
+    2: StageInfo(2, "LV.2", "WARMING UP", "워밍업", "Steady warm-up pace", CHIIKAWA_PINK, 25, 44),
+    3: StageInfo(3, "LV.3", "FOCUSED", "집중 코딩", "Diligent coding flow", CHIIKAWA_PINK, 45, 64),
+    4: StageInfo(4, "LV.4", "OVERDRIVE", "풀파워 몰입", "High-intensity grind", CHIIKAWA_PINK, 65, 81),
+    5: StageInfo(5, "LV.5", "AWAKENED", "전설의 각성", "Legendary weekly streak", CHIIKAWA_PINK, 82, 100),
 }
 
 MOMONGA_STAGES: dict[int, StageInfo] = {
-    1: StageInfo(1, "LV.1", "RESTING", "꼬리 뒹굴기", "Lounging on fluffy blue tail", "#9ec5e8", 0, 24),
-    2: StageInfo(2, "LV.2", "WARMING UP", "귀여운 척 어필", "Shameless cute pose charm", "#9fd5ff", 25, 44),
-    3: StageInfo(3, "LV.3", "FOCUSED", "카니 머리띠·간식", "Kani crab headband & peach snack", "#b6a6ff", 45, 64),
-    4: StageInfo(4, "LV.4", "OVERDRIVE", "다크 매지컬 폭주", "Dark Magical skull-wing wand", "#e88cf5", 65, 81),
-    5: StageInfo(5, "LV.5", "AWAKENED", "하늘다람쥐 활강", "Full-spread flying-squirrel glide", "#ffd166", 82, 100),
+    1: StageInfo(1, "LV.1", "RESTING", "꼬리 뒹굴기", "Lounging on fluffy blue tail", MOMONGA_PURPLE, 0, 24),
+    2: StageInfo(2, "LV.2", "WARMING UP", "귀여운 척 어필", "Shameless cute pose charm", MOMONGA_PURPLE, 25, 44),
+    3: StageInfo(3, "LV.3", "FOCUSED", "카니 머리띠·간식", "Kani crab headband & peach snack", MOMONGA_PURPLE, 45, 64),
+    4: StageInfo(4, "LV.4", "OVERDRIVE", "다크 매지컬 폭주", "Dark Magical skull-wing wand", MOMONGA_PURPLE, 65, 81),
+    5: StageInfo(5, "LV.5", "AWAKENED", "하늘다람쥐 활강", "Full-spread flying-squirrel glide", MOMONGA_PURPLE, 82, 100),
 }
 
 HACHIWARE_STAGES: dict[int, StageInfo] = {
-    1: StageInfo(1, "LV.1", "RESTING", "휴식 중", "Recharging energy", "#75a2b7", 0, 24),
-    2: StageInfo(2, "LV.2", "WARMING UP", "워밍업", "Steady warm-up pace", "#8cc5e3", 25, 44),
-    3: StageInfo(3, "LV.3", "FOCUSED", "집중 코딩", "Diligent coding flow", "#68b8f0", 45, 64),
-    4: StageInfo(4, "LV.4", "OVERDRIVE", "풀파워 몰입", "High-intensity grind", "#52d1ff", 65, 81),
-    5: StageInfo(5, "LV.5", "AWAKENED", "전설의 각성", "Legendary weekly streak", "#ffd166", 82, 100),
+    1: StageInfo(1, "LV.1", "RESTING", "휴식 중", "Recharging energy", HACHIWARE_BLUE, 0, 24),
+    2: StageInfo(2, "LV.2", "WARMING UP", "워밍업", "Steady warm-up pace", HACHIWARE_BLUE, 25, 44),
+    3: StageInfo(3, "LV.3", "FOCUSED", "집중 코딩", "Diligent coding flow", HACHIWARE_BLUE, 45, 64),
+    4: StageInfo(4, "LV.4", "OVERDRIVE", "풀파워 몰입", "High-intensity grind", HACHIWARE_BLUE, 65, 81),
+    5: StageInfo(5, "LV.5", "AWAKENED", "전설의 각성", "Legendary weekly streak", HACHIWARE_BLUE, 82, 100),
 }
 
 USAGI_STAGES: dict[int, StageInfo] = {
-    1: StageInfo(1, "LV.1", "RESTING", "휴식 중", "Recharging energy", "#c8b478", 0, 24),
-    2: StageInfo(2, "LV.2", "WARMING UP", "워밍업", "Steady warm-up pace", "#e6c86e", 25, 44),
-    3: StageInfo(3, "LV.3", "FOCUSED", "집중 코딩", "Diligent coding flow", "#f5c842", 45, 64),
-    4: StageInfo(4, "LV.4", "OVERDRIVE", "풀파워 몰입", "High-intensity grind", "#ff9f43", 65, 81),
-    5: StageInfo(5, "LV.5", "AWAKENED", "전설의 각성", "Legendary weekly streak", "#ffd166", 82, 100),
+    1: StageInfo(1, "LV.1", "RESTING", "휴식 중", "Recharging energy", USAGI_GOLD, 0, 24),
+    2: StageInfo(2, "LV.2", "WARMING UP", "워밍업", "Steady warm-up pace", USAGI_GOLD, 25, 44),
+    3: StageInfo(3, "LV.3", "FOCUSED", "집중 코딩", "Diligent coding flow", USAGI_GOLD, 45, 64),
+    4: StageInfo(4, "LV.4", "OVERDRIVE", "풀파워 몰입", "High-intensity grind", USAGI_GOLD, 65, 81),
+    5: StageInfo(5, "LV.5", "AWAKENED", "전설의 각성", "Legendary weekly streak", USAGI_GOLD, 82, 100),
 }
 
 RAKKO_STAGES: dict[int, StageInfo] = {
-    1: StageInfo(1, "LV.1", "RESTING", "휴식 중", "Recharging on a cozy pillow", "#9b8ec4", 0, 24),
-    2: StageInfo(2, "LV.2", "WARMING UP", "워밍업", "Sipping a whipped-cream sweet drink", "#b89ce8", 25, 44),
-    3: StageInfo(3, "LV.3", "FOCUSED", "집중 코딩", "Glasses on, diligent laptop coding", "#D08BF5", 45, 64),
-    4: StageInfo(4, "LV.4", "OVERDRIVE", "풀파워 몰입", "Wielding the Top-1 Hunter broadsword", "#f082c8", 65, 81),
-    5: StageInfo(5, "LV.5", "AWAKENED", "전설의 각성", "Crowned #1 Hunter legendary streak", "#ffd166", 82, 100),
+    1: StageInfo(1, "LV.1", "RESTING", "휴식 중", "Recharging on a cozy pillow", RAKKO_CORAL, 0, 24),
+    2: StageInfo(2, "LV.2", "WARMING UP", "워밍업", "Sipping a whipped-cream sweet drink", RAKKO_CORAL, 25, 44),
+    3: StageInfo(3, "LV.3", "FOCUSED", "집중 코딩", "Glasses on, diligent laptop coding", RAKKO_CORAL, 45, 64),
+    4: StageInfo(4, "LV.4", "OVERDRIVE", "풀파워 몰입", "Wielding the Top-1 Hunter broadsword", RAKKO_CORAL, 65, 81),
+    5: StageInfo(5, "LV.5", "AWAKENED", "전설의 각성", "Crowned #1 Hunter legendary streak", RAKKO_CORAL, 82, 100),
 }
 
 
@@ -142,8 +191,9 @@ class CharacterSpec:
     grass_id: str
     level_badge_id: str
     stages: dict[int, StageInfo]
-    brand_accent: str = "#D08BF5"
-    level_bar_colors: tuple[str, ...] = LEVEL_BAR_COLORS
+    brand_accent: str
+    level_bar_colors: tuple[str, ...]
+    grass_levels: dict[str, str]
 
 
 CHARACTERS: dict[str, CharacterSpec] = {
@@ -156,6 +206,9 @@ CHARACTERS: dict[str, CharacterSpec] = {
         grass_id="chiikawa-grass-stage",
         level_badge_id="chiikawa-level-badge",
         stages=STAGES,
+        brand_accent=CHIIKAWA_PINK,
+        level_bar_colors=CHIIKAWA_LEVEL_BAR_COLORS,
+        grass_levels=CHIIKAWA_GRASS_LEVELS,
     ),
     "momonga": CharacterSpec(
         key="momonga",
@@ -166,6 +219,9 @@ CHARACTERS: dict[str, CharacterSpec] = {
         grass_id="momonga-grass-stage",
         level_badge_id="momonga-level-badge",
         stages=MOMONGA_STAGES,
+        brand_accent=MOMONGA_PURPLE,
+        level_bar_colors=LEVEL_BAR_COLORS,
+        grass_levels=MOMONGA_GRASS_LEVELS,
     ),
     "hachiware": CharacterSpec(
         key="hachiware",
@@ -176,8 +232,9 @@ CHARACTERS: dict[str, CharacterSpec] = {
         grass_id="hachiware-grass-stage",
         level_badge_id="hachiware-level-badge",
         stages=HACHIWARE_STAGES,
-        brand_accent="#68b8f0",
+        brand_accent=HACHIWARE_BLUE,
         level_bar_colors=HACHIWARE_LEVEL_BAR_COLORS,
+        grass_levels=HACHIWARE_GRASS_LEVELS,
     ),
     "usagi": CharacterSpec(
         key="usagi",
@@ -188,8 +245,9 @@ CHARACTERS: dict[str, CharacterSpec] = {
         grass_id="usagi-grass-stage",
         level_badge_id="usagi-level-badge",
         stages=USAGI_STAGES,
-        brand_accent="#f5c842",
+        brand_accent=USAGI_GOLD,
         level_bar_colors=USAGI_LEVEL_BAR_COLORS,
+        grass_levels=USAGI_GRASS_LEVELS,
     ),
     "rakko": CharacterSpec(
         key="rakko",
@@ -200,6 +258,9 @@ CHARACTERS: dict[str, CharacterSpec] = {
         grass_id="rakko-grass-stage",
         level_badge_id="rakko-level-badge",
         stages=RAKKO_STAGES,
+        brand_accent=RAKKO_CORAL,
+        level_bar_colors=RAKKO_LEVEL_BAR_COLORS,
+        grass_levels=RAKKO_GRASS_LEVELS,
     ),
 }
 
@@ -688,17 +749,14 @@ def add_level_tag(
     character: str = "chiikawa",
     compact: bool = False,
 ) -> set[ET.Element]:
-    """Render a compact `LV.X` badge plus next-level progress hint above the username."""
+    """Render a clean borderless `LV.X` label in the character's signature color plus next-level progress."""
     spec = get_character(character)
     info = stage_info_for(effort.stage, spec.key)
+    color = spec.brand_accent
     tag = ET.SubElement(parent, _svg_tag("g"), {"id": spec.level_badge_id})
-    ET.SubElement(tag, _svg_tag("rect"), {
-        "x": str(x), "y": str(y), "width": "34", "height": "15", "rx": "4",
-        "fill": "#302a36", "stroke": info.accent, "stroke-width": "1",
-    })
     ET.SubElement(tag, _svg_tag("text"), {
-        "x": str(x + 17), "y": str(y + 10.5), "text-anchor": "middle",
-        "font-size": "9", "font-weight": "700", "fill": info.accent,
+        "x": str(x), "y": str(y + 11),
+        "font-size": "10", "font-weight": "700", "fill": color,
         "letter-spacing": "0.4",
     }).text = info.code
 
@@ -709,14 +767,14 @@ def add_level_tag(
     if compact:
         hint = "MAX" if plan is None else f"+{plan[0]}pt → LV.{effort.stage + 1}"
         ET.SubElement(progress, _svg_tag("text"), {
-            "x": str(x + 40), "y": str(y + 10.5),
+            "x": str(x + 30), "y": str(y + 11),
             "font-size": "8.5", "font-weight": "600", "fill": "#afafb4",
         }).text = hint
         elements.update(progress.iter())
         return elements
 
-    bar_x = x + 40
-    bar_y = y + 5.5
+    bar_x = x + 30
+    bar_y = y + 6
     bar_w = 40
     target = effort.next_stage_target
     ratio = 1.0 if plan is None else min(1.0, max(0.08, effort.score / max(1, target)))
@@ -726,7 +784,7 @@ def add_level_tag(
     })
     ET.SubElement(progress, _svg_tag("rect"), {
         "x": str(bar_x), "y": str(bar_y), "width": f"{bar_w * ratio:.1f}", "height": "4",
-        "rx": "2", "fill": info.accent,
+        "rx": "2", "fill": color,
     })
 
     if plan is None:
@@ -736,7 +794,7 @@ def add_level_tag(
         day_word = "day" if days == 1 else "days"
         hint = f"+{gap}pt → LV.{effort.stage + 1} ({days} {lvl_lbl} {day_word})"
     ET.SubElement(progress, _svg_tag("text"), {
-        "x": str(bar_x + bar_w + 6), "y": str(y + 10.5),
+        "x": str(bar_x + bar_w + 6), "y": str(y + 11),
         "font-size": "8.5", "font-weight": "600", "fill": "#afafb4",
     }).text = hint
     elements.update(progress.iter())
