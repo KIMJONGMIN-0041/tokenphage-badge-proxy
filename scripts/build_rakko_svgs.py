@@ -68,7 +68,7 @@ STAGE_META = {
     5: {
         "code": "LV.5",
         "title": "AWAKENED",
-        "ko": "초매지컬 1위 각성",
+        "ko": "최강의 1위 용사",
         "accent": "#ffd166",
         "glow": "#ffd166",
         "fill_ratio": 0.90,

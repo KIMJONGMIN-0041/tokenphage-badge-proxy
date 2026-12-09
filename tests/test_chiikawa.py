@@ -188,6 +188,46 @@ class ChiikawaTests(unittest.TestCase):
         self.assertIn("Hachiware", hw_text)
         self.assertIn(">LV.5<", hw_text)
 
+    def test_build_pages_per_character_selection(self):
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        import build_pages
+
+        self.assertEqual(
+            build_pages.parse_characters("all"),
+            ("chiikawa", "hachiware", "momonga", "usagi", "rakko"),
+        )
+        self.assertEqual(build_pages.parse_characters("usagi"), ("usagi",))
+        self.assertEqual(build_pages.parse_characters("chiikawa, rakko, chiikawa"), ("chiikawa", "rakko"))
+        with self.assertRaises(ValueError):
+            build_pages.parse_characters("unknown-char")
+
+        claude_payload = _make_mock_claude_svg([(1, "#1e293b")] * 22 + [(16, "#a55733")] * 7 + [(1, "#1e293b")])
+        grass_payload = _make_mock_grass_svg(["#1c2536"] * 22 + ["#c05a30"] * 7 + ["#1c2536"], streak=7)
+        odometer_payload = _make_mock_odometer_svg("050")
+
+        def fake_fetch(_username: str, theme: str) -> bytes:
+            if theme == "claude":
+                return claude_payload
+            if theme == "grass-claude":
+                return grass_payload
+            return odometer_payload
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            with patch("server.fetch_badge", side_effect=fake_fetch):
+                generated = build_pages.build_site("tester", CHIIKAWA_MODE, None, out, characters="usagi")
+            rel_paths = {rel for _, rel in generated}
+            self.assertIn("badges/tester.svg", rel_paths)
+            self.assertIn("badges/tester-grass-claude.svg", rel_paths)
+            self.assertIn("badges/tester-usagi-claude.svg", rel_paths)
+            self.assertIn("badges/tester-usagi-grass-claude.svg", rel_paths)
+            self.assertIn("badges/tester-usagi.svg", rel_paths)
+            self.assertNotIn("badges/tester-rakko.svg", rel_paths)
+            # Single character selection also switches default badge to Usagi
+            self.assertIn("usagi-effort-panel", (out / "badges/tester.svg").read_text(encoding="utf-8"))
+
 
 if __name__ == "__main__":
     unittest.main()

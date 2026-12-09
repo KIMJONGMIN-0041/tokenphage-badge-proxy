@@ -6,6 +6,42 @@ on:
   schedule:
     - cron: '17 */6 * * *'
   workflow_dispatch:
+    inputs:
+      character:
+        description: 'Character(s) to generate'
+        type: choice
+        default: all
+        options:
+          - all
+          - chiikawa
+          - hachiware
+          - momonga
+          - usagi
+          - rakko
+      stage:
+        description: 'Force stage LV.1-5 (or auto from D-7 ~ D-1)'
+        type: choice
+        default: auto
+        options:
+          - auto
+          - '1'
+          - '2'
+          - '3'
+          - '4'
+          - '5'
+      scene:
+        description: 'Grass play-space background scene'
+        type: choice
+        default: meadow
+        options:
+          - meadow
+          - ramen
+          - sakura
+          - camping
+      username:
+        description: 'TokenPhage GitHub username (leave empty for repo default)'
+        type: string
+        required: false
 
 concurrency:
   group: badge-pages
@@ -25,12 +61,12 @@ jobs:
       - run: python -m pip install -r requirements.txt
       - name: Generate badges
         env:
-          BADGE_USERNAME: ${{ vars.TOKENPHAGE_USERNAME || github.repository_owner }}
+          BADGE_USERNAME: ${{ inputs.username || vars.TOKENPHAGE_USERNAME || github.repository_owner }}
+          TOKENPHAGE_CHARACTERS: ${{ inputs.character || vars.TOKENPHAGE_CHARACTERS || 'all' }}
           TOKENPHAGE_PET_URL: ${{ vars.TOKENPHAGE_PET_URL }}
-          TOKENPHAGE_GRASS_SCENE: ${{ vars.TOKENPHAGE_GRASS_SCENE }}
-          TOKENPHAGE_STAGE: ${{ vars.TOKENPHAGE_STAGE }}
-          TOKENPHAGE_CHIIKAWA_STAGE: ${{ vars.TOKENPHAGE_CHIIKAWA_STAGE }}
-        run: python build_pages.py "$BADGE_USERNAME"
+          TOKENPHAGE_GRASS_SCENE: ${{ inputs.scene || vars.TOKENPHAGE_GRASS_SCENE || 'meadow' }}
+          TOKENPHAGE_STAGE: ${{ inputs.stage != '' && inputs.stage != 'auto' && inputs.stage || vars.TOKENPHAGE_STAGE || vars.TOKENPHAGE_CHIIKAWA_STAGE }}
+        run: python build_pages.py "$BADGE_USERNAME" --characters "$TOKENPHAGE_CHARACTERS" --scene "$TOKENPHAGE_GRASS_SCENE"
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
