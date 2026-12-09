@@ -341,12 +341,6 @@ def parse_rakko_spec(spec: str | None) -> tuple[bool, int | None]:
     return False, None
 
 
-def is_local_hachiware_spec(spec: str | None) -> bool:
-    if not spec:
-        return False
-    return spec.strip().lower() in {"hachiware-svg", "hachiware-local", "hachiware-classic"}
-
-
 def stage_from_score(score: int) -> int:
     clamped = max(0, min(100, int(score)))
     for stage in range(5, 0, -1):
@@ -496,21 +490,6 @@ def _load_stage_atlas_uri(stage: int, character: str = "chiikawa") -> str:
     if not path.is_file():
         raise FileNotFoundError(f"Missing {spec.display_name} stage atlas: {path}")
     return "data:image/webp;base64," + base64.b64encode(path.read_bytes()).decode("ascii")
-
-
-@lru_cache(maxsize=2)
-def load_local_hachiware_atlas(compact: bool = False) -> tuple[str, str, int, int, int]:
-    """Return (name, data_uri, cell_w, cell_h, sheet_h) for local Hachiware spritesheet."""
-    if compact:
-        path = HACHIWARE_DIR / "grass-sheet.webp"
-        if path.is_file():
-            uri = "data:image/webp;base64," + base64.b64encode(path.read_bytes()).decode("ascii")
-            return ("Hachiware", uri, 96, 104, 520)
-    path = HACHIWARE_DIR / "spritesheet.webp"
-    if not path.is_file():
-        raise FileNotFoundError(f"Missing local Hachiware spritesheet: {path}")
-    uri = "data:image/webp;base64," + base64.b64encode(path.read_bytes()).decode("ascii")
-    return ("Hachiware", uri, 192, 208, 1872)
 
 
 def build_stage_svg_element(
@@ -689,45 +668,6 @@ def build_momonga_grass_sprite(
         phases = zip(GRASS_PHASE_MS, GRASS_PHASE_MS[1:], (left_pause, 2, right_pause, 1))
         for start, end, row in phases:
             for frame, ms in enumerate(range(start, end, 220)):
-                col = frame % frame_counts[row]
-                values.append(f"{-cell_w * col} {-cell_h * row}")
-                times.append(f"{(trip * cycle_ms + ms) / (trips * cycle_ms):.8f}")
-
-    ET.SubElement(image, _svg_tag("animateTransform"), {
-        "attributeName": "transform", "type": "translate", "calcMode": "discrete",
-        "values": ";".join(values), "keyTimes": ";".join(times),
-        "dur": f"{trips * cycle_ms}ms", "repeatCount": "indefinite",
-    })
-    return portrait
-
-
-def build_hachiware_grass_sprite(
-    x: int | float,
-    y: int | float,
-    width: int | float = 48,
-    height: int | float = 52,
-) -> ET.Element:
-    """Build a compact walking+emoting Hachiware (hachiware-svg) sprite synchronized with GRASS_PHASE_MS."""
-    name, uri, cell_w, cell_h, sheet_h = load_local_hachiware_atlas(compact=True)
-    frame_counts = (6, 8, 8, 4, 5)  # idle, run right, run left, wave, jump
-    portrait = ET.Element(_svg_tag("svg"), {
-        "x": str(x), "y": str(y), "width": str(width), "height": str(height),
-        "viewBox": f"0 0 {cell_w} {cell_h}", "overflow": "hidden",
-    })
-    ET.SubElement(portrait, _svg_tag("title")).text = name
-    image = ET.SubElement(portrait, _svg_tag("image"), {
-        "width": str(cell_w * 8), "height": str(sheet_h),
-        f"{{{XLINK}}}href": uri,
-    })
-
-    trips = 6
-    cycle_ms = GRASS_PHASE_MS[-1]
-    values, times = [], []
-    for trip in range(trips):
-        left_pause, right_pause = random.sample((0, 3, 4), 2)
-        phases = zip(GRASS_PHASE_MS, GRASS_PHASE_MS[1:], (left_pause, 1, right_pause, 2))
-        for start, end, row in phases:
-            for frame, ms in enumerate(range(start, end, 260)):
                 col = frame % frame_counts[row]
                 values.append(f"{-cell_w * col} {-cell_h * row}")
                 times.append(f"{(trip * cycle_ms + ms) / (trips * cycle_ms):.8f}")

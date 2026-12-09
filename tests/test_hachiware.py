@@ -44,7 +44,6 @@ class HachiwareTests(unittest.TestCase):
         self.assertEqual(resolve_pet(HACHIWARE_MODE), ("hachiware", None))
         self.assertEqual(resolve_pet("hachiware"), ("hachiware", None))
         self.assertEqual(resolve_pet("hachiware-4"), ("hachiware", 4))
-        self.assertEqual(resolve_pet("hachiware-classic")[0], "hachiware-classic")
 
     def test_all_five_hachiware_stage_svgs_load_and_animate(self):
         for stage in range(1, 6):

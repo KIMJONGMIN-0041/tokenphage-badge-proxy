@@ -50,7 +50,7 @@ See [docs/CHIIKAWA_STAGES_GUIDE.md](docs/CHIIKAWA_STAGES_GUIDE.md), [docs/HACHIW
 
 ![Example usage card with walking 7-day Rakko stage](docs/previews/rakko-claude.svg)
 
-**Annual activity heatmaps** (`grass-claude` / `rakko-grass`) show **Chiikawa (LV.1–5) + Hachiware (`hachiware-svg`) walking together**, or Hachiware / Momonga / Usagi / Rakko LV.1–5 patrolling when selected.
+**Annual activity heatmaps** (`grass-claude` / `hachiware-grass` / `momonga-grass` / `usagi-grass` / `rakko-grass`) show your selected character (Chiikawa, Hachiware, Momonga, Usagi, or Rakko LV.1–5) patrolling along the ground baseline above your heatmap.
 
 ![Example annual activity badge with Chiikawa and Hachiware walking together](docs/previews/chiikawa-grass.svg)
 

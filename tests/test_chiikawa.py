@@ -12,7 +12,6 @@ from chiikawa import (
     analyze_weekly_from_claude,
     analyze_weekly_from_grass,
     build_chiikawa_grass_sprite,
-    build_hachiware_grass_sprite,
     build_stage_svg_element,
     effort_for_stage,
     parse_chiikawa_spec,
@@ -143,9 +142,6 @@ class ChiikawaTests(unittest.TestCase):
             self.assertIn("D-7 ~ D-1", text)
             self.assertNotIn("7D ", text)  # Nothing below character in left panel
 
-        hw = build_hachiware_grass_sprite(380, 8, 48, 52)
-        self.assertEqual(hw.tag, f"{{{SVG_NS}}}svg")
-
     def test_customize_svg_and_grass_layout(self):
         pet = resolve_pet(CHIIKAWA_MODE)
         self.assertEqual(pet, ("chiikawa", None))
@@ -169,14 +165,14 @@ class ChiikawaTests(unittest.TestCase):
         pinned_claude = customize_svg(claude_payload, pet, _make_mock_odometer_svg("120"), stage_override=1)
         self.assertIn(">LV.1<", pinned_claude.decode("utf-8"))
 
-        # Grass badge includes BOTH walking Chiikawa AND walking Hachiware + LV badge
+        # Grass badge includes walking Chiikawa + LV badge (no old Hachiware spritesheet)
         grass_payload = _make_mock_grass_svg(["#1c2536"] * 30, streak=0)
         rendered_grass = customize_grass(grass_payload, pet)
         grass_text = rendered_grass.decode("utf-8")
         ET.fromstring(rendered_grass)
         self.assertIn("chiikawa-grass-stage", grass_text)
         self.assertIn("chiikawa-level-badge", grass_text)
-        self.assertIn("Hachiware", grass_text)
+        self.assertNotIn("Hachiware", grass_text)
 
         # Hachiware usage card works cleanly with LV badge above username
         hw_pet = resolve_pet(HACHIWARE_MODE)

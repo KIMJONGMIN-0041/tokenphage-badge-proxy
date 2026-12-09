@@ -135,7 +135,7 @@ def build_site(username: str, pet_spec: str, stage: int | None, output: Path) ->
     <p hidden><label>Profile README Markdown<br><input readonly size="80"></label></p>
   </section>
   <section>
-    <h2>Annual activity heatmap (Chiikawa + Hachiware walking)</h2>
+    <h2>Annual activity heatmap (Chiikawa · LV.1-5 walking)</h2>
     <a href="{grass_path}"><img src="{grass_path}" alt="Annual token activity for {username}"
       style="max-width:100%;height:auto"></a>
     <p hidden><label>Profile README Markdown<br><input readonly size="80"></label></p>
