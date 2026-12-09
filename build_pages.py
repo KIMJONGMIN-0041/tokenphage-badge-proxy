@@ -10,12 +10,13 @@ def main():
     parser = argparse.ArgumentParser(description="Build the static TokenPhage badge site.")
     parser.add_argument("username")
     parser.add_argument("--pet", default=os.environ.get("TOKENPHAGE_PET_URL") or DEFAULT_PET)
+    stage_env = os.environ.get("TOKENPHAGE_STAGE") or os.environ.get("TOKENPHAGE_CHIIKAWA_STAGE")
     parser.add_argument(
         "--stage",
         type=int,
         choices=range(1, 6),
-        default=(int(os.environ["TOKENPHAGE_CHIIKAWA_STAGE"]) if os.environ.get("TOKENPHAGE_CHIIKAWA_STAGE") else None),
-        help="Optional Chiikawa stage override (1-5); defaults to automatic 7-day usage analysis.",
+        default=(int(stage_env) if stage_env else None),
+        help="Optional character stage override (1-5); defaults to automatic 7-day usage analysis.",
     )
     parser.add_argument("--output", type=Path, default=Path("_site"))
     args = parser.parse_args()
@@ -32,6 +33,11 @@ def main():
     chiikawa_path = f"badges/{args.username}-chiikawa.svg"
     (args.output / chiikawa_path).write_bytes(
         render_badge(args.username, pet, "chiikawa", stage_override=args.stage)
+    )
+
+    momonga_path = f"badges/{args.username}-momonga.svg"
+    (args.output / momonga_path).write_bytes(
+        render_badge(args.username, pet, "momonga", stage_override=args.stage)
     )
 
     grass_path = f"badges/{args.username}-grass-claude.svg"
@@ -53,7 +59,7 @@ def main():
 <main>
   <h1>TokenPhage badges for {args.username}</h1>
   <section>
-    <h2>Usage card (with 7-day Chiikawa stage)</h2>
+    <h2>Usage card (with 7-day character stage)</h2>
     <a href="{relative_path}"><img src="{relative_path}" alt="TokenPhage usage card for {args.username}"
       style="max-width:100%;height:auto"></a>
     <p hidden><label>Profile README Markdown<br><input readonly size="80"></label></p>
@@ -61,6 +67,12 @@ def main():
   <section>
     <h2>7-Day Chiikawa Effort Report</h2>
     <a href="{chiikawa_path}"><img src="{chiikawa_path}" alt="7-day Chiikawa effort report for {args.username}"
+      style="max-width:100%;height:auto"></a>
+    <p hidden><label>Profile README Markdown<br><input readonly size="80"></label></p>
+  </section>
+  <section>
+    <h2>7-Day Momonga Effort Report</h2>
+    <a href="{momonga_path}"><img src="{momonga_path}" alt="7-day Momonga effort report for {args.username}"
       style="max-width:100%;height:auto"></a>
     <p hidden><label>Profile README Markdown<br><input readonly size="80"></label></p>
   </section>

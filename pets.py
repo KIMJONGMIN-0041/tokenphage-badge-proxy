@@ -9,17 +9,17 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from PIL import Image
 
-from chiikawa import CHIIKAWA_MODE, parse_chiikawa_spec
+from chiikawa import CHIIKAWA_MODE, MOMONGA_MODE, parse_character_spec
 
 DEFAULT_PET = CHIIKAWA_MODE
-CODEX_PET_EXAMPLE = "https://codex-pets.net/#/pets/hachiware-svg"
+CODEX_PET_EXAMPLE = "https://codex-pets.net/#/pets/momonga"
 
 
 def resolve_pet(spec):
-    """Resolve either `chiikawa-stages` (or `chiikawa-1`..`5`) or a Codex Pets URL."""
-    is_chiikawa, pinned_stage = parse_chiikawa_spec(spec)
-    if is_chiikawa:
-        return ("chiikawa", pinned_stage)
+    """Resolve `chiikawa-stages`/`momonga-stages` (or `*-1`..`5`) or a Codex Pets URL."""
+    character, pinned_stage = parse_character_spec(spec)
+    if character is not None:
+        return (character, pinned_stage)
     return ("codex", pet_atlas(pet_id(spec)))
 
 
