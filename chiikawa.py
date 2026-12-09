@@ -538,13 +538,13 @@ def build_stage_grass_sprite(
     size: int | float = 48,
     character: str = "chiikawa",
 ) -> ET.Element:
-    """Build a synchronized grass-walking character stage sprite (pauses front, runs right/left)."""
+    """Build a synchronized grass-walking character stage sprite with stepping hop motion."""
     spec = get_character(character)
     stage = max(1, min(5, int(stage)))
     uri = _load_stage_atlas_uri(stage, character=spec.key)
     portrait = ET.Element(_svg_tag("svg"), {
         "x": str(x), "y": str(y), "width": str(size), "height": str(size),
-        "viewBox": "0 0 180 180", "overflow": "hidden",
+        "viewBox": "0 -12 180 192", "overflow": "hidden",
     })
     ET.SubElement(portrait, _svg_tag("title")).text = f"{spec.display_name} {spec.stages[stage].code}"
     image = ET.SubElement(portrait, _svg_tag("image"), {
@@ -555,15 +555,19 @@ def build_stage_grass_sprite(
     cycle_ms = GRASS_PHASE_MS[-1]
     values, times = [], []
     phases = (
-        (GRASS_PHASE_MS[0], GRASS_PHASE_MS[1], (0,)),
-        (GRASS_PHASE_MS[1], GRASS_PHASE_MS[2], (1, 2)),
-        (GRASS_PHASE_MS[2], GRASS_PHASE_MS[3], (0,)),
-        (GRASS_PHASE_MS[3], GRASS_PHASE_MS[4], (3, 4)),
+        (GRASS_PHASE_MS[0], GRASS_PHASE_MS[1], (0,), False),
+        (GRASS_PHASE_MS[1], GRASS_PHASE_MS[2], (1, 2), True),
+        (GRASS_PHASE_MS[2], GRASS_PHASE_MS[3], (0,), False),
+        (GRASS_PHASE_MS[3], GRASS_PHASE_MS[4], (3, 4), True),
     )
-    for start, end, seq in phases:
+    for start, end, seq, walking in phases:
         for step, ms in enumerate(range(start, end, 240)):
             frame = seq[step % len(seq)]
-            values.append(f"{-180 * frame} 0")
+            if walking:
+                dy = -10 if step % 2 == 0 else 0
+            else:
+                dy = -4 if (step // 2) % 2 == 1 else 0
+            values.append(f"{-180 * frame} {dy}")
             times.append(f"{ms / cycle_ms:.8f}")
 
     ET.SubElement(image, _svg_tag("animateTransform"), {
@@ -572,6 +576,43 @@ def build_stage_grass_sprite(
         "dur": f"{cycle_ms}ms", "repeatCount": "indefinite",
     })
     return portrait
+
+
+def build_gliding_grass_sprite(
+    stage: int,
+    x: int | float,
+    y: int | float,
+    size: int | float = 52,
+    character: str = "momonga",
+) -> ET.Element:
+    """Build a synchronized gliding/hopping grass walker for characters without a 5-frame walk atlas."""
+    cycle_ms = GRASS_PHASE_MS[-1]
+    wrapper = ET.Element(_svg_tag("g"))
+    hop_values, hop_times = [], []
+    phases = (
+        (GRASS_PHASE_MS[0], GRASS_PHASE_MS[1], False),
+        (GRASS_PHASE_MS[1], GRASS_PHASE_MS[2], True),
+        (GRASS_PHASE_MS[2], GRASS_PHASE_MS[3], False),
+        (GRASS_PHASE_MS[3], GRASS_PHASE_MS[4], True),
+    )
+    for start, end, moving in phases:
+        for step, ms in enumerate(range(start, end, 280)):
+            if moving:
+                dy = "-4.5" if step % 2 == 0 else "0.5"
+            else:
+                dy = "-1.5" if (step // 2) % 2 == 1 else "0"
+            hop_values.append(f"0 {dy}")
+            hop_times.append(f"{ms / cycle_ms:.8f}")
+    hop_values.append("0 0")
+    hop_times.append("1.00000000")
+
+    ET.SubElement(wrapper, _svg_tag("animateTransform"), {
+        "attributeName": "transform", "type": "translate",
+        "values": ";".join(hop_values), "keyTimes": ";".join(hop_times),
+        "dur": f"{cycle_ms}ms", "repeatCount": "indefinite",
+    })
+    wrapper.append(build_stage_svg_element(stage, x=x, y=y, width=size, height=size, character=character))
+    return wrapper
 
 
 def build_chiikawa_grass_sprite(
@@ -638,7 +679,7 @@ def build_hachiware_grass_sprite(
     ET.SubElement(image, _svg_tag("animateTransform"), {
         "attributeName": "transform", "type": "translate", "calcMode": "discrete",
         "values": ";".join(values), "keyTimes": ";".join(times),
-        "dur": f"{trips * cycle_ms // 1000}s", "repeatCount": "indefinite",
+        "dur": f"{trips * cycle_ms}ms", "repeatCount": "indefinite",
     })
     return portrait
 
