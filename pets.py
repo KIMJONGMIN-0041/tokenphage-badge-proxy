@@ -9,17 +9,25 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from PIL import Image
 
-from chiikawa import CHIIKAWA_MODE, parse_chiikawa_spec
+from chiikawa import (
+    CHIIKAWA_MODE,
+    is_local_hachiware_spec,
+    load_local_hachiware_atlas,
+    parse_chiikawa_spec,
+)
 
 DEFAULT_PET = CHIIKAWA_MODE
 CODEX_PET_EXAMPLE = "https://codex-pets.net/#/pets/hachiware-svg"
 
 
 def resolve_pet(spec):
-    """Resolve either `chiikawa-stages` (or `chiikawa-1`..`5`) or a Codex Pets URL."""
+    """Resolve `chiikawa-stages`, `chiikawa-1`..`5`, local `hachiware`, or a Codex Pets URL."""
     is_chiikawa, pinned_stage = parse_chiikawa_spec(spec)
     if is_chiikawa:
         return ("chiikawa", pinned_stage)
+    if is_local_hachiware_spec(spec):
+        name, uri, _cw, _ch, sheet_h = load_local_hachiware_atlas(compact=False)
+        return ("hachiware", (name, uri, sheet_h))
     return ("codex", pet_atlas(pet_id(spec)))
 
 

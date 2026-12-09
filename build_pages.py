@@ -15,7 +15,7 @@ def main():
         type=int,
         choices=range(1, 6),
         default=(int(os.environ["TOKENPHAGE_CHIIKAWA_STAGE"]) if os.environ.get("TOKENPHAGE_CHIIKAWA_STAGE") else None),
-        help="Optional Chiikawa stage override (1-5); defaults to automatic 7-day usage analysis.",
+        help="Optional Chiikawa stage override (1-5); defaults to automatic D-7..D-1 usage analysis.",
     )
     parser.add_argument("--output", type=Path, default=Path("_site"))
     args = parser.parse_args()
@@ -28,6 +28,11 @@ def main():
     badge = args.output / relative_path
     badge.parent.mkdir(parents=True, exist_ok=True)
     badge.write_bytes(svg)
+
+    hachiware_path = f"badges/{args.username}-hachiware.svg"
+    (args.output / hachiware_path).write_bytes(
+        render_badge(args.username, pet, "hachiware", stage_override=args.stage)
+    )
 
     chiikawa_path = f"badges/{args.username}-chiikawa.svg"
     (args.output / chiikawa_path).write_bytes(
@@ -53,20 +58,26 @@ def main():
 <main>
   <h1>TokenPhage badges for {args.username}</h1>
   <section>
-    <h2>Usage card (with 7-day Chiikawa stage)</h2>
+    <h2>Usage card (Chiikawa · D-7~D-1 stage + walking)</h2>
     <a href="{relative_path}"><img src="{relative_path}" alt="TokenPhage usage card for {args.username}"
       style="max-width:100%;height:auto"></a>
     <p hidden><label>Profile README Markdown<br><input readonly size="80"></label></p>
   </section>
   <section>
-    <h2>7-Day Chiikawa Effort Report</h2>
-    <a href="{chiikawa_path}"><img src="{chiikawa_path}" alt="7-day Chiikawa effort report for {args.username}"
+    <h2>Usage card (Hachiware · animated SVG)</h2>
+    <a href="{hachiware_path}"><img src="{hachiware_path}" alt="TokenPhage Hachiware usage card for {args.username}"
       style="max-width:100%;height:auto"></a>
     <p hidden><label>Profile README Markdown<br><input readonly size="80"></label></p>
   </section>
   <section>
-    <h2>Annual activity heatmap</h2>
+    <h2>Annual activity heatmap (Chiikawa + Hachiware walking)</h2>
     <a href="{grass_path}"><img src="{grass_path}" alt="Annual token activity for {args.username}"
+      style="max-width:100%;height:auto"></a>
+    <p hidden><label>Profile README Markdown<br><input readonly size="80"></label></p>
+  </section>
+  <section>
+    <h2>7-Day Chiikawa Effort Report (D-7 ~ D-1)</h2>
+    <a href="{chiikawa_path}"><img src="{chiikawa_path}" alt="7-day Chiikawa effort report for {args.username}"
       style="max-width:100%;height:auto"></a>
     <p hidden><label>Profile README Markdown<br><input readonly size="80"></label></p>
   </section>

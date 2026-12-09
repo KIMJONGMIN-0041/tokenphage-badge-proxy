@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build transparent sprites and animated stage SVGs from Nano Banana Chiikawa artwork."""
+"""Build transparent 5-frame walk+stage atlases and animated SVGs for Chiikawa LV.1-5 and Hachiware."""
 
 from __future__ import annotations
 
@@ -9,12 +9,17 @@ from io import BytesIO
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageOps
 from scipy import ndimage
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS_DIR = ROOT / "assets" / "chiikawa"
 SPRITES_DIR = ASSETS_DIR / "sprites"
+ATLAS_DIR = ASSETS_DIR / "atlas"
+HACHIWARE_DIR = ROOT / "assets" / "hachiware"
+
+CELL_PX = 240  # High-DPI retina cell size inside each 5-frame atlas (5 * 240 = 1200x240)
+STAGE_VIEW = 180  # Logical SVG coordinate cell size (5 * 180 = 900x180)
 
 STAGE_META = {
     1: {
@@ -24,7 +29,9 @@ STAGE_META = {
         "accent": "#9b8ec4",
         "glow": "#9b8ec4",
         "fill_ratio": 0.86,
-        "y_offset": 10,
+        "y_offset": 8,
+        "walk_fill": 0.78,
+        "walk_y": 8,
     },
     2: {
         "code": "LV.2",
@@ -34,6 +41,8 @@ STAGE_META = {
         "glow": "#b89ce8",
         "fill_ratio": 0.78,
         "y_offset": 4,
+        "walk_fill": 0.80,
+        "walk_y": 6,
     },
     3: {
         "code": "LV.3",
@@ -43,6 +52,8 @@ STAGE_META = {
         "glow": "#D08BF5",
         "fill_ratio": 0.84,
         "y_offset": 4,
+        "walk_fill": 0.78,
+        "walk_y": 6,
     },
     4: {
         "code": "LV.4",
@@ -52,6 +63,8 @@ STAGE_META = {
         "glow": "#D08BF5",
         "fill_ratio": 0.88,
         "y_offset": 2,
+        "walk_fill": 0.86,
+        "walk_y": 6,
     },
     5: {
         "code": "LV.5",
@@ -61,6 +74,8 @@ STAGE_META = {
         "glow": "#D08BF5",
         "fill_ratio": 0.72,
         "y_offset": 4,
+        "walk_fill": 0.80,
+        "walk_y": 4,
     },
 }
 
@@ -72,36 +87,25 @@ def remove_chroma_green(image: Image.Image) -> Image.Image:
     max_rb = np.maximum(r, b)
     green_excess = g - max_rb
 
-    # Pixels with strong green dominance are definitely background (none of the sprites use green).
     definite_bg = (green_excess > 45.0) & (g > 110.0)
-    # Remove any isolated 1px speckles inside foreground just in case.
     definite_bg = ndimage.binary_opening(definite_bg, iterations=1) | (green_excess > 90.0)
 
-    # Distance from background to identify the narrow anti-aliased fringe (<= 4px).
     dist_from_bg = ndimage.distance_transform_edt(~definite_bg)
     edge_band = (~definite_bg) & (dist_from_bg <= 3.5)
 
     alpha = np.where(definite_bg, 0.0, 1.0).astype(np.float32)
-
-    # Smooth alpha transition only in the thin fringe adjacent to chroma-green background.
-    # For anti-aliased blends of dark outline (#26202a) + green (#00ff00), green_excess tracks (1 - alpha).
     fringe_alpha = np.clip(1.0 - (green_excess - 8.0) / 52.0, 0.0, 1.0)
     alpha = np.where(edge_band & (green_excess > 8.0), fringe_alpha, alpha)
 
-    # Color unmixing against pure green (0, 255, 0) in semi-transparent fringe pixels:
-    # C = a * F + (1 - a) * (0, 255, 0)  =>  F_r = C_r / a, F_b = C_b / a, F_g = (C_g - 255*(1-a)) / a
     safe_a = np.maximum(alpha, 0.08)
     unmix_mask = edge_band & (alpha > 0.0) & (alpha < 0.999)
     r_out = np.where(unmix_mask, np.clip(r / safe_a, 0.0, 255.0), r)
     b_out = np.where(unmix_mask, np.clip(b / safe_a, 0.0, 255.0), b)
     g_unmixed = (g - 255.0 * (1.0 - alpha)) / safe_a
-    # Also clamp residual green spill on edge pixels so green never exceeds max(R, B).
     g_out = np.where(unmix_mask, np.clip(np.minimum(g_unmixed, np.maximum(r_out, b_out)), 0.0, 255.0), g)
-    # Despill any very faint green halo on the innermost edge pixel too.
     inner_despill = (dist_from_bg <= 4.5) & (green_excess > 4.0) & (~definite_bg)
     g_out = np.where(inner_despill, np.minimum(g_out, np.maximum(r_out, b_out)), g_out)
 
-    # Zero out RGB for fully transparent pixels for better compression.
     transparent = alpha < 0.04
     alpha = np.where(transparent, 0.0, alpha)
     r_out = np.where(transparent, 0.0, r_out)
@@ -112,7 +116,12 @@ def remove_chroma_green(image: Image.Image) -> Image.Image:
     return Image.fromarray(rgba, mode="RGBA")
 
 
-def normalize_sprite(rgba: Image.Image, canvas_size: int = 320, fill_ratio: float = 0.82, y_offset: int = 0) -> Image.Image:
+def normalize_sprite(
+    rgba: Image.Image,
+    canvas_size: int = CELL_PX,
+    fill_ratio: float = 0.82,
+    y_offset: int = 0,
+) -> Image.Image:
     """Tightly crop transparent bounds and center on a normalized square RGBA canvas."""
     arr = np.asarray(rgba)
     ys, xs = np.where(arr[..., 3] > 24)
@@ -134,24 +143,95 @@ def normalize_sprite(rgba: Image.Image, canvas_size: int = 320, fill_ratio: floa
     return canvas
 
 
-def to_webp_data_uri(image: Image.Image, quality: int = 92) -> tuple[bytes, str]:
+def split_walk_strip(strip_path: Path, fill_ratio: float, y_offset: int) -> tuple[Image.Image, Image.Image]:
+    """Split a 2-frame horizontal chroma-green walk strip into normalized Frame A and Frame B."""
+    with Image.open(strip_path) as img:
+        w, h = img.size
+        left = remove_chroma_green(img.crop((0, 0, w // 2, h)))
+        right = remove_chroma_green(img.crop((w // 2, 0, w, h)))
+    frame_a = normalize_sprite(left, canvas_size=CELL_PX, fill_ratio=fill_ratio, y_offset=y_offset)
+    frame_b = normalize_sprite(right, canvas_size=CELL_PX, fill_ratio=fill_ratio, y_offset=y_offset)
+    return frame_a, frame_b
+
+
+def build_stage_atlas(front: Image.Image, walk_a: Image.Image, walk_b: Image.Image) -> Image.Image:
+    """Assemble 5-frame horizontal atlas: [0: front, 1: walkR-A, 2: walkR-B, 3: walkL-A, 4: walkL-B]."""
+    walk_l_a = ImageOps.mirror(walk_a)
+    walk_l_b = ImageOps.mirror(walk_b)
+    atlas = Image.new("RGBA", (CELL_PX * 5, CELL_PX), (0, 0, 0, 0))
+    for idx, frame in enumerate((front, walk_a, walk_b, walk_l_a, walk_l_b)):
+        atlas.paste(frame, (idx * CELL_PX, 0), frame)
+    return atlas
+
+
+def to_webp_data_uri(image: Image.Image, quality: int = 90) -> tuple[bytes, str]:
     buf = BytesIO()
     image.save(buf, format="WEBP", quality=quality, method=6)
     raw = buf.getvalue()
     return raw, "data:image/webp;base64," + base64.b64encode(raw).decode("ascii")
 
 
-def stage_effects_svg(stage: int) -> tuple[str, str, str]:
-    """Return (back_layer_svg, sprite_anim_svg, front_layer_svg) in 180x180 coordinates."""
+def build_card_patrol_animation() -> tuple[str, str]:
+    """Return SMIL <animateTransform> markup for (outer_patrol_translate, inner_atlas_frame_switch)."""
+    # 14.4s loop:
+    # 0.0..4.0s: center front pose (frame 0)
+    # 4.0..5.6s: walk right (0 -> +14px, alternating frames 1,2)
+    # 5.6..7.6s: right pause front pose (frame 0)
+    # 7.6..10.8s: walk left (+14px -> -14px, alternating frames 3,4)
+    # 10.8..12.8s: left pause front pose (frame 0)
+    # 12.8..14.4s: walk right back to center (-14px -> 0, alternating frames 1,2)
+    total_ms = 14400
+    outer_pts = [
+        (0, "0 0"),
+        (1000, "0 -2"),
+        (2000, "0 0"),
+        (3000, "0 -2"),
+        (4000, "0 0"),
+        (5600, "14 0"),
+        (6600, "14 -2"),
+        (7600, "14 0"),
+        (10800, "-14 0"),
+        (11800, "-14 -2"),
+        (12800, "-14 0"),
+        (14400, "0 0"),
+    ]
+    outer_vals = ";".join(v for _, v in outer_pts)
+    outer_times = ";".join(f"{t / total_ms:.6f}" for t, _ in outer_pts)
+    outer_anim = (
+        f'<animateTransform attributeName="transform" type="translate" '
+        f'values="{outer_vals}" keyTimes="{outer_times}" dur="{total_ms}ms" repeatCount="indefinite"/>'
+    )
+
+    frame_events: list[tuple[int, int]] = [(0, 0)]
+    # Walk right: 4000..5600
+    for step, ms in enumerate(range(4000, 5600, 240)):
+        frame_events.append((ms, 1 if step % 2 == 0 else 2))
+    frame_events.append((5600, 0))
+    # Walk left: 7600..10800
+    for step, ms in enumerate(range(7600, 10800, 240)):
+        frame_events.append((ms, 3 if step % 2 == 0 else 4))
+    frame_events.append((10800, 0))
+    # Walk right back to center: 12800..14400
+    for step, ms in enumerate(range(12800, 14400, 240)):
+        frame_events.append((ms, 1 if step % 2 == 0 else 2))
+
+    frame_vals = ";".join(f"{-STAGE_VIEW * f} 0" for _, f in frame_events)
+    frame_times = ";".join(f"{t / total_ms:.6f}" for t, _ in frame_events)
+    inner_anim = (
+        f'<animateTransform attributeName="transform" type="translate" calcMode="discrete" '
+        f'values="{frame_vals}" keyTimes="{frame_times}" dur="{total_ms}ms" repeatCount="indefinite"/>'
+    )
+    return outer_anim, inner_anim
+
+
+def stage_effects_svg(stage: int) -> tuple[str, str]:
+    """Return (back_layer_svg, front_layer_svg) in 180x180 coordinates."""
     if stage == 1:
         back = """
-    <ellipse cx="90" cy="126" rx="54" ry="18" fill="#9b8ec4" opacity="0.16">
+    <ellipse cx="90" cy="128" rx="54" ry="18" fill="#9b8ec4" opacity="0.16">
       <animate attributeName="opacity" values="0.10;0.20;0.10" dur="4.2s" repeatCount="indefinite"/>
       <animate attributeName="rx" values="52;56;52" dur="4.2s" repeatCount="indefinite"/>
     </ellipse>"""
-        anim = """
-      <animateTransform attributeName="transform" type="translate"
-        values="0 0;0 2.5;0 0" dur="3.6s" repeatCount="indefinite"/>"""
         front = """
     <g fill="#D08BF5" font-family="'SF Mono',Menlo,Consolas,monospace" font-weight="700" opacity="0.85">
       <text x="136" y="42" font-size="11">z
@@ -163,17 +243,14 @@ def stage_effects_svg(stage: int) -> tuple[str, str, str]:
         <animateTransform attributeName="transform" type="translate" values="0 10;8 -12" dur="3.4s" begin="1.1s" repeatCount="indefinite"/>
       </text>
     </g>"""
-        return back, anim, front
+        return back, front
 
     if stage == 2:
         back = """
-    <circle cx="90" cy="96" r="56" fill="url(#chiikawaGlow2)" opacity="0.32">
+    <circle cx="90" cy="96" r="56" fill="url(#chiikawaGlow2)" opacity="0.30">
       <animate attributeName="r" values="53;58;53" dur="3.4s" repeatCount="indefinite"/>
-      <animate attributeName="opacity" values="0.24;0.38;0.24" dur="3.4s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0.22;0.36;0.22" dur="3.4s" repeatCount="indefinite"/>
     </circle>"""
-        anim = """
-      <animateTransform attributeName="transform" type="translate"
-        values="0 1;0 -2.5;0 1" dur="2.8s" repeatCount="indefinite"/>"""
         front = """
     <g fill="#D08BF5">
       <path d="M142 38 L144 43 L149 45 L144 47 L142 52 L140 47 L135 45 L140 43 Z" opacity="0.8">
@@ -183,16 +260,13 @@ def stage_effects_svg(stage: int) -> tuple[str, str, str]:
         <animate attributeName="opacity" values="0.15;0.85;0.15" dur="2.2s" begin="0.8s" repeatCount="indefinite"/>
       </circle>
     </g>"""
-        return back, anim, front
+        return back, front
 
     if stage == 3:
         back = """
-    <circle cx="90" cy="94" r="60" fill="url(#chiikawaGlow3)" opacity="0.42">
+    <circle cx="90" cy="94" r="60" fill="url(#chiikawaGlow3)" opacity="0.40">
       <animate attributeName="r" values="57;63;57" dur="2.4s" repeatCount="indefinite"/>
     </circle>"""
-        anim = """
-      <animateTransform attributeName="transform" type="translate"
-        values="0 0;0 -2;0 0;0 -1.2;0 0" dur="1.4s" repeatCount="indefinite"/>"""
         front = """
     <g fill="#D08BF5">
       <path d="M32 38 L34.5 44 L40.5 46.5 L34.5 49 L32 55 L29.5 49 L23.5 46.5 L29.5 44 Z">
@@ -205,20 +279,17 @@ def stage_effects_svg(stage: int) -> tuple[str, str, str]:
         <animate attributeName="opacity" values="0.2;1;0.2" dur="1.5s" begin="0.3s" repeatCount="indefinite"/>
       </circle>
     </g>"""
-        return back, anim, front
+        return back, front
 
     if stage == 4:
         back = """
-    <circle cx="90" cy="92" r="66" fill="url(#chiikawaGlow4)" opacity="0.55">
+    <circle cx="90" cy="92" r="66" fill="url(#chiikawaGlow4)" opacity="0.52">
       <animate attributeName="r" values="61;70;61" dur="1.3s" repeatCount="indefinite"/>
-      <animate attributeName="opacity" values="0.42;0.68;0.42" dur="1.3s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0.40;0.64;0.40" dur="1.3s" repeatCount="indefinite"/>
     </circle>
-    <circle cx="90" cy="92" r="68" fill="none" stroke="#D08BF5" stroke-width="1.5" stroke-dasharray="10 12" opacity="0.45">
+    <circle cx="90" cy="92" r="68" fill="none" stroke="#D08BF5" stroke-width="1.5" stroke-dasharray="10 12" opacity="0.42">
       <animateTransform attributeName="transform" type="rotate" from="0 90 92" to="360 90 92" dur="10s" repeatCount="indefinite"/>
     </circle>"""
-        anim = """
-      <animateTransform attributeName="transform" type="translate"
-        values="0 1;-1.5 -3;1.5 -2;0 1" dur="1.0s" repeatCount="indefinite"/>"""
         front = """
     <g>
       <circle cx="28" cy="118" r="2.6" fill="#D08BF5">
@@ -233,9 +304,8 @@ def stage_effects_svg(stage: int) -> tuple[str, str, str]:
         <animate attributeName="opacity" values="0.2;1;0.2" dur="0.9s" repeatCount="indefinite"/>
       </path>
     </g>"""
-        return back, anim, front
+        return back, front
 
-    # Stage 5: Awakened — rotating cosmic lavender-purple ring, golden sunburst rays, and twinkling stars!
     rays = []
     for angle in range(0, 360, 30):
         long_ray = angle % 60 == 0
@@ -249,9 +319,9 @@ def stage_effects_svg(stage: int) -> tuple[str, str, str]:
         )
     rays_markup = "\n".join(rays)
     back = f"""
-    <circle cx="90" cy="92" r="76" fill="url(#chiikawaGlow5)" opacity="0.72">
+    <circle cx="90" cy="92" r="76" fill="url(#chiikawaGlow5)" opacity="0.70">
       <animate attributeName="r" values="70;80;70" dur="2.0s" repeatCount="indefinite"/>
-      <animate attributeName="opacity" values="0.58;0.84;0.58" dur="2.0s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0.56;0.82;0.56" dur="2.0s" repeatCount="indefinite"/>
     </circle>
     <g opacity="0.9">
       <circle cx="90" cy="92" r="61" fill="none" stroke="#D08BF5" stroke-width="2.4" stroke-dasharray="22 8 6 8"/>
@@ -261,9 +331,6 @@ def stage_effects_svg(stage: int) -> tuple[str, str, str]:
 {rays_markup}
       <animateTransform attributeName="transform" type="rotate" from="360 90 92" to="0 90 92" dur="28s" repeatCount="indefinite"/>
     </g>"""
-    anim = """
-      <animateTransform attributeName="transform" type="translate"
-        values="0 2;0 -5;0 2" dur="2.2s" repeatCount="indefinite"/>"""
     front = """
     <g>
       <path d="M27 36 L30 43 L37 46 L30 49 L27 56 L24 49 L17 46 L24 43 Z" fill="#ffd166">
@@ -279,12 +346,13 @@ def stage_effects_svg(stage: int) -> tuple[str, str, str]:
         <animate attributeName="opacity" values="0.25;1;0.25" dur="1.6s" begin="1.0s" repeatCount="indefinite"/>
       </path>
     </g>"""
-    return back, anim, front
+    return back, front
 
 
-def render_stage_svg(stage: int, webp_uri: str) -> str:
+def render_stage_svg(stage: int, atlas_uri: str) -> str:
     meta = STAGE_META[stage]
-    back, anim, front = stage_effects_svg(stage)
+    back, front = stage_effects_svg(stage)
+    outer_anim, inner_anim = build_card_patrol_animation()
     if stage == 4:
         grad = """
     <radialGradient id="chiikawaGlow4" cx="50%" cy="50%" r="50%">
@@ -313,21 +381,57 @@ def render_stage_svg(stage: int, webp_uri: str) -> str:
   </defs>
   <g id="chiikawa-stage-{stage}">{back}
     <g>
-      <image x="10" y="10" width="160" height="160" xlink:href="{webp_uri}"/>{anim}
+      {outer_anim}
+      <svg x="0" y="0" width="180" height="180" viewBox="0 0 180 180" overflow="hidden">
+        <image width="900" height="180" xlink:href="{atlas_uri}">
+          {inner_anim}
+        </image>
+      </svg>
     </g>{front}
   </g>
 </svg>
 """
 
 
-def build_showcase_svg(stage_uris: dict[int, str]) -> str:
+def build_hachiware_standalone_svg() -> None:
+    """Build standalone animated assets/hachiware/hachiware.svg from assets/hachiware/grass-sheet.webp."""
+    sheet_path = HACHIWARE_DIR / "grass-sheet.webp"
+    if not sheet_path.is_file():
+        return
+    uri = "data:image/webp;base64," + base64.b64encode(sheet_path.read_bytes()).decode("ascii")
+    # 5 rows x 8 cols of 96x104: 0=idle(6), 1=runR(8), 2=runL(8), 3=wave(4), 4=jump(5)
+    seq = [
+        (0, 6, 2),  # idle
+        (1, 8, 2),  # walk right
+        (3, 4, 2),  # wave
+        (2, 8, 2),  # walk left
+        (4, 5, 2),  # jump
+    ]
+    frames = []
+    for row, count, reps in seq:
+        motion = [f"{-96 * col} {-104 * row}" for col in range(count)]
+        frames.extend(motion * reps)
+    dur = f"{len(frames) * 0.24:.2f}s"
+    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 96 104" width="180" height="195" overflow="hidden" role="img" aria-label="Animated Hachiware">
+  <title>Hachiware (hachiware-svg)</title>
+  <image width="768" height="520" xlink:href="{uri}">
+    <animateTransform attributeName="transform" type="translate" calcMode="discrete" values="{';'.join(frames)}" dur="{dur}" repeatCount="indefinite"/>
+  </image>
+</svg>
+"""
+    out = HACHIWARE_DIR / "hachiware.svg"
+    out.write_text(svg, encoding="utf-8")
+    print(f"Hachiware standalone SVG ({out.stat().st_size:,}B) -> {out}")
+
+
+def build_showcase_svg(stage_atlas_uris: dict[int, str]) -> str:
     width, height = 960, 274
+    outer_anim, inner_anim = build_card_patrol_animation()
     panels = []
     for stage in range(1, 6):
         meta = STAGE_META[stage]
         x = 20 + (stage - 1) * 186
-        back, anim, front = stage_effects_svg(stage)
-        # Dots indicator
+        back, front = stage_effects_svg(stage)
         dots = []
         for idx in range(1, 6):
             cx = 60 + (idx - 1) * 14
@@ -340,7 +444,12 @@ def build_showcase_svg(stage_uris: dict[int, str]) -> str:
     <svg x="8" y="4" width="160" height="160" viewBox="0 0 180 180">
       <g>{back}
         <g>
-          <image x="10" y="10" width="160" height="160" xlink:href="{stage_uris[stage]}"/>{anim}
+          {outer_anim}
+          <svg x="0" y="0" width="180" height="180" viewBox="0 0 180 180" overflow="hidden">
+            <image width="900" height="180" xlink:href="{stage_atlas_uris[stage]}">
+              {inner_anim}
+            </image>
+          </svg>
         </g>{front}
       </g>
     </svg>
@@ -350,7 +459,7 @@ def build_showcase_svg(stage_uris: dict[int, str]) -> str:
   </g>""")
 
     return f"""<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 {width} {height}" width="{width}" height="{height}" role="img" aria-label="Chiikawa 5-Stage Weekly Effort Evolution">
-  <title>Chiikawa 5-Stage Weekly Effort Evolution</title>
+  <title>Chiikawa 5-Stage Weekly Effort Evolution (with walking motion)</title>
   <defs>
     <radialGradient id="chiikawaGlow2" cx="50%" cy="50%" r="50%">
       <stop offset="0%" stop-color="#b89ce8" stop-opacity="0.65"/>
@@ -386,32 +495,42 @@ def build_showcase_svg(stage_uris: dict[int, str]) -> str:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Convert Nano Banana Chiikawa stage images into animated SVGs.")
-    parser.add_argument("inputs", nargs=5, type=Path, help="5 source image paths for stages 1..5")
+    parser = argparse.ArgumentParser(description="Convert Nano Banana Chiikawa stage + walk images into animated SVGs.")
+    parser.add_argument("--front", nargs=5, type=Path, required=True, help="5 front stage image paths (LV.1..LV.5)")
+    parser.add_argument("--walk", nargs=5, type=Path, required=True, help="5 2-frame walk strip paths (LV.1..LV.5)")
     args = parser.parse_args()
 
     ASSETS_DIR.mkdir(parents=True, exist_ok=True)
     SPRITES_DIR.mkdir(parents=True, exist_ok=True)
+    ATLAS_DIR.mkdir(parents=True, exist_ok=True)
     (ROOT / "docs" / "previews").mkdir(parents=True, exist_ok=True)
 
-    stage_uris = {}
-    for stage, src_path in enumerate(args.inputs, start=1):
+    stage_atlas_uris: dict[int, str] = {}
+    for stage, (front_path, walk_path) in enumerate(zip(args.front, args.walk), start=1):
         meta = STAGE_META[stage]
-        with Image.open(src_path) as img:
-            rgba = remove_chroma_green(img)
-        normalized = normalize_sprite(rgba, canvas_size=320, fill_ratio=meta["fill_ratio"], y_offset=meta["y_offset"])
-        webp_bytes, webp_uri = to_webp_data_uri(normalized)
-        stage_uris[stage] = webp_uri
+        with Image.open(front_path) as img:
+            front_rgba = remove_chroma_green(img)
+        front_norm = normalize_sprite(
+            front_rgba, canvas_size=CELL_PX, fill_ratio=meta["fill_ratio"], y_offset=meta["y_offset"]
+        )
+        walk_a, walk_b = split_walk_strip(walk_path, fill_ratio=meta["walk_fill"], y_offset=meta["walk_y"])
 
-        sprite_out = SPRITES_DIR / f"stage-{stage}.webp"
-        sprite_out.write_bytes(webp_bytes)
+        front_bytes, _ = to_webp_data_uri(front_norm)
+        (SPRITES_DIR / f"stage-{stage}.webp").write_bytes(front_bytes)
+
+        atlas = build_stage_atlas(front_norm, walk_a, walk_b)
+        atlas_bytes, atlas_uri = to_webp_data_uri(atlas, quality=88)
+        (ATLAS_DIR / f"stage-{stage}.webp").write_bytes(atlas_bytes)
+        stage_atlas_uris[stage] = atlas_uri
 
         svg_out = ASSETS_DIR / f"stage-{stage}.svg"
-        svg_out.write_text(render_stage_svg(stage, webp_uri), encoding="utf-8")
-        print(f"Stage {stage}: sprite={len(webp_bytes):,}B, svg={svg_out.stat().st_size:,}B -> {svg_out}")
+        svg_out.write_text(render_stage_svg(stage, atlas_uri), encoding="utf-8")
+        print(f"Stage {stage}: atlas={len(atlas_bytes):,}B, svg={svg_out.stat().st_size:,}B -> {svg_out}")
+
+    build_hachiware_standalone_svg()
 
     showcase_path = ROOT / "docs" / "previews" / "chiikawa-stages.svg"
-    showcase_path.write_text(build_showcase_svg(stage_uris), encoding="utf-8")
+    showcase_path.write_text(build_showcase_svg(stage_atlas_uris), encoding="utf-8")
     print(f"Showcase SVG ({showcase_path.stat().st_size:,}B) -> {showcase_path}")
 
 

@@ -1,4 +1,4 @@
-"""Unit and integration tests for 7-day Chiikawa effort analysis and SVG rendering."""
+"""Unit and integration tests for D-7..D-1 Chiikawa effort analysis, walking SVGs, and Hachiware."""
 
 from __future__ import annotations
 
@@ -7,9 +7,12 @@ import xml.etree.ElementTree as ET
 
 from chiikawa import (
     CHIIKAWA_MODE,
+    HACHIWARE_MODE,
     STAGES,
     analyze_weekly_from_claude,
     analyze_weekly_from_grass,
+    build_chiikawa_grass_sprite,
+    build_hachiware_grass_sprite,
     build_stage_svg_element,
     effort_for_stage,
     parse_chiikawa_spec,
@@ -66,82 +69,94 @@ def _make_mock_grass_svg(cell_fills: list[str], streak: int = 12) -> bytes:
 
 
 class ChiikawaTests(unittest.TestCase):
-    def test_parse_chiikawa_spec(self):
+    def test_parse_chiikawa_and_hachiware_specs(self):
         self.assertEqual(parse_chiikawa_spec("chiikawa-stages"), (True, None))
         self.assertEqual(parse_chiikawa_spec("chiikawa"), (True, None))
         self.assertEqual(parse_chiikawa_spec("chiikawa-1"), (True, 1))
         self.assertEqual(parse_chiikawa_spec("chiikawa-stage-5"), (True, 5))
         self.assertEqual(parse_chiikawa_spec("https://codex-pets.net/#/pets/chiikawa-svg"), (False, None))
+        self.assertEqual(resolve_pet(HACHIWARE_MODE)[0], "hachiware")
 
     def test_score_weekly_levels_boundaries(self):
-        # Stage 1: inactive / minimal
         self.assertEqual(score_weekly_levels([0, 0, 0, 0, 0, 0, 0]).stage, 1)
         self.assertEqual(score_weekly_levels([0, 0, 1, 0, 0, 1, 0]).stage, 1)
-        # Stage 2: light / warm-up
         self.assertEqual(score_weekly_levels([0, 1, 2, 0, 1, 2, 1]).stage, 2)
-        # Stage 3: steady focused week
         self.assertEqual(score_weekly_levels([1, 2, 2, 3, 2, 2, 1]).stage, 3)
-        # Stage 4: high-effort overdrive week
-        self.assertEqual(score_weekly_levels([2, 1, 2, 3, 3, 5, 2]).stage, 4)
-        # Stage 5: legendary awakened week
+        self.assertEqual(score_weekly_levels([2, 2, 1, 2, 3, 3, 5]).stage, 4)
         self.assertEqual(score_weekly_levels([4, 4, 5, 4, 5, 5, 4]).stage, 5)
 
-    def test_claude_and_grass_analyzers_agree(self):
-        # 7 days: L2, L1, L2, L3, L3, L5, L2
-        claude_bars = [(3, "#3a1e10")] * 23 + [
-            (9, "#6b3a1f"),
-            (5, "#3a1e10"),
-            (10, "#6b3a1f"),
-            (16, "#a55733"),
-            (16, "#a55733"),
-            (26, "#ffb38d"),
-            (7, "#6b3a1f"),
-        ]
-        grass_cells = ["#5a2f1e"] * 23 + [
-            "#8a3a1f",
-            "#5a2f1e",
-            "#8a3a1f",
-            "#c05a30",
-            "#c05a30",
-            "#f6c9a8",
-            "#8a3a1f",
-        ]
+    def test_excludes_today_uses_minus_8_to_minus_1(self):
+        # 22 prior days (L1), 7 completed days D-7..D-1 (all L5), and today (L0) which MUST be excluded.
+        claude_bars = [(3, "#3a1e10")] * 22 + [(28, "#ffb38d")] * 7 + [(1, "#1e293b")]
+        grass_cells = ["#5a2f1e"] * 22 + ["#f6c9a8"] * 7 + ["#1c2536"]
+
         e_claude = analyze_weekly_from_claude(_make_mock_claude_svg(claude_bars))
         e_grass = analyze_weekly_from_grass(_make_mock_grass_svg(grass_cells, streak=32))
-        self.assertEqual(e_claude.daily_levels, e_grass.daily_levels)
-        self.assertEqual(e_claude.score, e_grass.score)
-        self.assertEqual(e_claude.stage, e_grass.stage)
+
+        self.assertEqual(e_claude.daily_levels, (5, 5, 5, 5, 5, 5, 5))
+        self.assertEqual(e_grass.daily_levels, (5, 5, 5, 5, 5, 5, 5))
+        self.assertEqual(e_claude.score, 100)
+        self.assertEqual(e_claude.stage, 5)
+        self.assertEqual(e_grass.stage, 5)
         self.assertEqual(e_grass.streak_days, 32)
 
-    def test_all_five_stage_svgs_load_and_render(self):
+    def test_all_five_stage_svgs_and_walkers_render(self):
         for stage in range(1, 6):
-            el = build_stage_svg_element(stage, 0, 0, 144, 144)
+            el = build_stage_svg_element(stage, 0, 0, 160, 160)
             self.assertEqual(el.tag, f"{{{SVG_NS}}}svg")
+            grass_sprite = build_chiikawa_grass_sprite(stage, 326, 10, 48)
+            self.assertEqual(grass_sprite.tag, f"{{{SVG_NS}}}svg")
             effort = effort_for_stage(stage)
             card_bytes = render_chiikawa_weekly_card("tester", effort, BADGE_FONT)
             root = ET.fromstring(card_bytes)
             self.assertEqual(root.tag, f"{{{SVG_NS}}}svg")
-            self.assertIn(STAGES[stage].title, card_bytes.decode("utf-8"))
+            text = card_bytes.decode("utf-8")
+            self.assertIn(STAGES[stage].code, text)
+            self.assertIn("D-7 ~ D-1", text)
+            self.assertNotIn("7D ", text)  # Nothing below character in left panel
 
-    def test_customize_svg_and_grass_with_chiikawa_mode(self):
+        hw = build_hachiware_grass_sprite(380, 8, 48, 52)
+        self.assertEqual(hw.tag, f"{{{SVG_NS}}}svg")
+
+    def test_customize_svg_and_grass_layout(self):
         pet = resolve_pet(CHIIKAWA_MODE)
         self.assertEqual(pet, ("chiikawa", None))
 
-        claude_payload = _make_mock_claude_svg([(1, "#1e293b")] * 23 + [(28, "#ffb38d")] * 7)
+        # 22 prior L0 + 7 completed days L5 + today L0 (excluded!) => LV.5
+        claude_payload = _make_mock_claude_svg([(1, "#1e293b")] * 22 + [(28, "#ffb38d")] * 7 + [(1, "#1e293b")])
         rendered_claude = customize_svg(claude_payload, pet, _make_mock_odometer_svg("120"))
         text_claude = rendered_claude.decode("utf-8")
-        ET.fromstring(rendered_claude)
-        self.assertIn("LV.5 · AWAKENED", text_claude)
-        self.assertIn("chiikawa-effort-panel", text_claude)
+        root_claude = ET.fromstring(rendered_claude)
+        badge_texts = [
+            el.text for el in root_claude.findall(f".//{{{SVG_NS}}}g[@id='chiikawa-level-badge']/{{{SVG_NS}}}text")
+        ]
+        self.assertEqual(badge_texts, ["LV.5"])
+        panel_texts = [
+            el.text for el in root_claude.findall(f".//{{{SVG_NS}}}g[@id='chiikawa-effort-panel']/{{{SVG_NS}}}text")
+        ]
+        self.assertEqual(panel_texts, [])  # Nothing below character in left panel
+        self.assertNotIn("7D ", text_claude)
 
-        # Stage override pins Stage 1 even when usage is high
+        # Stage override pins LV.1
         pinned_claude = customize_svg(claude_payload, pet, _make_mock_odometer_svg("120"), stage_override=1)
-        self.assertIn("LV.1 · RESTING", pinned_claude.decode("utf-8"))
+        self.assertIn(">LV.1<", pinned_claude.decode("utf-8"))
 
+        # Grass badge includes BOTH walking Chiikawa AND walking Hachiware + LV badge
         grass_payload = _make_mock_grass_svg(["#1c2536"] * 30, streak=0)
         rendered_grass = customize_grass(grass_payload, pet)
+        grass_text = rendered_grass.decode("utf-8")
         ET.fromstring(rendered_grass)
-        self.assertIn("chiikawa-grass-stage", rendered_grass.decode("utf-8"))
+        self.assertIn("chiikawa-grass-stage", grass_text)
+        self.assertIn("chiikawa-level-badge", grass_text)
+        self.assertIn("Hachiware", grass_text)
+
+        # Hachiware usage card works cleanly with LV badge above username
+        hw_pet = resolve_pet(HACHIWARE_MODE)
+        rendered_hw = customize_svg(claude_payload, hw_pet, _make_mock_odometer_svg("120"))
+        hw_text = rendered_hw.decode("utf-8")
+        ET.fromstring(rendered_hw)
+        self.assertIn("Hachiware", hw_text)
+        self.assertIn(">LV.5<", hw_text)
 
 
 if __name__ == "__main__":

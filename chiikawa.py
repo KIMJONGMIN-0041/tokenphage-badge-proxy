@@ -1,19 +1,26 @@
-"""7-day TokenPhage usage analyzer and 5-stage Chiikawa SVG renderer."""
+"""7-day (D-7..D-1) TokenPhage usage analyzer, 5-stage walking Chiikawa & Hachiware SVG renderers."""
 
 from __future__ import annotations
 
+import base64
 import copy
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
+import random
 import re
 import xml.etree.ElementTree as ET
 
 SVG = "http://www.w3.org/2000/svg"
 XLINK = "http://www.w3.org/1999/xlink"
 
-ASSETS_DIR = Path(__file__).resolve().parent / "assets" / "chiikawa"
+ROOT_DIR = Path(__file__).resolve().parent
+ASSETS_DIR = ROOT_DIR / "assets" / "chiikawa"
+ATLAS_DIR = ASSETS_DIR / "atlas"
+HACHIWARE_DIR = ROOT_DIR / "assets" / "hachiware"
+
 CHIIKAWA_MODE = "chiikawa-stages"
+HACHIWARE_MODE = "hachiware"
 STAGE_MODE_RE = re.compile(r"^chiikawa(?:-stages?)?(?:-([1-5]))?$")
 
 # Upstream TokenPhage color -> daily activity level (0 = inactive, 1..5 = intensity).
@@ -43,6 +50,9 @@ LEVEL_BAR_COLORS = (
     "#d08bf5",  # 4: overdrive
     "#ffd166",  # 5: peak
 )
+
+# Phase boundaries in ms for grass patrol: pause, run right, pause, run left.
+GRASS_PHASE_MS = (0, 2400, 10800, 13200, 21600)
 
 
 @dataclass(frozen=True)
@@ -106,6 +116,12 @@ def parse_chiikawa_spec(spec: str | None) -> tuple[bool, int | None]:
     return False, None
 
 
+def is_local_hachiware_spec(spec: str | None) -> bool:
+    if not spec:
+        return False
+    return spec.strip().lower() in {HACHIWARE_MODE, "hachiware-svg", "hachiware-local"}
+
+
 def stage_from_score(score: int) -> int:
     clamped = max(0, min(100, int(score)))
     for stage in range(5, 0, -1):
@@ -155,6 +171,16 @@ def score_weekly_levels(
     )
 
 
+def _select_completed_week(levels: list[int]) -> tuple[list[int], list[int] | None]:
+    """Select the 7 completed days excluding today: slice [-8:-1] (D-7 through D-1)."""
+    if len(levels) >= 8:
+        return levels[-8:-1], (levels[:-8] or None)
+    if len(levels) >= 2:
+        # Exclude today (-1) even on shorter series when possible.
+        return levels[:-1], None
+    return levels, None
+
+
 def effort_for_stage(stage: int) -> WeeklyEffort:
     """Create a representative WeeklyEffort for a pinned/preview stage (1..5)."""
     stage = max(1, min(5, int(stage)))
@@ -179,7 +205,7 @@ def effort_for_stage(stage: int) -> WeeklyEffort:
 
 
 def analyze_weekly_from_claude(payload: bytes) -> WeeklyEffort:
-    """Analyze the last 7 days from the upstream TokenPhage `claude` SVG 30-day bar chart."""
+    """Analyze the previous 7 completed days ([-8:-1], excluding today) from upstream `claude` SVG."""
     root = ET.fromstring(payload)
     activity = root.find(f".//{_svg_tag('g')}[@transform='translate(30, 164)']")
     if activity is None:
@@ -197,16 +223,16 @@ def analyze_weekly_from_claude(payload: bytes) -> WeeklyEffort:
         elif fill in CLAUDE_BAR_LEVELS:
             levels.append(CLAUDE_BAR_LEVELS[fill])
         else:
-            # Fallback from bar height (1..30) if upstream palette ever changes.
             levels.append(min(5, max(1, int((height - 1) // 6) + 1)))
 
     if not levels:
         raise ValueError("No daily activity bars found in upstream Claude badge")
-    return score_weekly_levels(levels[-7:], prior_levels=levels[:-7] or None)
+    window, prior = _select_completed_week(levels)
+    return score_weekly_levels(window, prior_levels=prior)
 
 
 def analyze_weekly_from_grass(payload: bytes) -> WeeklyEffort:
-    """Analyze the last 7 days from the upstream TokenPhage `grass-claude` annual heatmap SVG."""
+    """Analyze the previous 7 completed days ([-8:-1], excluding today) from upstream `grass-claude` SVG."""
     root = ET.fromstring(payload)
     cells = [
         el
@@ -224,8 +250,9 @@ def analyze_weekly_from_grass(payload: bytes) -> WeeklyEffort:
             streak_days = int(match.group(1))
             break
 
-    prior = levels[-30:-7] if len(levels) > 7 else None
-    return score_weekly_levels(levels[-7:], prior_levels=prior, streak_days=streak_days)
+    window, prior = _select_completed_week(levels)
+    prior_30 = prior[-23:] if prior else None
+    return score_weekly_levels(window, prior_levels=prior_30, streak_days=streak_days)
 
 
 @lru_cache(maxsize=8)
@@ -236,6 +263,29 @@ def _load_stage_svg_template(stage: int) -> ET.Element:
     return ET.fromstring(path.read_text(encoding="utf-8"))
 
 
+@lru_cache(maxsize=8)
+def _load_stage_atlas_uri(stage: int) -> str:
+    path = ATLAS_DIR / f"stage-{stage}.webp"
+    if not path.is_file():
+        raise FileNotFoundError(f"Missing Chiikawa stage atlas: {path}")
+    return "data:image/webp;base64," + base64.b64encode(path.read_bytes()).decode("ascii")
+
+
+@lru_cache(maxsize=2)
+def load_local_hachiware_atlas(compact: bool = False) -> tuple[str, str, int, int, int]:
+    """Return (name, data_uri, cell_w, cell_h, sheet_h) for local Hachiware spritesheet."""
+    if compact:
+        path = HACHIWARE_DIR / "grass-sheet.webp"
+        if path.is_file():
+            uri = "data:image/webp;base64," + base64.b64encode(path.read_bytes()).decode("ascii")
+            return ("Hachiware", uri, 96, 104, 520)
+    path = HACHIWARE_DIR / "spritesheet.webp"
+    if not path.is_file():
+        raise FileNotFoundError(f"Missing local Hachiware spritesheet: {path}")
+    uri = "data:image/webp;base64," + base64.b64encode(path.read_bytes()).decode("ascii")
+    return ("Hachiware", uri, 192, 208, 1872)
+
+
 def build_stage_svg_element(
     stage: int,
     x: int | float,
@@ -243,7 +293,7 @@ def build_stage_svg_element(
     width: int | float,
     height: int | float,
 ) -> ET.Element:
-    """Return a cloned nested <svg> element for Chiikawa stage 1..5."""
+    """Return a cloned nested <svg> element for walking+animated Chiikawa stage 1..5."""
     stage = max(1, min(5, int(stage)))
     element = copy.deepcopy(_load_stage_svg_template(stage))
     element.set("x", str(x))
@@ -254,46 +304,115 @@ def build_stage_svg_element(
     return element
 
 
-def add_chiikawa_panel(parent: ET.Element, effort: WeeklyEffort) -> set[ET.Element]:
-    """Render the animated Chiikawa stage + 7-day effort footer in the 182x210 left panel."""
-    group = ET.SubElement(parent, _svg_tag("g"), {"id": "chiikawa-effort-panel"})
+def build_chiikawa_grass_sprite(
+    stage: int,
+    x: int | float,
+    y: int | float,
+    size: int | float = 48,
+) -> ET.Element:
+    """Build a synchronized grass-walking Chiikawa stage sprite (pauses front, runs right/left)."""
+    stage = max(1, min(5, int(stage)))
+    uri = _load_stage_atlas_uri(stage)
+    portrait = ET.Element(_svg_tag("svg"), {
+        "x": str(x), "y": str(y), "width": str(size), "height": str(size),
+        "viewBox": "0 0 180 180", "overflow": "hidden",
+    })
+    ET.SubElement(portrait, _svg_tag("title")).text = f"Chiikawa {STAGES[stage].code}"
+    image = ET.SubElement(portrait, _svg_tag("image"), {
+        "width": "900", "height": "180",
+        f"{{{XLINK}}}href": uri,
+    })
+
+    cycle_ms = GRASS_PHASE_MS[-1]
+    values, times = [], []
+    # Phase 0 (0..2400): front pose (frame 0)
+    # Phase 1 (2400..10800): walk right (frames 1, 2)
+    # Phase 2 (10800..13200): front pose (frame 0)
+    # Phase 3 (13200..21600): walk left (frames 3, 4)
+    phases = (
+        (GRASS_PHASE_MS[0], GRASS_PHASE_MS[1], (0,)),
+        (GRASS_PHASE_MS[1], GRASS_PHASE_MS[2], (1, 2)),
+        (GRASS_PHASE_MS[2], GRASS_PHASE_MS[3], (0,)),
+        (GRASS_PHASE_MS[3], GRASS_PHASE_MS[4], (3, 4)),
+    )
+    for start, end, seq in phases:
+        for step, ms in enumerate(range(start, end, 240)):
+            frame = seq[step % len(seq)]
+            values.append(f"{-180 * frame} 0")
+            times.append(f"{ms / cycle_ms:.8f}")
+
+    ET.SubElement(image, _svg_tag("animateTransform"), {
+        "attributeName": "transform", "type": "translate", "calcMode": "discrete",
+        "values": ";".join(values), "keyTimes": ";".join(times),
+        "dur": f"{cycle_ms}ms", "repeatCount": "indefinite",
+    })
+    return portrait
+
+
+def build_hachiware_grass_sprite(
+    x: int | float,
+    y: int | float,
+    width: int | float = 48,
+    height: int | float = 52,
+) -> ET.Element:
+    """Build a compact walking+emoting Hachiware (hachiware-svg) sprite synchronized with GRASS_PHASE_MS."""
+    name, uri, cell_w, cell_h, sheet_h = load_local_hachiware_atlas(compact=True)
+    frame_counts = (6, 8, 8, 4, 5)  # idle, run right, run left, wave, jump
+    portrait = ET.Element(_svg_tag("svg"), {
+        "x": str(x), "y": str(y), "width": str(width), "height": str(height),
+        "viewBox": f"0 0 {cell_w} {cell_h}", "overflow": "hidden",
+    })
+    ET.SubElement(portrait, _svg_tag("title")).text = name
+    image = ET.SubElement(portrait, _svg_tag("image"), {
+        "width": str(cell_w * 8), "height": str(sheet_h),
+        f"{{{XLINK}}}href": uri,
+    })
+
+    trips = 6
+    cycle_ms = GRASS_PHASE_MS[-1]
+    values, times = [], []
+    for trip in range(trips):
+        left_pause, right_pause = random.sample((0, 3, 4), 2)
+        phases = zip(GRASS_PHASE_MS, GRASS_PHASE_MS[1:], (left_pause, 1, right_pause, 2))
+        for start, end, row in phases:
+            for frame, ms in enumerate(range(start, end, 260)):
+                col = frame % frame_counts[row]
+                values.append(f"{-cell_w * col} {-cell_h * row}")
+                times.append(f"{(trip * cycle_ms + ms) / (trips * cycle_ms):.8f}")
+
+    ET.SubElement(image, _svg_tag("animateTransform"), {
+        "attributeName": "transform", "type": "translate", "calcMode": "discrete",
+        "values": ";".join(values), "keyTimes": ";".join(times),
+        "dur": f"{trips * cycle_ms // 1000}s", "repeatCount": "indefinite",
+    })
+    return portrait
+
+
+def add_level_tag(parent: ET.Element, effort: WeeklyEffort, x: int | float, y: int | float) -> set[ET.Element]:
+    """Render a compact, subtle `LV.X` badge above the username."""
     info = effort.info
+    tag = ET.SubElement(parent, _svg_tag("g"), {"id": "chiikawa-level-badge"})
+    ET.SubElement(tag, _svg_tag("rect"), {
+        "x": str(x), "y": str(y), "width": "34", "height": "15", "rx": "4",
+        "fill": "#302a36", "stroke": info.accent, "stroke-width": "1",
+    })
+    ET.SubElement(tag, _svg_tag("text"), {
+        "x": str(x + 17), "y": str(y + 10.5), "text-anchor": "middle",
+        "font-size": "9", "font-weight": "700", "fill": info.accent,
+        "letter-spacing": "0.4",
+    }).text = info.code
+    return set(tag.iter())
 
-    # Animated Chiikawa stage illustration
-    group.append(build_stage_svg_element(effort.stage, x=19, y=4, width=144, height=144))
 
-    # Stage headline (e.g. LV.4 · OVERDRIVE)
-    ET.SubElement(group, _svg_tag("text"), {
-        "x": "91", "y": "162", "text-anchor": "middle",
-        "font-size": "10.5", "font-weight": "700", "fill": info.accent,
-        "letter-spacing": "0.3",
-    }).text = f"{info.code} · {info.title}"
-
-    # 7-day score & active day summary
-    ET.SubElement(group, _svg_tag("text"), {
-        "x": "91", "y": "176", "text-anchor": "middle",
-        "font-size": "8.5", "font-weight": "500", "fill": "#afafb4",
-    }).text = f"7D {effort.score}/100 · {effort.active_days}/7 DAYS"
-
-    # 5-stage progress segments
-    seg_w, seg_gap = 18, 4
-    total_w = 5 * seg_w + 4 * seg_gap
-    start_x = (182 - total_w) / 2
-    for idx in range(1, 6):
-        ET.SubElement(group, _svg_tag("rect"), {
-            "x": f"{start_x + (idx - 1) * (seg_w + seg_gap):.1f}",
-            "y": "186",
-            "width": str(seg_w),
-            "height": "4.5",
-            "rx": "2.25",
-            "fill": info.accent if idx <= effort.stage else "#3d3d44",
-        })
-
+def add_chiikawa_panel(parent: ET.Element, effort: WeeklyEffort) -> set[ET.Element]:
+    """Render ONLY the animated walking Chiikawa stage centered in the 182x210 left panel (no text underneath)."""
+    group = ET.SubElement(parent, _svg_tag("g"), {"id": "chiikawa-effort-panel"})
+    group.append(build_stage_svg_element(effort.stage, x=11, y=25, width=160, height=160))
     return set(group.iter())
 
 
 def render_chiikawa_weekly_card(username: str, effort: WeeklyEffort, badge_font: str) -> bytes:
-    """Render a standalone 540x242 Weekly Chiikawa Effort visualization SVG card."""
+    """Render a standalone 560x242 Weekly Chiikawa Effort visualization SVG card (D-7..D-1)."""
     info = effort.info
     width, height = 560, 242
     root = ET.Element(_svg_tag("svg"), {
@@ -304,14 +423,12 @@ def render_chiikawa_weekly_card(username: str, effort: WeeklyEffort, badge_font:
         "aria-label": f"@{username} 7-day Chiikawa effort {info.code} {info.title}",
     })
     ET.SubElement(root, _svg_tag("title")).text = (
-        f"@{username} · Chiikawa {info.code} {info.title} ({effort.score}/100)"
+        f"@{username} · Chiikawa {info.code} ({effort.score}/100)"
     )
 
-    # Outer dark macOS card frame
     ET.SubElement(root, _svg_tag("rect"), {
         "width": str(width), "height": str(height), "rx": "12", "fill": "#242426",
     })
-    # Title bar
     header = ET.SubElement(root, _svg_tag("g"), {"aria-hidden": "true"})
     ET.SubElement(header, _svg_tag("path"), {
         "d": f"M0 32V12A12 12 0 0 1 12 0H{width - 12}A12 12 0 0 1 {width} 12V32Z",
@@ -331,7 +448,7 @@ def render_chiikawa_weekly_card(username: str, effort: WeeklyEffort, badge_font:
     title.text = "TokenPhage · Chiikawa 7-Day Effort"
 
     body = ET.SubElement(root, _svg_tag("g"), {"transform": "translate(0 32)"})
-    # Left panel
+    # Left panel: clean character only (nothing below character)
     ET.SubElement(body, _svg_tag("path"), {
         "d": "M0 0H182V210H12Q0 210 0 198Z", "fill": "#29292c",
     })
@@ -342,14 +459,15 @@ def render_chiikawa_weekly_card(username: str, effort: WeeklyEffort, badge_font:
 
     # Right analytics panel
     right = ET.SubElement(body, _svg_tag("g"), {"transform": "translate(204 0)"})
+    add_level_tag(right, effort, x=0, y=10)
+
     user_label = ET.SubElement(right, _svg_tag("text"), {
-        "x": "0", "y": "34", "font-size": "17", "font-weight": "700", "fill": "#ffffff",
+        "x": "0", "y": "46", "font-size": "18", "font-weight": "700", "fill": "#ffffff",
     })
     at_span = ET.SubElement(user_label, _svg_tag("tspan"), {"fill": "#D08BF5"})
     at_span.text = "@"
     at_span.tail = username
 
-    # Score badge on top-right
     ET.SubElement(right, _svg_tag("text"), {
         "x": "334", "y": "24", "text-anchor": "end",
         "font-size": "9.5", "font-weight": "600", "fill": "#afafb4", "letter-spacing": "0.6",
@@ -364,56 +482,49 @@ def render_chiikawa_weekly_card(username: str, effort: WeeklyEffort, badge_font:
     })
     score_unit.text = "/100"
 
-    ET.SubElement(right, _svg_tag("text"), {
-        "x": "0", "y": "52", "font-size": "10.5", "font-weight": "600", "fill": info.accent,
-    }).text = f"{info.code} · {info.title} ({info.ko_label})"
-
     ET.SubElement(right, _svg_tag("line"), {
-        "x1": "0", "y1": "64", "x2": "334", "y2": "64", "stroke": "#3c3c42",
+        "x1": "0", "y1": "62", "x2": "334", "y2": "62", "stroke": "#3c3c42",
     })
 
-    # 7-day daily bars
     ET.SubElement(right, _svg_tag("text"), {
-        "x": "0", "y": "82", "font-size": "10", "font-weight": "600",
+        "x": "0", "y": "80", "font-size": "10", "font-weight": "600",
         "fill": "#afafb4", "letter-spacing": "0.5",
-    }).text = "LAST 7 DAYS ACTIVITY"
+    }).text = "LAST 7 DAYS (D-7 ~ D-1)"
     meta_note = f"ACTIVE {effort.active_days}/7d · PEAK L{effort.peak_level}"
     if effort.streak_days:
         meta_note = f"{effort.streak_days}d STREAK · {effort.active_days}/7d"
     ET.SubElement(right, _svg_tag("text"), {
-        "x": "334", "y": "82", "text-anchor": "end",
+        "x": "334", "y": "80", "text-anchor": "end",
         "font-size": "9.5", "font-weight": "500", "fill": "#D08BF5",
     }).text = meta_note
 
     chart_y = 140
-    day_labels = ("D-6", "D-5", "D-4", "D-3", "D-2", "D-1", "NOW")
+    day_labels = ("D-7", "D-6", "D-5", "D-4", "D-3", "D-2", "D-1")
     bar_w, bar_gap = 36, 13.6
     for idx, (lvl, lbl) in enumerate(zip(effort.daily_levels, day_labels)):
         bx = idx * (bar_w + bar_gap)
-        # Track background
         ET.SubElement(right, _svg_tag("rect"), {
-            "x": f"{bx:.1f}", "y": "92", "width": str(bar_w), "height": "48",
+            "x": f"{bx:.1f}", "y": "90", "width": str(bar_w), "height": "50",
             "rx": "5", "fill": "#2d2d32",
         })
-        bar_h = 6 if lvl == 0 else int(round(10 + (lvl / 5.0) * 38))
+        bar_h = 6 if lvl == 0 else int(round(10 + (lvl / 5.0) * 40))
         ET.SubElement(right, _svg_tag("rect"), {
             "x": f"{bx:.1f}", "y": str(chart_y - bar_h),
             "width": str(bar_w), "height": str(bar_h),
             "rx": "5", "fill": LEVEL_BAR_COLORS[lvl],
         })
         ET.SubElement(right, _svg_tag("text"), {
-            "x": f"{bx + bar_w / 2:.1f}", "y": "153", "text-anchor": "middle",
+            "x": f"{bx + bar_w / 2:.1f}", "y": "154", "text-anchor": "middle",
             "font-size": "8.5", "fill": "#ffffff" if idx == 6 else "#9a9aa2",
             "font-weight": "700" if idx == 6 else "500",
         }).text = lbl
 
-    # Evolution progress bar LV.1 -> LV.5
     gap = effort.next_stage_gap
     if gap is None:
-        status_text = "MAX STAGE REACHED · LEGENDARY WEEK!"
+        status_text = "MAX LEVEL · LV.5"
     else:
         nxt = STAGES[effort.stage + 1]
-        status_text = f"+{gap} PTS TO {nxt.code} {nxt.title}"
+        status_text = f"+{gap} PTS TO {nxt.code}"
     ET.SubElement(right, _svg_tag("text"), {
         "x": "0", "y": "176", "font-size": "9.5", "font-weight": "600", "fill": "#afafb4",
     }).text = "EVOLUTION PROGRESS"
