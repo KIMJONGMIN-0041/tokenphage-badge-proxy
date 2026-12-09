@@ -56,9 +56,9 @@ class HachiwareTests(unittest.TestCase):
             self.assertGreaterEqual(len(anim_transforms), 2, f"Stage {stage} missing motion animateTransform")
             self.assertGreaterEqual(len(anims), 2, f"Stage {stage} missing effect animate")
             if stage == 5:
-                # LV.5 uses the 8-frame discrete animated puking spritesheet strip
-                self.assertIn('calcMode="discrete"', xml_text)
-                self.assertIn("-1260 0", xml_text)
+                # LV.5 uses the brand-new Nano Banana Awakened Puking Emperor sprite with cosmic halo & sparkles
+                self.assertIn("hachiwareGlow5", xml_text)
+                self.assertIn("data:image/webp;base64,", xml_text)
 
             effort = effort_for_stage(stage)
             card_bytes = render_hachiware_weekly_card("tester", effort, BADGE_FONT)
