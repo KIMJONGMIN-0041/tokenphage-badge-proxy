@@ -545,7 +545,7 @@ def build_stage_grass_sprite(
     uri = _load_stage_atlas_uri(stage, character=spec.key)
     portrait = ET.Element(_svg_tag("svg"), {
         "x": str(x), "y": str(y), "width": str(size), "height": str(size),
-        "viewBox": "0 -12 180 192", "overflow": "hidden",
+        "viewBox": "0 0 180 180", "overflow": "hidden",
     })
     ET.SubElement(portrait, _svg_tag("title")).text = f"{spec.display_name} {spec.stages[stage].code}"
     image = ET.SubElement(portrait, _svg_tag("image"), {
@@ -565,9 +565,9 @@ def build_stage_grass_sprite(
         for step, ms in enumerate(range(start, end, 240)):
             frame = seq[step % len(seq)]
             if walking:
-                dy = -10 if step % 2 == 0 else 0
+                dy = -3 if step % 2 == 0 else 0
             else:
-                dy = -4 if (step // 2) % 2 == 1 else 0
+                dy = 0
             values.append(f"{-180 * frame} {dy}")
             times.append(f"{ms / cycle_ms:.8f}")
 
@@ -599,9 +599,9 @@ def build_gliding_grass_sprite(
     for start, end, moving in phases:
         for step, ms in enumerate(range(start, end, 280)):
             if moving:
-                dy = "-4.5" if step % 2 == 0 else "0.5"
+                dy = "-2" if step % 2 == 0 else "0"
             else:
-                dy = "-1.5" if (step // 2) % 2 == 1 else "0"
+                dy = "0"
             hop_values.append(f"0 {dy}")
             hop_times.append(f"{ms / cycle_ms:.8f}")
     hop_values.append("0 0")
