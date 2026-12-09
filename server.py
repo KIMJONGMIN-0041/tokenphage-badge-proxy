@@ -2,13 +2,16 @@ from chiikawa import (
     WeeklyEffort,
     add_chiikawa_panel,
     add_level_tag,
+    add_rakko_panel,
     analyze_weekly_from_claude,
     analyze_weekly_from_grass,
     build_chiikawa_grass_sprite,
     build_hachiware_grass_sprite,
+    build_rakko_grass_sprite,
     build_stage_svg_element,
     load_local_hachiware_atlas,
     render_chiikawa_weekly_card,
+    render_rakko_weekly_card,
 )
 from pets import (
     CODEX_PET_EXAMPLE,
@@ -52,7 +55,15 @@ ACTIVITY_GRAYS = {
     "#d97757": "#d5d5d5",
     "#ffb38d": "#ffffff",
 }
-SUPPORTED_THEMES = {"claude", "grass-claude", "chiikawa", "hachiware"}
+SUPPORTED_THEMES = {
+    "claude",
+    "grass-claude",
+    "chiikawa",
+    "hachiware",
+    "rakko",
+    "rakko-claude",
+    "rakko-grass",
+}
 
 
 def svg_tag(name):
@@ -82,8 +93,8 @@ def runtime_hours(odometer):
 
 
 def _normalize_pet(pet):
-    """Accept either ('chiikawa'|'hachiware'|'codex', data) tuple or legacy (name, uri, height) tuple."""
-    if isinstance(pet, tuple) and len(pet) == 2 and pet[0] in {"chiikawa", "hachiware", "codex"}:
+    """Accept either ('chiikawa'|'rakko'|'hachiware'|'codex', data) tuple or legacy (name, uri, height) tuple."""
+    if isinstance(pet, tuple) and len(pet) == 2 and pet[0] in {"chiikawa", "rakko", "hachiware", "codex"}:
         return pet
     return ("codex", pet)
 
@@ -108,9 +119,11 @@ def _apply_stage_override(effort: WeeklyEffort, stage_override: int | None) -> W
 def customize_svg(payload, pet, odometer, stage_override=None):
     pet_kind, pet_data = _normalize_pet(pet)
     effort = None
-    if pet_kind in {"chiikawa", "hachiware"}:
+    if pet_kind in {"chiikawa", "rakko", "hachiware"}:
         effort = analyze_weekly_from_claude(payload)
-        pinned = stage_override if stage_override is not None else (pet_data if pet_kind == "chiikawa" else None)
+        pinned = stage_override if stage_override is not None else (
+            pet_data if pet_kind in {"chiikawa", "rakko"} else None
+        )
         effort = _apply_stage_override(effort, pinned)
 
     root = ET.fromstring(payload)
@@ -206,6 +219,8 @@ def customize_svg(payload, pet, odometer, stage_override=None):
     }))
     if pet_kind == "chiikawa":
         original_colors.update(add_chiikawa_panel(card, effort))
+    elif pet_kind == "rakko":
+        original_colors.update(add_rakko_panel(card, effort))
     else:
         add_pet(card, pet_data, 19, 27, 144, 156)
     return finish_card(root, card, width, original_colors)
@@ -214,9 +229,11 @@ def customize_svg(payload, pet, odometer, stage_override=None):
 def customize_grass(payload, pet, stage_override=None):
     pet_kind, pet_data = _normalize_pet(pet)
     effort = None
-    if pet_kind in {"chiikawa", "hachiware"}:
+    if pet_kind in {"chiikawa", "rakko", "hachiware"}:
         effort = analyze_weekly_from_grass(payload)
-        pinned = stage_override if stage_override is not None else (pet_data if pet_kind == "chiikawa" else None)
+        pinned = stage_override if stage_override is not None else (
+            pet_data if pet_kind in {"chiikawa", "rakko"} else None
+        )
         effort = _apply_stage_override(effort, pinned)
 
     root = ET.fromstring(payload)
@@ -279,6 +296,25 @@ def customize_grass(payload, pet, stage_override=None):
             "fill": "#2d2d33", "stroke": effort.info.accent, "stroke-width": "1.2",
         })
         mini = build_stage_svg_element(effort.stage, x=21, y=16, width=38, height=38)
+        pill.append(mini)
+        original_colors.update(pill.iter())
+    elif pet_kind == "rakko":
+        rakko_walker = build_rakko_grass_sprite(effort.stage, x=334, y=10, size=48)
+        walker.append(rakko_walker)
+        original_colors.update(rakko_walker.iter())
+
+        for label in card.findall(svg_tag("text")):
+            if (label.text or "").startswith("@") and label.get("y") == "27":
+                label.set("y", "32")
+                break
+        original_colors.update(add_level_tag(card, effort, x=68, y=4))
+
+        pill = ET.SubElement(card, svg_tag("g"), {"id": "rakko-grass-stage"})
+        ET.SubElement(pill, svg_tag("rect"), {
+            "x": "19", "y": "14", "width": "42", "height": "42", "rx": "10",
+            "fill": "#2d2d33", "stroke": effort.info.accent, "stroke-width": "1.2",
+        })
+        mini = build_stage_svg_element(effort.stage, x=21, y=16, width=38, height=38, character="rakko")
         pill.append(mini)
         original_colors.update(pill.iter())
     elif pet_kind == "hachiware":
@@ -368,6 +404,30 @@ def render_badge(username, pet, theme="claude", stage_override=None):
         pinned = stage_override if stage_override is not None else (pet_data if pet_kind == "chiikawa" else None)
         effort = _apply_stage_override(effort, pinned)
         return render_chiikawa_weekly_card(username, effort, BADGE_FONT)
+    if theme == "rakko":
+        payload = fetch_badge(username, "grass-claude")
+        effort = analyze_weekly_from_grass(payload)
+        pet_kind, pet_data = _normalize_pet(pet)
+        pinned = stage_override if stage_override is not None else (pet_data if pet_kind == "rakko" else None)
+        effort = _apply_stage_override(effort, pinned)
+        return render_rakko_weekly_card(username, effort, BADGE_FONT)
+    if theme == "rakko-claude":
+        pet_kind, pet_data = _normalize_pet(pet)
+        pinned = stage_override if stage_override is not None else (pet_data if pet_kind == "rakko" else None)
+        return customize_svg(
+            fetch_badge(username, "claude"),
+            ("rakko", pinned),
+            fetch_badge(username, "odometer-claude"),
+            stage_override=stage_override,
+        )
+    if theme == "rakko-grass":
+        pet_kind, pet_data = _normalize_pet(pet)
+        pinned = stage_override if stage_override is not None else (pet_data if pet_kind == "rakko" else None)
+        return customize_grass(
+            fetch_badge(username, "grass-claude"),
+            ("rakko", pinned),
+            stage_override=stage_override,
+        )
     if theme == "hachiware":
         name, uri, _cw, _ch, sheet_h = load_local_hachiware_atlas(compact=False)
         hachiware_pet = ("hachiware", (name, uri, sheet_h))
@@ -400,10 +460,10 @@ class BadgeHandler(BaseHTTPRequestHandler):
 <style>body{{max-width:44rem;margin:10vh auto;padding:1rem;background:#242426;color:#eee;font:16px system-ui}}label,input,select{{display:block}}input,select,button{{box-sizing:border-box;padding:.7rem;font:inherit;border-radius:.5rem}}input,select{{width:100%;margin:.4rem 0 1rem;background:#2f2f34;color:#eee;border:1px solid #45454d}}button{{cursor:pointer;background:#D08BF5;color:#1a1520;border:none;font-weight:700}}small{{color:#afafb4;display:block;margin:-.6rem 0 1rem}}</style>
 <h1>Choose a badge character</h1><form id="picker">
 <label>Character mode or Codex Pets URL<input name="pet" required value="{DEFAULT_PET}"></label>
-<small>Use <code>chiikawa-stages</code> (auto D-7..D-1 LV.1-5), <code>hachiware</code>, <code>chiikawa-1</code>..<code>chiikawa-5</code>, or a Codex Pets URL like <code>{CODEX_PET_EXAMPLE}</code>.</small>
+<small>Use <code>chiikawa-stages</code>, <code>rakko-stages</code> (auto D-7..D-1 LV.1-5), <code>hachiware</code>, <code>chiikawa-1</code>..<code>5</code>, <code>rakko-1</code>..<code>5</code>, or a Codex Pets URL like <code>{CODEX_PET_EXAMPLE}</code>.</small>
 <label>TokenPhage username<input name="username" required placeholder="Your GitHub username"></label>
-<label>Theme <select name="theme"><option value="claude">claude (Usage card · Chiikawa)</option><option value="hachiware">hachiware (Usage card · Hachiware)</option><option value="chiikawa">chiikawa (7-Day Chiikawa report)</option><option value="grass-claude">grass-claude (Annual heatmap · Chiikawa + Hachiware)</option></select></label>
-<label>Force Chiikawa stage (optional)<select name="stage"><option value="">Auto (D-7 ~ D-1)</option><option value="1">LV.1 · RESTING</option><option value="2">LV.2 · WARMING UP</option><option value="3">LV.3 · FOCUSED</option><option value="4">LV.4 · OVERDRIVE</option><option value="5">LV.5 · AWAKENED</option></select></label>
+<label>Theme <select name="theme"><option value="claude">claude (Usage card · Chiikawa)</option><option value="rakko-claude">rakko-claude (Usage card · Rakko LV.1-5)</option><option value="hachiware">hachiware (Usage card · Hachiware)</option><option value="chiikawa">chiikawa (7-Day Chiikawa report)</option><option value="rakko">rakko (7-Day Rakko report)</option><option value="grass-claude">grass-claude (Annual heatmap · Chiikawa + Hachiware)</option><option value="rakko-grass">rakko-grass (Annual heatmap · Rakko LV.1-5)</option></select></label>
+<label>Force evolution stage (optional)<select name="stage"><option value="">Auto (D-7 ~ D-1)</option><option value="1">LV.1 · RESTING</option><option value="2">LV.2 · WARMING UP</option><option value="3">LV.3 · FOCUSED</option><option value="4">LV.4 · OVERDRIVE</option><option value="5">LV.5 · AWAKENED</option></select></label>
 <button>Open badge</button></form>
 <script>document.querySelector('form').onsubmit = event => {{
   event.preventDefault();
@@ -425,7 +485,10 @@ class BadgeHandler(BaseHTTPRequestHandler):
         query = parse_qs(url.query)
         theme = query.get("theme", ["claude"])[0]
         if theme not in SUPPORTED_THEMES:
-            self.send_error(400, "Supported themes: claude, hachiware, grass-claude, chiikawa")
+            self.send_error(
+                400,
+                "Supported themes: claude, hachiware, grass-claude, chiikawa, rakko, rakko-claude, rakko-grass",
+            )
             return
 
         try:
@@ -438,7 +501,7 @@ class BadgeHandler(BaseHTTPRequestHandler):
         try:
             pet = resolve_pet(pet_spec)
         except ValueError:
-            self.send_error(400, "Expected chiikawa-stages, hachiware, or a Codex Pets page URL")
+            self.send_error(400, "Expected chiikawa-stages, rakko-stages, hachiware, or a Codex Pets page URL")
             return
         except HTTPError as error:
             self.send_error(404 if error.code == 404 else 502, "Could not load Codex pet")

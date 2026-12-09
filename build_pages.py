@@ -2,8 +2,13 @@ import argparse
 import os
 from pathlib import Path
 
-from pets import DEFAULT_PET, resolve_pet
+from pets import DEFAULT_PET, RAKKO_MODE, resolve_pet
 from server import BADGE_PATH, render_badge
+
+
+def _env_stage():
+    raw = os.environ.get("TOKENPHAGE_STAGE") or os.environ.get("TOKENPHAGE_CHIIKAWA_STAGE")
+    return int(raw) if raw else None
 
 
 def main():
@@ -14,8 +19,8 @@ def main():
         "--stage",
         type=int,
         choices=range(1, 6),
-        default=(int(os.environ["TOKENPHAGE_CHIIKAWA_STAGE"]) if os.environ.get("TOKENPHAGE_CHIIKAWA_STAGE") else None),
-        help="Optional Chiikawa stage override (1-5); defaults to automatic D-7..D-1 usage analysis.",
+        default=_env_stage(),
+        help="Optional stage override (1-5); defaults to automatic D-7..D-1 usage analysis.",
     )
     parser.add_argument("--output", type=Path, default=Path("_site"))
     args = parser.parse_args()
@@ -23,6 +28,7 @@ def main():
         parser.error("Expected a GitHub username")
 
     pet = resolve_pet(args.pet)
+    rakko_pet = resolve_pet(RAKKO_MODE)
     svg = render_badge(args.username, pet, "claude", stage_override=args.stage)
     relative_path = f"badges/{args.username}.svg"
     badge = args.output / relative_path
@@ -42,6 +48,21 @@ def main():
     grass_path = f"badges/{args.username}-grass-claude.svg"
     (args.output / grass_path).write_bytes(
         render_badge(args.username, pet, "grass-claude", stage_override=args.stage)
+    )
+
+    rakko_claude_path = f"badges/{args.username}-rakko-claude.svg"
+    (args.output / rakko_claude_path).write_bytes(
+        render_badge(args.username, rakko_pet, "claude", stage_override=args.stage)
+    )
+
+    rakko_grass_path = f"badges/{args.username}-rakko-grass-claude.svg"
+    (args.output / rakko_grass_path).write_bytes(
+        render_badge(args.username, rakko_pet, "grass-claude", stage_override=args.stage)
+    )
+
+    rakko_path = f"badges/{args.username}-rakko.svg"
+    (args.output / rakko_path).write_bytes(
+        render_badge(args.username, rakko_pet, "rakko", stage_override=args.stage)
     )
 
     (args.output / "index.html").write_text(f"""<!doctype html>
@@ -78,6 +99,24 @@ def main():
   <section>
     <h2>7-Day Chiikawa Effort Report (D-7 ~ D-1)</h2>
     <a href="{chiikawa_path}"><img src="{chiikawa_path}" alt="7-day Chiikawa effort report for {args.username}"
+      style="max-width:100%;height:auto"></a>
+    <p hidden><label>Profile README Markdown<br><input readonly size="80"></label></p>
+  </section>
+  <section>
+    <h2>Usage card (Rakko · D-7~D-1 stage + walking)</h2>
+    <a href="{rakko_claude_path}"><img src="{rakko_claude_path}" alt="TokenPhage Rakko usage card for {args.username}"
+      style="max-width:100%;height:auto"></a>
+    <p hidden><label>Profile README Markdown<br><input readonly size="80"></label></p>
+  </section>
+  <section>
+    <h2>Annual activity heatmap (Rakko walking)</h2>
+    <a href="{rakko_grass_path}"><img src="{rakko_grass_path}" alt="Annual token activity with Rakko for {args.username}"
+      style="max-width:100%;height:auto"></a>
+    <p hidden><label>Profile README Markdown<br><input readonly size="80"></label></p>
+  </section>
+  <section>
+    <h2>7-Day Rakko Effort Report (D-7 ~ D-1)</h2>
+    <a href="{rakko_path}"><img src="{rakko_path}" alt="7-day Rakko effort report for {args.username}"
       style="max-width:100%;height:auto"></a>
     <p hidden><label>Profile README Markdown<br><input readonly size="80"></label></p>
   </section>

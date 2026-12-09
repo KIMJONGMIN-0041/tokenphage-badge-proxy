@@ -1,4 +1,4 @@
-"""7-day (D-7..D-1) TokenPhage usage analyzer, 5-stage walking Chiikawa & Hachiware SVG renderers."""
+"""7-day (D-7..D-1) TokenPhage usage analyzer, 5-stage walking Chiikawa, Rakko & Hachiware SVG renderers."""
 
 from __future__ import annotations
 
@@ -17,11 +17,20 @@ XLINK = "http://www.w3.org/1999/xlink"
 ROOT_DIR = Path(__file__).resolve().parent
 ASSETS_DIR = ROOT_DIR / "assets" / "chiikawa"
 ATLAS_DIR = ASSETS_DIR / "atlas"
+RAKKO_ASSETS_DIR = ROOT_DIR / "assets" / "rakko"
+RAKKO_ATLAS_DIR = RAKKO_ASSETS_DIR / "atlas"
 HACHIWARE_DIR = ROOT_DIR / "assets" / "hachiware"
 
 CHIIKAWA_MODE = "chiikawa-stages"
+RAKKO_MODE = "rakko-stages"
 HACHIWARE_MODE = "hachiware"
 STAGE_MODE_RE = re.compile(r"^chiikawa(?:-stages?)?(?:-([1-5]))?$")
+RAKKO_STAGE_MODE_RE = re.compile(r"^rakko(?:-stages?)?(?:-([1-5]))?$")
+
+CHARACTER_ASSETS: dict[str, tuple[str, Path, Path]] = {
+    "chiikawa": ("Chiikawa", ASSETS_DIR, ATLAS_DIR),
+    "rakko": ("Rakko", RAKKO_ASSETS_DIR, RAKKO_ATLAS_DIR),
+}
 
 # Upstream TokenPhage color -> daily activity level (0 = inactive, 1..5 = intensity).
 CLAUDE_BAR_LEVELS = {
@@ -111,6 +120,19 @@ def parse_chiikawa_spec(spec: str | None) -> tuple[bool, int | None]:
     if value in {CHIIKAWA_MODE, "chiikawa", "chiikawa-weekly"}:
         return True, None
     match = STAGE_MODE_RE.fullmatch(value)
+    if match:
+        return True, int(match.group(1)) if match.group(1) else None
+    return False, None
+
+
+def parse_rakko_spec(spec: str | None) -> tuple[bool, int | None]:
+    """Return (is_rakko, pinned_stage_or_none) for a pet parameter."""
+    if not spec:
+        return False, None
+    value = spec.strip().lower()
+    if value in {RAKKO_MODE, "rakko", "rakko-weekly"}:
+        return True, None
+    match = RAKKO_STAGE_MODE_RE.fullmatch(value)
     if match:
         return True, int(match.group(1)) if match.group(1) else None
     return False, None
@@ -255,19 +277,21 @@ def analyze_weekly_from_grass(payload: bytes) -> WeeklyEffort:
     return score_weekly_levels(window, prior_levels=prior_30, streak_days=streak_days)
 
 
-@lru_cache(maxsize=8)
-def _load_stage_svg_template(stage: int) -> ET.Element:
-    path = ASSETS_DIR / f"stage-{stage}.svg"
+@lru_cache(maxsize=16)
+def _load_stage_svg_template(stage: int, character: str = "chiikawa") -> ET.Element:
+    display_name, assets_dir, _atlas_dir = CHARACTER_ASSETS[character]
+    path = assets_dir / f"stage-{stage}.svg"
     if not path.is_file():
-        raise FileNotFoundError(f"Missing Chiikawa stage SVG: {path}")
+        raise FileNotFoundError(f"Missing {display_name} stage SVG: {path}")
     return ET.fromstring(path.read_text(encoding="utf-8"))
 
 
-@lru_cache(maxsize=8)
-def _load_stage_atlas_uri(stage: int) -> str:
-    path = ATLAS_DIR / f"stage-{stage}.webp"
+@lru_cache(maxsize=16)
+def _load_stage_atlas_uri(stage: int, character: str = "chiikawa") -> str:
+    display_name, _assets_dir, atlas_dir = CHARACTER_ASSETS[character]
+    path = atlas_dir / f"stage-{stage}.webp"
     if not path.is_file():
-        raise FileNotFoundError(f"Missing Chiikawa stage atlas: {path}")
+        raise FileNotFoundError(f"Missing {display_name} stage atlas: {path}")
     return "data:image/webp;base64," + base64.b64encode(path.read_bytes()).decode("ascii")
 
 
@@ -292,10 +316,11 @@ def build_stage_svg_element(
     y: int | float,
     width: int | float,
     height: int | float,
+    character: str = "chiikawa",
 ) -> ET.Element:
-    """Return a cloned nested <svg> element for walking+animated Chiikawa stage 1..5."""
+    """Return a cloned nested <svg> element for walking+animated character stage 1..5."""
     stage = max(1, min(5, int(stage)))
-    element = copy.deepcopy(_load_stage_svg_template(stage))
+    element = copy.deepcopy(_load_stage_svg_template(stage, character=character))
     element.set("x", str(x))
     element.set("y", str(y))
     element.set("width", str(width))
@@ -304,20 +329,22 @@ def build_stage_svg_element(
     return element
 
 
-def build_chiikawa_grass_sprite(
+def build_stage_grass_sprite(
     stage: int,
     x: int | float,
     y: int | float,
     size: int | float = 48,
+    character: str = "chiikawa",
 ) -> ET.Element:
-    """Build a synchronized grass-walking Chiikawa stage sprite (pauses front, runs right/left)."""
+    """Build a synchronized grass-walking character stage sprite (pauses front, runs right/left)."""
     stage = max(1, min(5, int(stage)))
-    uri = _load_stage_atlas_uri(stage)
+    display_name = CHARACTER_ASSETS[character][0]
+    uri = _load_stage_atlas_uri(stage, character=character)
     portrait = ET.Element(_svg_tag("svg"), {
         "x": str(x), "y": str(y), "width": str(size), "height": str(size),
         "viewBox": "0 0 180 180", "overflow": "hidden",
     })
-    ET.SubElement(portrait, _svg_tag("title")).text = f"Chiikawa {STAGES[stage].code}"
+    ET.SubElement(portrait, _svg_tag("title")).text = f"{display_name} {STAGES[stage].code}"
     image = ET.SubElement(portrait, _svg_tag("image"), {
         "width": "900", "height": "180",
         f"{{{XLINK}}}href": uri,
@@ -347,6 +374,26 @@ def build_chiikawa_grass_sprite(
         "dur": f"{cycle_ms}ms", "repeatCount": "indefinite",
     })
     return portrait
+
+
+def build_chiikawa_grass_sprite(
+    stage: int,
+    x: int | float,
+    y: int | float,
+    size: int | float = 48,
+) -> ET.Element:
+    """Build a synchronized grass-walking Chiikawa stage sprite (pauses front, runs right/left)."""
+    return build_stage_grass_sprite(stage, x, y, size=size, character="chiikawa")
+
+
+def build_rakko_grass_sprite(
+    stage: int,
+    x: int | float,
+    y: int | float,
+    size: int | float = 48,
+) -> ET.Element:
+    """Build a synchronized grass-walking Rakko stage sprite (pauses front, runs right/left)."""
+    return build_stage_grass_sprite(stage, x, y, size=size, character="rakko")
 
 
 def build_hachiware_grass_sprite(
@@ -404,15 +451,31 @@ def add_level_tag(parent: ET.Element, effort: WeeklyEffort, x: int | float, y: i
     return set(tag.iter())
 
 
-def add_chiikawa_panel(parent: ET.Element, effort: WeeklyEffort) -> set[ET.Element]:
-    """Render ONLY the animated walking Chiikawa stage centered in the 182x210 left panel (no text underneath)."""
-    group = ET.SubElement(parent, _svg_tag("g"), {"id": "chiikawa-effort-panel"})
-    group.append(build_stage_svg_element(effort.stage, x=11, y=25, width=160, height=160))
+def add_stage_panel(parent: ET.Element, effort: WeeklyEffort, character: str = "chiikawa") -> set[ET.Element]:
+    """Render ONLY the animated walking character stage centered in the 182x210 left panel."""
+    group = ET.SubElement(parent, _svg_tag("g"), {"id": f"{character}-effort-panel"})
+    group.append(build_stage_svg_element(effort.stage, x=11, y=25, width=160, height=160, character=character))
     return set(group.iter())
 
 
-def render_chiikawa_weekly_card(username: str, effort: WeeklyEffort, badge_font: str) -> bytes:
-    """Render a standalone 560x242 Weekly Chiikawa Effort visualization SVG card (D-7..D-1)."""
+def add_chiikawa_panel(parent: ET.Element, effort: WeeklyEffort) -> set[ET.Element]:
+    """Render ONLY the animated walking Chiikawa stage centered in the 182x210 left panel (no text underneath)."""
+    return add_stage_panel(parent, effort, character="chiikawa")
+
+
+def add_rakko_panel(parent: ET.Element, effort: WeeklyEffort) -> set[ET.Element]:
+    """Render ONLY the animated walking Rakko stage centered in the 182x210 left panel (no text underneath)."""
+    return add_stage_panel(parent, effort, character="rakko")
+
+
+def render_weekly_effort_card(
+    username: str,
+    effort: WeeklyEffort,
+    badge_font: str,
+    character: str = "chiikawa",
+) -> bytes:
+    """Render a standalone 560x242 Weekly Effort visualization SVG card (D-7..D-1) for Chiikawa or Rakko."""
+    display_name = CHARACTER_ASSETS[character][0]
     info = effort.info
     width, height = 560, 242
     root = ET.Element(_svg_tag("svg"), {
@@ -420,10 +483,10 @@ def render_chiikawa_weekly_card(username: str, effort: WeeklyEffort, badge_font:
         "height": str(height),
         "viewBox": f"0 0 {width} {height}",
         "role": "img",
-        "aria-label": f"@{username} 7-day Chiikawa effort {info.code} {info.title}",
+        "aria-label": f"@{username} 7-day {display_name} effort {info.code} {info.title}",
     })
     ET.SubElement(root, _svg_tag("title")).text = (
-        f"@{username} · Chiikawa {info.code} ({effort.score}/100)"
+        f"@{username} · {display_name} {info.code} ({effort.score}/100)"
     )
 
     ET.SubElement(root, _svg_tag("rect"), {
@@ -445,7 +508,7 @@ def render_chiikawa_weekly_card(username: str, effort: WeeklyEffort, badge_font:
         "x": str(width // 2), "y": "20", "text-anchor": "middle",
         "fill": "#d5d5d8", "font-size": "12", "font-weight": "600",
     })
-    title.text = "TokenPhage · Chiikawa 7-Day Effort"
+    title.text = f"TokenPhage · {display_name} 7-Day Effort"
 
     body = ET.SubElement(root, _svg_tag("g"), {"transform": "translate(0 32)"})
     # Left panel: clean character only (nothing below character)
@@ -455,7 +518,7 @@ def render_chiikawa_weekly_card(username: str, effort: WeeklyEffort, badge_font:
     ET.SubElement(body, _svg_tag("path"), {
         "d": "M182.5 0V210", "stroke": "#414145",
     })
-    add_chiikawa_panel(body, effort)
+    add_stage_panel(body, effort, character=character)
 
     # Right analytics panel
     right = ET.SubElement(body, _svg_tag("g"), {"transform": "translate(204 0)"})
@@ -545,3 +608,13 @@ def render_chiikawa_weekly_card(username: str, effort: WeeklyEffort, badge_font:
         label.set("font-family", badge_font)
 
     return ET.tostring(root, encoding="utf-8")
+
+
+def render_chiikawa_weekly_card(username: str, effort: WeeklyEffort, badge_font: str) -> bytes:
+    """Render a standalone 560x242 Weekly Chiikawa Effort visualization SVG card (D-7..D-1)."""
+    return render_weekly_effort_card(username, effort, badge_font, character="chiikawa")
+
+
+def render_rakko_weekly_card(username: str, effort: WeeklyEffort, badge_font: str) -> bytes:
+    """Render a standalone 560x242 Weekly Rakko Effort visualization SVG card (D-7..D-1)."""
+    return render_weekly_effort_card(username, effort, badge_font, character="rakko")
