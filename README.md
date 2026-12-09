@@ -14,13 +14,13 @@ Your completed 7-day TokenPhage activity (`[-8:-1]`, excluding today's in-progre
 
 ![Momonga 5-stage weekly effort evolution from LV.1 Resting to LV.5 Awakened](docs/previews/momonga-stages.svg)
 
-| Stage | Score | Title | Chiikawa | Momonga |
+| Stage | Score | Title | Chiikawa | Momonga (Canon Lore) |
 | --- | --- | --- | --- | --- |
-| **LV.1** | `0–24` | `RESTING` (휴식 중) | Sleeping on a lavender pillow & sleepy waddle | Curled up asleep on a lavender pillow with fluffy blue tail |
-| **LV.2** | `25–44` | `WARMING UP` (워밍업) | Holding a warm mug & cheerful waddle | Smug cozy warm-up holding a steaming mug |
-| **LV.3** | `45–64` | `FOCUSED` (집중 코딩) | Glasses on, laptop coding & brisk study walk | Round glasses & determined brows coding on a laptop |
-| **LV.4** | `65–81` | `OVERDRIVE` (풀파워 몰입) | Wielding the Sasumata with flames & charging run | Pastel-blue/lavender Sasumata with chaotic overdrive flames |
-| **LV.5** | `82–100` | `AWAKENED` (전설의 각성) | Golden crown, cosmic halo & joyful prance | Crowned Momonga leaping with ice-blue halo & golden rays |
+| **LV.1** | `0–24` | `RESTING` | Sleeping on a lavender pillow & sleepy waddle | Lounging lazily atop its own fluffy blue tail (`꼬리 뒹굴기`) |
+| **LV.2** | `25–44` | `WARMING UP` | Holding a warm mug & cheerful waddle | Signature cheek-cupping "Praise me!" charm pose (`귀여운 척 어필`) |
+| **LV.3** | `45–64` | `FOCUSED` | Glasses on, laptop coding & brisk study walk | Canon red Kani (crab) headband hugging a peach (`카니 머리띠·간식`) |
+| **LV.4** | `65–81` | `OVERDRIVE` | Wielding the Sasumata with flames & charging run | Dark Magical Demon-Wing Skull Wand & fang overdrive (`다크 매지컬 폭주`) |
+| **LV.5** | `82–100` | `AWAKENED` | Golden crown, cosmic halo & joyful prance | Flying-squirrel full-spread mid-air glide & imp wings (`하늘다람쥐 활강`) |
 
 See [docs/CHIIKAWA_STAGES_GUIDE.md](docs/CHIIKAWA_STAGES_GUIDE.md) and [docs/MOMONGA_STAGES_GUIDE.md](docs/MOMONGA_STAGES_GUIDE.md) for the complete Korean design, SVG conversion pipeline, and code integration guides.
 

@@ -20,16 +20,16 @@ STAGE_META = {
     1: {
         "code": "LV.1",
         "title": "RESTING",
-        "ko": "휴식 중",
+        "ko": "꼬리 뒹굴기",
         "accent": "#9ec5e8",
         "glow": "#9ec5e8",
         "fill_ratio": 0.86,
-        "y_offset": 10,
+        "y_offset": 8,
     },
     2: {
         "code": "LV.2",
         "title": "WARMING UP",
-        "ko": "워밍업",
+        "ko": "귀여운 척 어필",
         "accent": "#9fd5ff",
         "glow": "#9fd5ff",
         "fill_ratio": 0.82,
@@ -38,28 +38,28 @@ STAGE_META = {
     3: {
         "code": "LV.3",
         "title": "FOCUSED",
-        "ko": "집중 코딩",
+        "ko": "카니 머리띠·간식",
         "accent": "#b6a6ff",
-        "glow": "#b6a6ff",
+        "glow": "#ff8fa3",
         "fill_ratio": 0.84,
         "y_offset": 4,
     },
     4: {
         "code": "LV.4",
         "title": "OVERDRIVE",
-        "ko": "풀파워 몰입",
+        "ko": "다크 매지컬 폭주",
         "accent": "#e88cf5",
-        "glow": "#9fd5ff",
+        "glow": "#a855f7",
         "fill_ratio": 0.88,
         "y_offset": 2,
     },
     5: {
         "code": "LV.5",
         "title": "AWAKENED",
-        "ko": "전설의 각성",
+        "ko": "하늘다람쥐 활강",
         "accent": "#ffd166",
         "glow": "#9fd5ff",
-        "fill_ratio": 0.74,
+        "fill_ratio": 0.78,
         "y_offset": 4,
     },
 }
@@ -180,15 +180,16 @@ def stage_effects_svg(stage: int) -> tuple[str, str, str]:
     </circle>"""
         anim = """
       <animateTransform attributeName="transform" type="translate"
-        values="0 1;0 -2.5;0 1" dur="2.8s" repeatCount="indefinite"/>"""
+        values="0 1.5;0 -3;0 1.5" dur="2.4s" repeatCount="indefinite"/>"""
         front = """
-    <g fill="#9fd5ff">
-      <path d="M142 38 L144 43 L149 45 L144 47 L142 52 L140 47 L135 45 L140 43 Z" opacity="0.85">
-        <animate attributeName="opacity" values="0.2;0.95;0.2" dur="2.6s" repeatCount="indefinite"/>
+    <g>
+      <path d="M142 38 C142 34.5 137 33 135 36.5 C133 33 128 34.5 128 38 C128 42.5 135 46.5 135 46.5 C135 46.5 142 42.5 142 38 Z" fill="#ff9eb5" opacity="0.9">
+        <animate attributeName="opacity" values="0.25;1;0.25" dur="2.2s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="translate" values="0 4;3 -6;0 4" dur="2.2s" repeatCount="indefinite"/>
       </path>
-      <circle cx="36" cy="48" r="2.2" fill="#D08BF5" opacity="0.75">
-        <animate attributeName="opacity" values="0.15;0.85;0.15" dur="2.2s" begin="0.8s" repeatCount="indefinite"/>
-      </circle>
+      <path d="M36 42 L38 47 L43 49 L38 51 L36 56 L34 51 L29 49 L34 47 Z" fill="#9fd5ff" opacity="0.88">
+        <animate attributeName="opacity" values="0.2;0.95;0.2" dur="2.4s" begin="0.7s" repeatCount="indefinite"/>
+      </path>
     </g>"""
         return back, anim, front
 
@@ -199,16 +200,16 @@ def stage_effects_svg(stage: int) -> tuple[str, str, str]:
     </circle>"""
         anim = """
       <animateTransform attributeName="transform" type="translate"
-        values="0 0;0 -2;0 0;0 -1.2;0 0" dur="1.4s" repeatCount="indefinite"/>"""
+        values="0 0;0 -2.5;0 0;0 -1.5;0 0" dur="1.5s" repeatCount="indefinite"/>"""
         front = """
-    <g fill="#9fd5ff">
-      <path d="M30 38 L32.5 44 L38.5 46.5 L32.5 49 L30 55 L27.5 49 L21.5 46.5 L27.5 44 Z">
+    <g>
+      <path d="M30 38 L32.5 44 L38.5 46.5 L32.5 49 L30 55 L27.5 49 L21.5 46.5 L27.5 44 Z" fill="#ff8fa3">
         <animate attributeName="opacity" values="0.25;1;0.25" dur="1.8s" repeatCount="indefinite"/>
       </path>
-      <path d="M150 66 L151.8 70.2 L156 72 L151.8 73.8 L150 78 L148.2 73.8 L144 72 L148.2 70.2 Z" fill="#D08BF5">
+      <path d="M150 66 L151.8 70.2 L156 72 L151.8 73.8 L150 78 L148.2 73.8 L144 72 L148.2 70.2 Z" fill="#9fd5ff">
         <animate attributeName="opacity" values="0.2;0.95;0.2" dur="1.6s" begin="0.6s" repeatCount="indefinite"/>
       </path>
-      <circle cx="144" cy="34" r="2.2" fill="#ffd166">
+      <circle cx="144" cy="34" r="2.3" fill="#ffd166">
         <animate attributeName="opacity" values="0.2;1;0.2" dur="1.5s" begin="0.3s" repeatCount="indefinite"/>
       </circle>
     </g>"""
@@ -216,33 +217,33 @@ def stage_effects_svg(stage: int) -> tuple[str, str, str]:
 
     if stage == 4:
         back = """
-    <circle cx="90" cy="92" r="66" fill="url(#momongaGlow4)" opacity="0.56">
-      <animate attributeName="r" values="61;70;61" dur="1.3s" repeatCount="indefinite"/>
-      <animate attributeName="opacity" values="0.42;0.70;0.42" dur="1.3s" repeatCount="indefinite"/>
+    <circle cx="90" cy="92" r="66" fill="url(#momongaGlow4)" opacity="0.60">
+      <animate attributeName="r" values="61;71;61" dur="1.3s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0.45;0.72;0.45" dur="1.3s" repeatCount="indefinite"/>
     </circle>
-    <circle cx="90" cy="92" r="68" fill="none" stroke="#9fd5ff" stroke-width="1.6" stroke-dasharray="10 12" opacity="0.52">
-      <animateTransform attributeName="transform" type="rotate" from="0 90 92" to="360 90 92" dur="9s" repeatCount="indefinite"/>
+    <circle cx="90" cy="92" r="68" fill="none" stroke="#c084fc" stroke-width="1.8" stroke-dasharray="10 8 3 8" opacity="0.60">
+      <animateTransform attributeName="transform" type="rotate" from="0 90 92" to="360 90 92" dur="8s" repeatCount="indefinite"/>
     </circle>"""
         anim = """
       <animateTransform attributeName="transform" type="translate"
         values="0 1;-1.5 -3;1.5 -2;0 1" dur="1.0s" repeatCount="indefinite"/>"""
         front = """
     <g>
-      <circle cx="26" cy="118" r="2.6" fill="#9fd5ff">
+      <circle cx="26" cy="118" r="2.6" fill="#c084fc">
         <animate attributeName="opacity" values="0;1;0" dur="1.2s" repeatCount="indefinite"/>
         <animateTransform attributeName="transform" type="translate" values="0 12;-4 -18" dur="1.2s" repeatCount="indefinite"/>
       </circle>
-      <circle cx="154" cy="112" r="2.8" fill="#D08BF5">
+      <circle cx="154" cy="112" r="2.8" fill="#9fd5ff">
         <animate attributeName="opacity" values="0;1;0" dur="1.1s" begin="0.4s" repeatCount="indefinite"/>
         <animateTransform attributeName="transform" type="translate" values="0 14;4 -22" dur="1.1s" begin="0.4s" repeatCount="indefinite"/>
       </circle>
-      <path d="M148 26 L150.5 32 L156.5 34.5 L150.5 37 L148 43 L145.5 37 L139.5 34.5 L145.5 32 Z" fill="#ffd166">
+      <path d="M148 26 L150.5 32 L156.5 34.5 L150.5 37 L148 43 L145.5 37 L139.5 34.5 L145.5 32 Z" fill="#f472b6">
         <animate attributeName="opacity" values="0.2;1;0.2" dur="0.9s" repeatCount="indefinite"/>
       </path>
     </g>"""
         return back, anim, front
 
-    # Stage 5: Awakened — rotating pale-blue/lavender sovereign halo, golden sunburst rays, and twinkling stars
+    # Stage 5: Awakened — flying-squirrel mid-air glide ("Hyuun~!") with ice-blue wind ring & golden rays
     rays = []
     for angle in range(0, 360, 30):
         long_ray = angle % 60 == 0
@@ -261,16 +262,16 @@ def stage_effects_svg(stage: int) -> tuple[str, str, str]:
       <animate attributeName="opacity" values="0.58;0.84;0.58" dur="2.0s" repeatCount="indefinite"/>
     </circle>
     <g opacity="0.92">
-      <circle cx="90" cy="92" r="61" fill="none" stroke="#9fd5ff" stroke-width="2.4" stroke-dasharray="22 8 6 8"/>
-      <animateTransform attributeName="transform" type="rotate" from="0 90 92" to="360 90 92" dur="16s" repeatCount="indefinite"/>
+      <circle cx="90" cy="92" r="62" fill="none" stroke="#9fd5ff" stroke-width="2.4" stroke-dasharray="22 8 6 8"/>
+      <animateTransform attributeName="transform" type="rotate" from="0 90 92" to="360 90 92" dur="14s" repeatCount="indefinite"/>
     </g>
     <g opacity="0.88">
 {rays_markup}
-      <animateTransform attributeName="transform" type="rotate" from="360 90 92" to="0 90 92" dur="28s" repeatCount="indefinite"/>
+      <animateTransform attributeName="transform" type="rotate" from="360 90 92" to="0 90 92" dur="26s" repeatCount="indefinite"/>
     </g>"""
     anim = """
       <animateTransform attributeName="transform" type="translate"
-        values="0 2;0 -5;0 2" dur="2.2s" repeatCount="indefinite"/>"""
+        values="-2 3;2 -5;-2 3" dur="2.0s" repeatCount="indefinite"/>"""
     front = """
     <g>
       <path d="M27 36 L30 43 L37 46 L30 49 L27 56 L24 49 L17 46 L24 43 Z" fill="#ffd166">
