@@ -10,6 +10,7 @@ from chiikawa import (
     analyze_weekly_from_grass,
     build_chiikawa_grass_sprite,
     build_hachiware_grass_sprite,
+    build_momonga_grass_sprite,
     build_stage_svg_element,
     build_usagi_grass_sprite,
     load_local_hachiware_atlas,
@@ -331,7 +332,28 @@ def customize_grass(payload, pet, stage_override=None):
         mini = build_stage_svg_element(effort.stage, x=21, y=16, width=38, height=38, character="usagi")
         pill.append(mini)
         original_colors.update(pill.iter())
-    elif pet_kind in {"momonga", "hachiware"}:
+    elif pet_kind == "momonga":
+        spec = CHARACTERS["momonga"]
+        info = stage_info_for(effort.stage, "momonga")
+        momonga_walker = build_momonga_grass_sprite(x=330, y=9, width=48, height=52)
+        walker.append(momonga_walker)
+        original_colors.update(momonga_walker.iter())
+
+        for label in card.findall(svg_tag("text")):
+            if (label.text or "").startswith("@") and label.get("y") == "27":
+                label.set("y", "32")
+                break
+        original_colors.update(add_level_tag(card, effort, x=68, y=4, character="momonga"))
+
+        pill = ET.SubElement(card, svg_tag("g"), {"id": spec.grass_id})
+        ET.SubElement(pill, svg_tag("rect"), {
+            "x": "19", "y": "14", "width": "42", "height": "42", "rx": "10",
+            "fill": "#2d2d33", "stroke": info.accent, "stroke-width": "1.2",
+        })
+        mini = build_stage_svg_element(effort.stage, x=21, y=16, width=38, height=38, character="momonga")
+        pill.append(mini)
+        original_colors.update(pill.iter())
+    elif pet_kind == "hachiware":
         spec = CHARACTERS[pet_kind]
         info = stage_info_for(effort.stage, pet_kind)
         char_walker = build_stage_svg_element(effort.stage, x=330, y=6, width=56, height=56, character=pet_kind)

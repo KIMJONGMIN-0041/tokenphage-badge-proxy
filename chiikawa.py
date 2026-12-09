@@ -19,6 +19,7 @@ ASSETS_ROOT = ROOT_DIR / "assets"
 ASSETS_DIR = ASSETS_ROOT / "chiikawa"
 ATLAS_DIR = ASSETS_DIR / "atlas"
 HACHIWARE_DIR = ASSETS_ROOT / "hachiware"
+MOMONGA_DIR = ASSETS_ROOT / "momonga"
 
 CHIIKAWA_MODE = "chiikawa-stages"
 MOMONGA_MODE = "momonga-stages"
@@ -528,6 +529,61 @@ def build_usagi_grass_sprite(
     return build_stage_grass_sprite(stage, x, y, size=size, character="usagi")
 
 
+@lru_cache(maxsize=2)
+def load_local_momonga_atlas() -> tuple[str, str, int, int, int]:
+    """Return (name, data_uri, cell_w, cell_h, sheet_h) for compact local Momonga walking spritesheet."""
+    path = MOMONGA_DIR / "grass-sheet.webp"
+    if not path.is_file():
+        raise FileNotFoundError(f"Missing local Momonga grass spritesheet: {path}")
+    uri = "data:image/webp;base64," + base64.b64encode(path.read_bytes()).decode("ascii")
+    return ("Momonga", uri, 96, 104, 520)
+
+
+def build_momonga_grass_sprite(
+    x: int | float,
+    y: int | float,
+    width: int | float = 48,
+    height: int | float = 52,
+) -> ET.Element:
+    """Build a compact walking+emoting Momonga sprite synchronized with GRASS_PHASE_MS.
+
+    In Momonga's spritesheet:
+      row 0 = idle (7 frames), row 1 = run left (8 frames),
+      row 2 = run right (8 frames), row 3 = wave (4 frames), row 4 = jump (5 frames).
+    """
+    name, uri, cell_w, cell_h, sheet_h = load_local_momonga_atlas()
+    frame_counts = (7, 8, 8, 4, 5)
+    portrait = ET.Element(_svg_tag("svg"), {
+        "x": str(x), "y": str(y), "width": str(width), "height": str(height),
+        "viewBox": f"0 0 {cell_w} {cell_h}", "overflow": "hidden",
+    })
+    ET.SubElement(portrait, _svg_tag("title")).text = name
+    image = ET.SubElement(portrait, _svg_tag("image"), {
+        "width": str(cell_w * 8), "height": str(sheet_h),
+        f"{{{XLINK}}}href": uri,
+    })
+
+    trips = 6
+    cycle_ms = GRASS_PHASE_MS[-1]
+    values, times = [], []
+    for trip in range(trips):
+        left_pause, right_pause = random.sample((0, 3, 4), 2)
+        # Travel right uses row 2 (facing right); travel left uses row 1 (facing left).
+        phases = zip(GRASS_PHASE_MS, GRASS_PHASE_MS[1:], (left_pause, 2, right_pause, 1))
+        for start, end, row in phases:
+            for frame, ms in enumerate(range(start, end, 220)):
+                col = frame % frame_counts[row]
+                values.append(f"{-cell_w * col} {-cell_h * row}")
+                times.append(f"{(trip * cycle_ms + ms) / (trips * cycle_ms):.8f}")
+
+    ET.SubElement(image, _svg_tag("animateTransform"), {
+        "attributeName": "transform", "type": "translate", "calcMode": "discrete",
+        "values": ";".join(values), "keyTimes": ";".join(times),
+        "dur": f"{trips * cycle_ms}ms", "repeatCount": "indefinite",
+    })
+    return portrait
+
+
 def build_hachiware_grass_sprite(
     x: int | float,
     y: int | float,
@@ -562,7 +618,7 @@ def build_hachiware_grass_sprite(
     ET.SubElement(image, _svg_tag("animateTransform"), {
         "attributeName": "transform", "type": "translate", "calcMode": "discrete",
         "values": ";".join(values), "keyTimes": ";".join(times),
-        "dur": f"{trips * cycle_ms // 1000}s", "repeatCount": "indefinite",
+        "dur": f"{trips * cycle_ms}ms", "repeatCount": "indefinite",
     })
     return portrait
 

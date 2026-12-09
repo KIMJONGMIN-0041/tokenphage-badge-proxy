@@ -83,6 +83,7 @@ See [docs/CHIIKAWA_STAGES_GUIDE.md](docs/CHIIKAWA_STAGES_GUIDE.md), [docs/HACHIW
 ![TokenPhage usage card (Usagi)](https://OWNER.github.io/REPOSITORY/badges/USERNAME-usagi-claude.svg)
 ![TokenPhage annual activity](https://OWNER.github.io/REPOSITORY/badges/USERNAME-grass-claude.svg)
 ![TokenPhage annual activity (Hachiware)](https://OWNER.github.io/REPOSITORY/badges/USERNAME-hachiware-grass-claude.svg)
+![TokenPhage annual activity (Momonga)](https://OWNER.github.io/REPOSITORY/badges/USERNAME-momonga-grass-claude.svg)
 ![TokenPhage annual activity (Usagi)](https://OWNER.github.io/REPOSITORY/badges/USERNAME-usagi-grass-claude.svg)
 ![TokenPhage 7-day Chiikawa report](https://OWNER.github.io/REPOSITORY/badges/USERNAME-chiikawa.svg)
 ![TokenPhage 7-day Hachiware report](https://OWNER.github.io/REPOSITORY/badges/USERNAME-hachiware.svg)
