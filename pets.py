@@ -13,6 +13,7 @@ from chiikawa import (
     CHIIKAWA_MODE,
     HACHIWARE_MODE,
     MOMONGA_MODE,
+    USAGI_MODE,
     is_local_hachiware_spec,
     load_local_hachiware_atlas,
     parse_character_spec,
@@ -23,7 +24,7 @@ CODEX_PET_EXAMPLE = "https://codex-pets.net/#/pets/hachiware-svg"
 
 
 def resolve_pet(spec):
-    """Resolve `chiikawa-stages`, `momonga-stages`, `hachiware-stages`, `*-1`..`5`, or a Codex Pets URL."""
+    """Resolve `chiikawa-stages`, `momonga-stages`, `hachiware-stages`, `usagi-stages`, `*-1`..`5`, or a Codex Pets URL."""
     character, pinned_stage = parse_character_spec(spec)
     if character is not None:
         return (character, pinned_stage)
