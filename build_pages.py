@@ -2,7 +2,7 @@ import argparse
 import os
 from pathlib import Path
 
-from pets import DEFAULT_PET, pet_atlas, pet_id
+from pets import DEFAULT_PET, resolve_pet
 from server import BADGE_PATH, render_badge
 
 
@@ -10,37 +10,65 @@ def main():
     parser = argparse.ArgumentParser(description="Build the static TokenPhage badge site.")
     parser.add_argument("username")
     parser.add_argument("--pet", default=os.environ.get("TOKENPHAGE_PET_URL") or DEFAULT_PET)
+    parser.add_argument(
+        "--stage",
+        type=int,
+        choices=range(1, 6),
+        default=(int(os.environ["TOKENPHAGE_CHIIKAWA_STAGE"]) if os.environ.get("TOKENPHAGE_CHIIKAWA_STAGE") else None),
+        help="Optional Chiikawa stage override (1-5); defaults to automatic 7-day usage analysis.",
+    )
     parser.add_argument("--output", type=Path, default=Path("_site"))
     args = parser.parse_args()
     if not BADGE_PATH.fullmatch(f"/badge/{args.username}"):
         parser.error("Expected a GitHub username")
 
-    pet = pet_atlas(pet_id(args.pet))
-    svg = render_badge(args.username, pet)
+    pet = resolve_pet(args.pet)
+    svg = render_badge(args.username, pet, "claude", stage_override=args.stage)
     relative_path = f"badges/{args.username}.svg"
     badge = args.output / relative_path
     badge.parent.mkdir(parents=True, exist_ok=True)
     badge.write_bytes(svg)
+
+    chiikawa_path = f"badges/{args.username}-chiikawa.svg"
+    (args.output / chiikawa_path).write_bytes(
+        render_badge(args.username, pet, "chiikawa", stage_override=args.stage)
+    )
+
     grass_path = f"badges/{args.username}-grass-claude.svg"
-    (args.output / grass_path).write_bytes(render_badge(args.username, pet, "grass-claude"))
+    (args.output / grass_path).write_bytes(
+        render_badge(args.username, pet, "grass-claude", stage_override=args.stage)
+    )
+
     (args.output / "index.html").write_text(f"""<!doctype html>
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{args.username} · TokenPhage</title>
+<style>
+  body {{ max-width: 52rem; margin: 3rem auto; padding: 0 1.25rem; background: #1c1c1f; color: #e8e8ec; font: 15px/1.6 system-ui, sans-serif; }}
+  h1, h2 {{ color: #fff; }}
+  section {{ margin: 2rem 0; padding: 1.25rem; background: #242426; border: 1px solid #38383f; border-radius: 12px; }}
+  input {{ width: 100%; box-sizing: border-box; padding: .55rem .7rem; margin-top: .35rem; background: #1b1b1e; color: #D08BF5; border: 1px solid #44444d; border-radius: 6px; font: 13px ui-monospace, monospace; }}
+</style>
 <main>
   <h1>TokenPhage badges for {args.username}</h1>
   <section>
-    <h2>Usage card</h2>
+    <h2>Usage card (with 7-day Chiikawa stage)</h2>
     <a href="{relative_path}"><img src="{relative_path}" alt="TokenPhage usage card for {args.username}"
       style="max-width:100%;height:auto"></a>
-    <p hidden><label>Profile README Markdown<br><input readonly size="80" style="max-width:95%"></label></p>
+    <p hidden><label>Profile README Markdown<br><input readonly size="80"></label></p>
+  </section>
+  <section>
+    <h2>7-Day Chiikawa Effort Report</h2>
+    <a href="{chiikawa_path}"><img src="{chiikawa_path}" alt="7-day Chiikawa effort report for {args.username}"
+      style="max-width:100%;height:auto"></a>
+    <p hidden><label>Profile README Markdown<br><input readonly size="80"></label></p>
   </section>
   <section>
     <h2>Annual activity heatmap</h2>
     <a href="{grass_path}"><img src="{grass_path}" alt="Annual token activity for {args.username}"
       style="max-width:100%;height:auto"></a>
-    <p hidden><label>Profile README Markdown<br><input readonly size="80" style="max-width:95%"></label></p>
+    <p hidden><label>Profile README Markdown<br><input readonly size="80"></label></p>
   </section>
 </main>
 <script>

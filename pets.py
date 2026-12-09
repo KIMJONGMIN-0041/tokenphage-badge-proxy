@@ -9,7 +9,18 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from PIL import Image
 
-DEFAULT_PET = "https://codex-pets.net/#/pets/hachiware-svg"
+from chiikawa import CHIIKAWA_MODE, parse_chiikawa_spec
+
+DEFAULT_PET = CHIIKAWA_MODE
+CODEX_PET_EXAMPLE = "https://codex-pets.net/#/pets/hachiware-svg"
+
+
+def resolve_pet(spec):
+    """Resolve either `chiikawa-stages` (or `chiikawa-1`..`5`) or a Codex Pets URL."""
+    is_chiikawa, pinned_stage = parse_chiikawa_spec(spec)
+    if is_chiikawa:
+        return ("chiikawa", pinned_stage)
+    return ("codex", pet_atlas(pet_id(spec)))
 
 
 def pet_id(page):

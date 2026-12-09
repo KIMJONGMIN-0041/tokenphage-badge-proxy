@@ -27,6 +27,7 @@ jobs:
         env:
           BADGE_USERNAME: ${{ vars.TOKENPHAGE_USERNAME || github.repository_owner }}
           TOKENPHAGE_PET_URL: ${{ vars.TOKENPHAGE_PET_URL }}
+          TOKENPHAGE_CHIIKAWA_STAGE: ${{ vars.TOKENPHAGE_CHIIKAWA_STAGE }}
         run: python build_pages.py "$BADGE_USERNAME"
       - uses: actions/upload-pages-artifact@v4
         with:

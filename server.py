@@ -1,4 +1,21 @@
-from pets import DEFAULT_PET, GRASS_PHASE_MS, emotion_sequence, grass_animation, pet_atlas, pet_id
+from chiikawa import (
+    WeeklyEffort,
+    add_chiikawa_panel,
+    analyze_weekly_from_claude,
+    analyze_weekly_from_grass,
+    build_stage_svg_element,
+    render_chiikawa_weekly_card,
+)
+from pets import (
+    CODEX_PET_EXAMPLE,
+    DEFAULT_PET,
+    GRASS_PHASE_MS,
+    emotion_sequence,
+    grass_animation,
+    pet_atlas,
+    pet_id,
+    resolve_pet,
+)
 
 import argparse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -31,6 +48,7 @@ ACTIVITY_GRAYS = {
     "#d97757": "#d5d5d5",
     "#ffb38d": "#ffffff",
 }
+SUPPORTED_THEMES = {"claude", "grass-claude", "chiikawa"}
 
 
 def svg_tag(name):
@@ -59,7 +77,37 @@ def runtime_hours(odometer):
     return int("".join(digit.text for digit in digits))
 
 
-def customize_svg(payload, pet, odometer):
+def _normalize_pet(pet):
+    """Accept either new ('chiikawa'|'codex', data) tuple or legacy (name, uri, height) tuple."""
+    if isinstance(pet, tuple) and len(pet) == 2 and pet[0] in {"chiikawa", "codex"}:
+        return pet
+    return ("codex", pet)
+
+
+def _apply_stage_override(effort: WeeklyEffort, stage_override: int | None) -> WeeklyEffort:
+    if stage_override is None:
+        return effort
+    stage = max(1, min(5, int(stage_override)))
+    return WeeklyEffort(
+        daily_levels=effort.daily_levels,
+        active_days=effort.active_days,
+        level_sum=effort.level_sum,
+        peak_level=effort.peak_level,
+        score=effort.score,
+        stage=stage,
+        momentum=effort.momentum,
+        streak_days=effort.streak_days,
+        pinned=True,
+    )
+
+
+def customize_svg(payload, pet, odometer, stage_override=None):
+    pet_kind, pet_data = _normalize_pet(pet)
+    effort = None
+    if pet_kind == "chiikawa":
+        effort = analyze_weekly_from_claude(payload)
+        effort = _apply_stage_override(effort, stage_override if stage_override is not None else pet_data)
+
     root = ET.fromstring(payload)
     if root.tag != svg_tag("svg") or root.get("viewBox") != "0 0 540 210":
         raise ValueError("Unexpected upstream Claude badge layout")
@@ -147,11 +195,20 @@ def customize_svg(payload, pet, odometer):
     card.insert(1, ET.Element(svg_tag("path"), {
         "d": "M182.5 0V210", "stroke": "#414145",
     }))
-    add_pet(card, pet, 19, 27, 144, 156)
+    if pet_kind == "chiikawa":
+        original_colors.update(add_chiikawa_panel(card, effort))
+    else:
+        add_pet(card, pet_data, 19, 27, 144, 156)
     return finish_card(root, card, width, original_colors)
 
 
-def customize_grass(payload, pet):
+def customize_grass(payload, pet, stage_override=None):
+    pet_kind, pet_data = _normalize_pet(pet)
+    effort = None
+    if pet_kind == "chiikawa":
+        effort = analyze_weekly_from_grass(payload)
+        effort = _apply_stage_override(effort, stage_override if stage_override is not None else pet_data)
+
     root = ET.fromstring(payload)
     card = root.find(svg_tag("a"))
     if root.get("viewBox") != "0 0 700 190" or card is None:
@@ -187,8 +244,22 @@ def customize_grass(payload, pet):
         "keyTimes": ";".join(f"{ms / GRASS_PHASE_MS[-1]:.8f}" for ms in GRASS_PHASE_MS),
         "dur": f"{GRASS_PHASE_MS[-1]}ms", "repeatCount": "indefinite",
     })
-    add_pet(walker, pet, 334, 12, 48, 52, grass_animation())
-    return finish_card(root, card, width, set())
+    original_colors = set()
+    if pet_kind == "chiikawa":
+        stage_svg = build_stage_svg_element(effort.stage, x=330, y=6, width=56, height=56)
+        walker.append(stage_svg)
+        original_colors.update(stage_svg.iter())
+        pill = ET.SubElement(card, svg_tag("g"), {"id": "chiikawa-grass-stage"})
+        ET.SubElement(pill, svg_tag("rect"), {
+            "x": "19", "y": "14", "width": "42", "height": "42", "rx": "10",
+            "fill": "#2d2d33", "stroke": effort.info.accent, "stroke-width": "1.2",
+        })
+        mini = build_stage_svg_element(effort.stage, x=21, y=16, width=38, height=38)
+        pill.append(mini)
+        original_colors.update(pill.iter())
+    else:
+        add_pet(walker, pet_data, 334, 12, 48, 52, grass_animation())
+    return finish_card(root, card, width, original_colors)
 
 
 def add_pet(parent, pet, x, y, width, height, animation=None):
@@ -256,31 +327,49 @@ def fetch_badge(username, theme):
         return response.read()
 
 
-def render_badge(username, pet, theme="claude"):
+def render_badge(username, pet, theme="claude", stage_override=None):
+    if theme == "chiikawa":
+        payload = fetch_badge(username, "grass-claude")
+        effort = analyze_weekly_from_grass(payload)
+        pet_kind, pet_data = _normalize_pet(pet)
+        pinned = stage_override if stage_override is not None else (pet_data if pet_kind == "chiikawa" else None)
+        effort = _apply_stage_override(effort, pinned)
+        return render_chiikawa_weekly_card(username, effort, BADGE_FONT)
     payload = fetch_badge(username, theme)
     if theme == "grass-claude":
-        return customize_grass(payload, pet)
-    return customize_svg(payload, pet, fetch_badge(username, "odometer-claude"))
+        return customize_grass(payload, pet, stage_override=stage_override)
+    return customize_svg(payload, pet, fetch_badge(username, "odometer-claude"), stage_override=stage_override)
+
+
+def _parse_stage_param(raw):
+    if not raw:
+        return None
+    if not re.fullmatch(r"[1-5]", raw.strip()):
+        raise ValueError("Expected stage 1..5")
+    return int(raw.strip())
 
 
 class BadgeHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         url = urlsplit(self.path)
         if url.path == "/":
-            page = """<!doctype html><html lang="en"><meta charset="utf-8">
+            page = f"""<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>Choose a badge character</title>
-<style>body{max-width:44rem;margin:12vh auto;padding:1rem;background:#242426;color:#eee;font:16px system-ui}label,input{display:block}input,button{box-sizing:border-box;padding:.7rem;font:inherit;border-radius:.5rem}input{width:100%;margin:.4rem 0 1rem}button{cursor:pointer}</style>
+<style>body{{max-width:44rem;margin:10vh auto;padding:1rem;background:#242426;color:#eee;font:16px system-ui}}label,input,select{{display:block}}input,select,button{{box-sizing:border-box;padding:.7rem;font:inherit;border-radius:.5rem}}input,select{{width:100%;margin:.4rem 0 1rem;background:#2f2f34;color:#eee;border:1px solid #45454d}}button{{cursor:pointer;background:#D08BF5;color:#1a1520;border:none;font-weight:700}}small{{color:#afafb4;display:block;margin:-.6rem 0 1rem}}</style>
 <h1>Choose a badge character</h1><form id="picker">
-<label>Codex Pets URL<input name="pet" type="url" required value="https://codex-pets.net/#/pets/duodong"></label>
+<label>Character mode or Codex Pets URL<input name="pet" required value="{DEFAULT_PET}"></label>
+<small>Use <code>chiikawa-stages</code> (auto 7-day LV.1-5), <code>chiikawa-1</code>..<code>chiikawa-5</code>, or a Codex Pets URL like <code>{CODEX_PET_EXAMPLE}</code>.</small>
 <label>TokenPhage username<input name="username" required placeholder="Your GitHub username"></label>
-<label>Theme <select name="theme"><option>claude</option><option>grass-claude</option></select></label>
+<label>Theme <select name="theme"><option value="claude">claude (Usage card)</option><option value="chiikawa">chiikawa (7-Day Chiikawa report)</option><option value="grass-claude">grass-claude (Annual heatmap)</option></select></label>
+<label>Force Chiikawa stage (optional)<select name="stage"><option value="">Auto (from 7-day usage)</option><option value="1">LV.1 · RESTING</option><option value="2">LV.2 · WARMING UP</option><option value="3">LV.3 · FOCUSED</option><option value="4">LV.4 · OVERDRIVE</option><option value="5">LV.5 · AWAKENED</option></select></label>
 <button>Open badge</button></form>
-<script>document.querySelector('form').onsubmit = event => {
+<script>document.querySelector('form').onsubmit = event => {{
   event.preventDefault();
   const data = new FormData(event.target);
-  location.href = '/badge/' + encodeURIComponent(data.get('username').trim()) +
-    '?' + new URLSearchParams({pet: data.get('pet').trim(), theme: data.get('theme')});
-};</script></html>""".encode()
+  const params = new URLSearchParams({{pet: data.get('pet').trim(), theme: data.get('theme')}});
+  if (data.get('stage')) params.set('stage', data.get('stage'));
+  location.href = '/badge/' + encodeURIComponent(data.get('username').trim()) + '?' + params;
+}};</script></html>""".encode()
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(page)))
@@ -291,28 +380,34 @@ class BadgeHandler(BaseHTTPRequestHandler):
         if not match:
             self.send_error(404)
             return
-        theme = parse_qs(url.query).get("theme", ["claude"])[0]
-        if theme not in {"claude", "grass-claude"}:
-            self.send_error(400, "Supported themes: claude, grass-claude")
+        query = parse_qs(url.query)
+        theme = query.get("theme", ["claude"])[0]
+        if theme not in SUPPORTED_THEMES:
+            self.send_error(400, "Supported themes: claude, grass-claude, chiikawa")
             return
 
         try:
-            slug = pet_id(parse_qs(url.query).get("pet", [DEFAULT_PET])[0])
+            stage_override = _parse_stage_param(query.get("stage", [""])[0])
         except ValueError:
-            self.send_error(400, "Expected a Codex Pets page URL")
+            self.send_error(400, "Expected stage between 1 and 5")
             return
+
+        pet_spec = query.get("pet", [DEFAULT_PET])[0]
         try:
-            pet = pet_atlas(slug)
+            pet = resolve_pet(pet_spec)
+        except ValueError:
+            self.send_error(400, "Expected chiikawa-stages or a Codex Pets page URL")
+            return
         except HTTPError as error:
             self.send_error(404 if error.code == 404 else 502, "Could not load Codex pet")
             return
-        except (OSError, ValueError, KeyError, TypeError):
+        except (OSError, KeyError, TypeError):
             self.send_error(502, "Could not load Codex pet")
             return
 
         username = match.group(1)
         try:
-            svg = render_badge(username, pet, theme)
+            svg = render_badge(username, pet, theme, stage_override=stage_override)
         except HTTPError as error:
             if error.code == 404:
                 self.send_error(404, "TokenPhage user not found")
