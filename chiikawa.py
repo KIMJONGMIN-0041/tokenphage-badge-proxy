@@ -1,4 +1,4 @@
-"""7-day (D-7..D-1) TokenPhage usage analyzer and Chiikawa / Momonga / Hachiware / Usagi SVG renderers."""
+"""7-day (D-7..D-1) TokenPhage usage analyzer and Chiikawa / Momonga / Hachiware / Usagi / Rakko SVG renderers."""
 
 from __future__ import annotations
 
@@ -25,8 +25,9 @@ CHIIKAWA_MODE = "chiikawa-stages"
 MOMONGA_MODE = "momonga-stages"
 HACHIWARE_MODE = "hachiware-stages"
 USAGI_MODE = "usagi-stages"
+RAKKO_MODE = "rakko-stages"
 STAGE_MODE_RE = re.compile(r"^chiikawa(?:-stages?)?(?:-([1-5]))?$")
-CHARACTER_MODE_RE = re.compile(r"^(chiikawa|momonga|hachiware|usagi)(?:-stages?)?(?:-([1-5]))?$")
+CHARACTER_MODE_RE = re.compile(r"^(chiikawa|momonga|hachiware|usagi|rakko)(?:-stages?)?(?:-([1-5]))?$")
 
 # Upstream TokenPhage color -> daily activity level (0 = inactive, 1..5 = intensity).
 CLAUDE_BAR_LEVELS = {
@@ -122,6 +123,14 @@ USAGI_STAGES: dict[int, StageInfo] = {
     5: StageInfo(5, "LV.5", "AWAKENED", "전설의 각성", "Legendary weekly streak", "#ffd166", 82, 100),
 }
 
+RAKKO_STAGES: dict[int, StageInfo] = {
+    1: StageInfo(1, "LV.1", "RESTING", "휴식 중", "Recharging on a cozy pillow", "#9b8ec4", 0, 24),
+    2: StageInfo(2, "LV.2", "WARMING UP", "워밍업", "Sipping a whipped-cream sweet drink", "#b89ce8", 25, 44),
+    3: StageInfo(3, "LV.3", "FOCUSED", "집중 코딩", "Glasses on, diligent laptop coding", "#D08BF5", 45, 64),
+    4: StageInfo(4, "LV.4", "OVERDRIVE", "풀파워 몰입", "Wielding the Top-1 Hunter broadsword", "#f082c8", 65, 81),
+    5: StageInfo(5, "LV.5", "AWAKENED", "전설의 각성", "Crowned #1 Hunter legendary streak", "#ffd166", 82, 100),
+}
+
 
 @dataclass(frozen=True)
 class CharacterSpec:
@@ -182,6 +191,16 @@ CHARACTERS: dict[str, CharacterSpec] = {
         brand_accent="#f5c842",
         level_bar_colors=USAGI_LEVEL_BAR_COLORS,
     ),
+    "rakko": CharacterSpec(
+        key="rakko",
+        display_name="Rakko",
+        mode=RAKKO_MODE,
+        assets_dir=ASSETS_ROOT / "rakko",
+        panel_id="rakko-effort-panel",
+        grass_id="rakko-grass-stage",
+        level_badge_id="rakko-level-badge",
+        stages=RAKKO_STAGES,
+    ),
 }
 
 
@@ -219,6 +238,43 @@ class WeeklyEffort:
             return None
         return max(0, STAGES[self.stage + 1].min_score - self.score)
 
+    @property
+    def next_stage_target(self) -> int:
+        if self.stage >= 5:
+            return 100
+        return STAGES[self.stage + 1].min_score
+
+    def level_up_plan(self) -> tuple[int, int, str] | None:
+        """Estimate minimum days to upgrade in the 7-day window to reach the next stage.
+
+        Returns (points_needed, days_needed, target_level_label) or None at LV.5.
+        """
+        if self.stage >= 5:
+            return None
+        target_score = STAGES[self.stage + 1].min_score
+        gap = max(1, target_score - self.score)
+        sim_target = 3 if self.stage <= 2 else 5
+        sim_label = "L3+" if sim_target == 3 else "L5"
+        levels = sorted(self.daily_levels)
+        for days in range(1, 8):
+            trial = list(levels)
+            changed = 0
+            for idx in range(len(trial)):
+                if changed >= days:
+                    break
+                if trial[idx] < sim_target:
+                    trial[idx] = sim_target
+                    changed += 1
+            if score_weekly_levels(trial).score >= target_score:
+                return (gap, days, sim_label)
+        for days in range(1, 8):
+            trial = list(levels)
+            for idx in range(min(days, len(trial))):
+                trial[idx] = 5
+            if score_weekly_levels(trial).score >= target_score:
+                return (gap, days, "L5")
+        return (gap, 7, "L5")
+
 
 def _svg_tag(name: str) -> str:
     return f"{{{SVG}}}{name}"
@@ -237,6 +293,8 @@ def parse_character_spec(spec: str | None) -> tuple[str | None, int | None]:
         return "hachiware", None
     if value in {USAGI_MODE, "usagi", "usagi-weekly"}:
         return "usagi", None
+    if value in {RAKKO_MODE, "rakko", "rakko-weekly"}:
+        return "rakko", None
     match = CHARACTER_MODE_RE.fullmatch(value)
     if match:
         return match.group(1), int(match.group(2)) if match.group(2) else None
@@ -271,6 +329,14 @@ def parse_usagi_spec(spec: str | None) -> tuple[bool, int | None]:
     """Return (is_usagi, pinned_stage_or_none) for a pet parameter."""
     character, stage = parse_character_spec(spec)
     if character == "usagi":
+        return True, stage
+    return False, None
+
+
+def parse_rakko_spec(spec: str | None) -> tuple[bool, int | None]:
+    """Return (is_rakko, pinned_stage_or_none) for a pet parameter."""
+    character, stage = parse_character_spec(spec)
+    if character == "rakko":
         return True, stage
     return False, None
 
@@ -414,7 +480,7 @@ def analyze_weekly_from_grass(payload: bytes) -> WeeklyEffort:
     return score_weekly_levels(window, prior_levels=prior_30, streak_days=streak_days)
 
 
-@lru_cache(maxsize=24)
+@lru_cache(maxsize=32)
 def _load_stage_svg_template(stage: int, character: str = "chiikawa") -> ET.Element:
     spec = get_character(character)
     path = spec.assets_dir / f"stage-{stage}.svg"
@@ -423,7 +489,7 @@ def _load_stage_svg_template(stage: int, character: str = "chiikawa") -> ET.Elem
     return ET.fromstring(path.read_text(encoding="utf-8"))
 
 
-@lru_cache(maxsize=16)
+@lru_cache(maxsize=32)
 def _load_stage_atlas_uri(stage: int, character: str = "chiikawa") -> str:
     spec = get_character(character)
     path = spec.assets_dir / "atlas" / f"stage-{stage}.webp"
@@ -473,7 +539,7 @@ def build_stage_grass_sprite(
     size: int | float = 48,
     character: str = "chiikawa",
 ) -> ET.Element:
-    """Build a synchronized grass-walking stage sprite (pauses front, runs right/left)."""
+    """Build a synchronized grass-walking character stage sprite (pauses front, runs right/left)."""
     spec = get_character(character)
     stage = max(1, min(5, int(stage)))
     uri = _load_stage_atlas_uri(stage, character=spec.key)
@@ -481,7 +547,7 @@ def build_stage_grass_sprite(
         "x": str(x), "y": str(y), "width": str(size), "height": str(size),
         "viewBox": "0 0 180 180", "overflow": "hidden",
     })
-    ET.SubElement(portrait, _svg_tag("title")).text = f"{spec.display_name} {STAGES[stage].code}"
+    ET.SubElement(portrait, _svg_tag("title")).text = f"{spec.display_name} {spec.stages[stage].code}"
     image = ET.SubElement(portrait, _svg_tag("image"), {
         "width": "900", "height": "180",
         f"{{{XLINK}}}href": uri,
@@ -527,6 +593,16 @@ def build_usagi_grass_sprite(
 ) -> ET.Element:
     """Build a synchronized grass-walking Usagi stage sprite (pauses front, runs right/left)."""
     return build_stage_grass_sprite(stage, x, y, size=size, character="usagi")
+
+
+def build_rakko_grass_sprite(
+    stage: int,
+    x: int | float,
+    y: int | float,
+    size: int | float = 48,
+) -> ET.Element:
+    """Build a synchronized grass-walking Rakko stage sprite (pauses front, runs right/left)."""
+    return build_stage_grass_sprite(stage, x, y, size=size, character="rakko")
 
 
 @lru_cache(maxsize=2)
@@ -629,8 +705,9 @@ def add_level_tag(
     x: int | float,
     y: int | float,
     character: str = "chiikawa",
+    compact: bool = False,
 ) -> set[ET.Element]:
-    """Render a compact, subtle `LV.X` badge above the username."""
+    """Render a compact `LV.X` badge plus next-level progress hint above the username."""
     spec = get_character(character)
     info = stage_info_for(effort.stage, spec.key)
     tag = ET.SubElement(parent, _svg_tag("g"), {"id": spec.level_badge_id})
@@ -643,7 +720,46 @@ def add_level_tag(
         "font-size": "9", "font-weight": "700", "fill": info.accent,
         "letter-spacing": "0.4",
     }).text = info.code
-    return set(tag.iter())
+
+    elements = set(tag.iter())
+    progress = ET.SubElement(parent, _svg_tag("g"), {"id": f"{spec.key}-level-progress"})
+    plan = effort.level_up_plan()
+
+    if compact:
+        hint = "MAX" if plan is None else f"+{plan[0]}pt → LV.{effort.stage + 1}"
+        ET.SubElement(progress, _svg_tag("text"), {
+            "x": str(x + 40), "y": str(y + 10.5),
+            "font-size": "8.5", "font-weight": "600", "fill": "#afafb4",
+        }).text = hint
+        elements.update(progress.iter())
+        return elements
+
+    bar_x = x + 40
+    bar_y = y + 5.5
+    bar_w = 40
+    target = effort.next_stage_target
+    ratio = 1.0 if plan is None else min(1.0, max(0.08, effort.score / max(1, target)))
+    ET.SubElement(progress, _svg_tag("rect"), {
+        "x": str(bar_x), "y": str(bar_y), "width": str(bar_w), "height": "4",
+        "rx": "2", "fill": "#3a3a42",
+    })
+    ET.SubElement(progress, _svg_tag("rect"), {
+        "x": str(bar_x), "y": str(bar_y), "width": f"{bar_w * ratio:.1f}", "height": "4",
+        "rx": "2", "fill": info.accent,
+    })
+
+    if plan is None:
+        hint = f"MAX ({effort.score}/100)"
+    else:
+        gap, days, lvl_lbl = plan
+        day_word = "day" if days == 1 else "days"
+        hint = f"+{gap}pt → LV.{effort.stage + 1} ({days} {lvl_lbl} {day_word})"
+    ET.SubElement(progress, _svg_tag("text"), {
+        "x": str(bar_x + bar_w + 6), "y": str(y + 10.5),
+        "font-size": "8.5", "font-weight": "600", "fill": "#afafb4",
+    }).text = hint
+    elements.update(progress.iter())
+    return elements
 
 
 def add_stage_panel(
@@ -666,6 +782,11 @@ def add_chiikawa_panel(parent: ET.Element, effort: WeeklyEffort) -> set[ET.Eleme
 def add_usagi_panel(parent: ET.Element, effort: WeeklyEffort) -> set[ET.Element]:
     """Render ONLY the animated walking Usagi stage centered in the 182x210 left panel (no text underneath)."""
     return add_stage_panel(parent, effort, character="usagi")
+
+
+def add_rakko_panel(parent: ET.Element, effort: WeeklyEffort) -> set[ET.Element]:
+    """Render ONLY the animated walking Rakko stage centered in the 182x210 left panel (no text underneath)."""
+    return add_stage_panel(parent, effort, character="rakko")
 
 
 def render_weekly_card(
@@ -782,15 +903,19 @@ def render_weekly_card(
             "font-weight": "700" if idx == 6 else "500",
         }).text = lbl
 
-    gap = effort.next_stage_gap
-    if gap is None:
-        status_text = "MAX LEVEL · LV.5"
+    plan = effort.level_up_plan()
+    if plan is None:
+        left_label = "MAX LEVEL · LV.5"
+        status_text = f"SCORE {effort.score}/100"
     else:
+        gap, days, lvl_lbl = plan
         nxt = spec.stages[effort.stage + 1]
-        status_text = f"+{gap} PTS TO {nxt.code}"
+        day_word = "day" if days == 1 else "days"
+        left_label = f"NEXT: {nxt.code} ({nxt.min_score}pt)"
+        status_text = f"+{gap}pt · {days} more {lvl_lbl} {day_word}"
     ET.SubElement(right, _svg_tag("text"), {
         "x": "0", "y": "176", "font-size": "9.5", "font-weight": "600", "fill": "#afafb4",
-    }).text = "EVOLUTION PROGRESS"
+    }).text = left_label
     ET.SubElement(right, _svg_tag("text"), {
         "x": "334", "y": "176", "text-anchor": "end",
         "font-size": "9.5", "font-weight": "600", "fill": info.accent,
@@ -803,6 +928,12 @@ def render_weekly_card(
     ET.SubElement(right, _svg_tag("rect"), {
         "x": "0", "y": "184", "width": str(fill_w), "height": "8", "rx": "4", "fill": info.accent,
     })
+    if plan is not None:
+        marker_x = round(334 * effort.next_stage_target / 100.0)
+        ET.SubElement(right, _svg_tag("rect"), {
+            "x": str(marker_x - 1), "y": "182", "width": "2", "height": "12",
+            "rx": "1", "fill": "#ffffff", "opacity": "0.75",
+        })
 
     for label in root.iter(_svg_tag("text")):
         label.set("font-family", badge_font)
@@ -828,3 +959,8 @@ def render_hachiware_weekly_card(username: str, effort: WeeklyEffort, badge_font
 def render_usagi_weekly_card(username: str, effort: WeeklyEffort, badge_font: str) -> bytes:
     """Render a standalone 560x242 Weekly Usagi Effort visualization SVG card (D-7..D-1)."""
     return render_weekly_card(username, effort, badge_font, character="usagi")
+
+
+def render_rakko_weekly_card(username: str, effort: WeeklyEffort, badge_font: str) -> bytes:
+    """Render a standalone 560x242 Weekly Rakko Effort visualization SVG card (D-7..D-1)."""
+    return render_weekly_card(username, effort, badge_font, character="rakko")
