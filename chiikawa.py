@@ -22,9 +22,9 @@ HACHIWARE_DIR = ASSETS_ROOT / "hachiware"
 
 CHIIKAWA_MODE = "chiikawa-stages"
 MOMONGA_MODE = "momonga-stages"
-HACHIWARE_MODE = "hachiware"
+HACHIWARE_MODE = "hachiware-stages"
 STAGE_MODE_RE = re.compile(r"^chiikawa(?:-stages?)?(?:-([1-5]))?$")
-CHARACTER_MODE_RE = re.compile(r"^(chiikawa|momonga)(?:-stages?)?(?:-([1-5]))?$")
+CHARACTER_MODE_RE = re.compile(r"^(chiikawa|momonga|hachiware)(?:-stages?)?(?:-([1-5]))?$")
 
 # Upstream TokenPhage color -> daily activity level (0 = inactive, 1..5 = intensity).
 CLAUDE_BAR_LEVELS = {
@@ -51,6 +51,15 @@ LEVEL_BAR_COLORS = (
     "#8366a8",  # 2: steady
     "#a875d4",  # 3: focused
     "#d08bf5",  # 4: overdrive
+    "#ffd166",  # 5: peak
+)
+
+HACHIWARE_LEVEL_BAR_COLORS = (
+    "#3a3a40",  # 0: inactive
+    "#445d6e",  # 1: light
+    "#557f9c",  # 2: steady
+    "#68a6cc",  # 3: focused
+    "#52d1ff",  # 4: overdrive
     "#ffd166",  # 5: peak
 )
 
@@ -86,6 +95,14 @@ MOMONGA_STAGES: dict[int, StageInfo] = {
     5: StageInfo(5, "LV.5", "AWAKENED", "하늘다람쥐 활강", "Full-spread flying-squirrel glide", "#ffd166", 82, 100),
 }
 
+HACHIWARE_STAGES: dict[int, StageInfo] = {
+    1: StageInfo(1, "LV.1", "RESTING", "휴식 중", "Recharging energy", "#75a2b7", 0, 24),
+    2: StageInfo(2, "LV.2", "WARMING UP", "워밍업", "Steady warm-up pace", "#8cc5e3", 25, 44),
+    3: StageInfo(3, "LV.3", "FOCUSED", "집중 코딩", "Diligent coding flow", "#68b8f0", 45, 64),
+    4: StageInfo(4, "LV.4", "OVERDRIVE", "풀파워 몰입", "High-intensity grind", "#52d1ff", 65, 81),
+    5: StageInfo(5, "LV.5", "AWAKENED", "전설의 각성", "Legendary weekly streak", "#ffd166", 82, 100),
+}
+
 
 @dataclass(frozen=True)
 class CharacterSpec:
@@ -97,6 +114,8 @@ class CharacterSpec:
     grass_id: str
     level_badge_id: str
     stages: dict[int, StageInfo]
+    brand_accent: str = "#D08BF5"
+    level_bar_colors: tuple[str, ...] = LEVEL_BAR_COLORS
 
 
 CHARACTERS: dict[str, CharacterSpec] = {
@@ -119,6 +138,18 @@ CHARACTERS: dict[str, CharacterSpec] = {
         grass_id="momonga-grass-stage",
         level_badge_id="momonga-level-badge",
         stages=MOMONGA_STAGES,
+    ),
+    "hachiware": CharacterSpec(
+        key="hachiware",
+        display_name="Hachiware",
+        mode=HACHIWARE_MODE,
+        assets_dir=ASSETS_ROOT / "hachiware",
+        panel_id="hachiware-effort-panel",
+        grass_id="hachiware-grass-stage",
+        level_badge_id="hachiware-level-badge",
+        stages=HACHIWARE_STAGES,
+        brand_accent="#68b8f0",
+        level_bar_colors=HACHIWARE_LEVEL_BAR_COLORS,
     ),
 }
 
@@ -171,6 +202,8 @@ def parse_character_spec(spec: str | None) -> tuple[str | None, int | None]:
         return "chiikawa", None
     if value in {MOMONGA_MODE, "momonga", "momonga-weekly"}:
         return "momonga", None
+    if value in {HACHIWARE_MODE, "hachiware", "hachiware-weekly"}:
+        return "hachiware", None
     match = CHARACTER_MODE_RE.fullmatch(value)
     if match:
         return match.group(1), int(match.group(2)) if match.group(2) else None
@@ -193,10 +226,18 @@ def parse_momonga_spec(spec: str | None) -> tuple[bool, int | None]:
     return False, None
 
 
+def parse_hachiware_spec(spec: str | None) -> tuple[bool, int | None]:
+    """Return (is_hachiware, pinned_stage_or_none) for a pet parameter."""
+    character, stage = parse_character_spec(spec)
+    if character == "hachiware":
+        return True, stage
+    return False, None
+
+
 def is_local_hachiware_spec(spec: str | None) -> bool:
     if not spec:
         return False
-    return spec.strip().lower() in {HACHIWARE_MODE, "hachiware-svg", "hachiware-local"}
+    return spec.strip().lower() in {"hachiware-svg", "hachiware-local", "hachiware-classic"}
 
 
 def stage_from_score(score: int) -> int:
@@ -332,7 +373,7 @@ def analyze_weekly_from_grass(payload: bytes) -> WeeklyEffort:
     return score_weekly_levels(window, prior_levels=prior_30, streak_days=streak_days)
 
 
-@lru_cache(maxsize=16)
+@lru_cache(maxsize=24)
 def _load_stage_svg_template(stage: int, character: str = "chiikawa") -> ET.Element:
     spec = get_character(character)
     path = spec.assets_dir / f"stage-{stage}.svg"
@@ -562,7 +603,7 @@ def render_weekly_card(
     user_label = ET.SubElement(right, _svg_tag("text"), {
         "x": "0", "y": "46", "font-size": "18", "font-weight": "700", "fill": "#ffffff",
     })
-    at_span = ET.SubElement(user_label, _svg_tag("tspan"), {"fill": "#D08BF5"})
+    at_span = ET.SubElement(user_label, _svg_tag("tspan"), {"fill": spec.brand_accent})
     at_span.text = "@"
     at_span.tail = username
 
@@ -593,7 +634,7 @@ def render_weekly_card(
         meta_note = f"{effort.streak_days}d STREAK · {effort.active_days}/7d"
     ET.SubElement(right, _svg_tag("text"), {
         "x": "334", "y": "80", "text-anchor": "end",
-        "font-size": "9.5", "font-weight": "500", "fill": "#D08BF5",
+        "font-size": "9.5", "font-weight": "500", "fill": spec.brand_accent,
     }).text = meta_note
 
     chart_y = 140
@@ -609,7 +650,7 @@ def render_weekly_card(
         ET.SubElement(right, _svg_tag("rect"), {
             "x": f"{bx:.1f}", "y": str(chart_y - bar_h),
             "width": str(bar_w), "height": str(bar_h),
-            "rx": "5", "fill": LEVEL_BAR_COLORS[lvl],
+            "rx": "5", "fill": spec.level_bar_colors[lvl],
         })
         ET.SubElement(right, _svg_tag("text"), {
             "x": f"{bx + bar_w / 2:.1f}", "y": "154", "text-anchor": "middle",
@@ -653,3 +694,8 @@ def render_chiikawa_weekly_card(username: str, effort: WeeklyEffort, badge_font:
 def render_momonga_weekly_card(username: str, effort: WeeklyEffort, badge_font: str) -> bytes:
     """Render a standalone 560x242 Weekly Momonga Effort visualization SVG card (D-7..D-1)."""
     return render_weekly_card(username, effort, badge_font, character="momonga")
+
+
+def render_hachiware_weekly_card(username: str, effort: WeeklyEffort, badge_font: str) -> bytes:
+    """Render a standalone 560x242 Weekly Hachiware Effort visualization SVG card (D-7..D-1)."""
+    return render_weekly_card(username, effort, badge_font, character="hachiware")
