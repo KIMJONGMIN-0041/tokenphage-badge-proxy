@@ -1,6 +1,6 @@
-# TokenPhage Badge Proxy (Chiikawa LV.1–5 + Momonga LV.1–5 + Hachiware)
+# TokenPhage Badge Proxy (Chiikawa LV.1–5 + Hachiware LV.1–5 + Momonga LV.1–5)
 
-Show your TokenPhage usage in your GitHub profile README with animated badges hosted on your own GitHub Pages site. This project fetches your badge SVGs from the official TokenPhage API, analyzes your **previous 7 completed days (`D-7 ~ D-1`, excluding today)**, and renders animated **Chiikawa LV.1–LV.5**, **Momonga LV.1–LV.5** (based on [`codex-pets.net/#/pets/momonga`](https://codex-pets.net/#/pets/momonga)), and **Hachiware (`hachiware-svg`)** badges. [Original TokenPhage badges](https://github.com/TOKENPHAGE/tokenphage-api)
+Show your TokenPhage usage in your GitHub profile README with animated badges hosted on your own GitHub Pages site. This project fetches your badge SVGs from the official TokenPhage API, analyzes your **previous 7 completed days (`D-7 ~ D-1`, excluding today)**, and renders animated **Chiikawa LV.1–LV.5**, **Hachiware LV.1–LV.5** (based on [`codex-pets.net/#/pets/hachiware-svg`](https://codex-pets.net/#/pets/hachiware-svg)), and **Momonga LV.1–LV.5** (based on [`codex-pets.net/#/pets/momonga`](https://codex-pets.net/#/pets/momonga)) badges. [Original TokenPhage badges](https://github.com/TOKENPHAGE/tokenphage-api)
 
 ## 7-Day Evolution Stages (LV.1–LV.5)
 
@@ -10,19 +10,23 @@ Your completed 7-day TokenPhage activity (`[-8:-1]`, excluding today's in-progre
 
 ![Chiikawa 5-stage weekly effort evolution from LV.1 Resting to LV.5 Awakened](docs/previews/chiikawa-stages.svg)
 
+### Hachiware (`hachiware-stages`)
+
+![Hachiware 5-stage weekly effort evolution from LV.1 Resting to LV.5 Awakened](docs/previews/hachiware-stages.svg)
+
 ### Momonga (`momonga-stages`)
 
 ![Momonga 5-stage weekly effort evolution from LV.1 Resting to LV.5 Awakened](docs/previews/momonga-stages.svg)
 
-| Stage | Score | Title | Chiikawa | Momonga |
-| --- | --- | --- | --- | --- |
-| **LV.1** | `0–24` | `RESTING` (휴식 중) | Sleeping on a lavender pillow & sleepy waddle | Curled up asleep on a lavender pillow with fluffy blue tail |
-| **LV.2** | `25–44` | `WARMING UP` (워밍업) | Holding a warm mug & cheerful waddle | Smug cozy warm-up holding a steaming mug |
-| **LV.3** | `45–64` | `FOCUSED` (집중 코딩) | Glasses on, laptop coding & brisk study walk | Round glasses & determined brows coding on a laptop |
-| **LV.4** | `65–81` | `OVERDRIVE` (풀파워 몰입) | Wielding the Sasumata with flames & charging run | Pastel-blue/lavender Sasumata with chaotic overdrive flames |
-| **LV.5** | `82–100` | `AWAKENED` (전설의 각성) | Golden crown, cosmic halo & joyful prance | Crowned Momonga leaping with ice-blue halo & golden rays |
+| Stage | Score | Title | Chiikawa | Hachiware | Momonga |
+| --- | --- | --- | --- | --- | --- |
+| **LV.1** | `0–24` | `RESTING` (휴식 중) | Sleeping on a lavender pillow & sleepy waddle | Sleeping on a sky-blue pillow with breathing & `z Z` | Curled up asleep on a lavender pillow with fluffy blue tail |
+| **LV.2** | `25–44` | `WARMING UP` (워밍업) | Holding a warm mug & cheerful waddle | Holding a heart mug with rising steam & cozy sway | Smug cozy warm-up holding a steaming mug |
+| **LV.3** | `45–64` | `FOCUSED` (집중 코딩) | Glasses on, laptop coding & brisk study walk | Round glasses, rhythmic laptop typing & cyan sparkles | Round glasses & determined brows coding on a laptop |
+| **LV.4** | `65–81` | `OVERDRIVE` (풀파워 몰입) | Wielding the Sasumata with flames & charging run | Iconic **blue Sasumata** with electric sky-blue flames & aura ring | Pastel-blue/lavender Sasumata with chaotic overdrive flames |
+| **LV.5** | `82–100` | `AWAKENED` (전설의 각성) | Golden crown, cosmic halo & joyful prance | Crowned 8-frame animated **puking Hachiware** (`hachiware-svg`) with sky-blue halo & golden rays | Crowned Momonga leaping with ice-blue halo & golden rays |
 
-See [docs/CHIIKAWA_STAGES_GUIDE.md](docs/CHIIKAWA_STAGES_GUIDE.md) and [docs/MOMONGA_STAGES_GUIDE.md](docs/MOMONGA_STAGES_GUIDE.md) for the complete Korean design, SVG conversion pipeline, and code integration guides.
+See [docs/CHIIKAWA_STAGES_GUIDE.md](docs/CHIIKAWA_STAGES_GUIDE.md), [docs/HACHIWARE_STAGES_GUIDE.md](docs/HACHIWARE_STAGES_GUIDE.md), and [docs/MOMONGA_STAGES_GUIDE.md](docs/MOMONGA_STAGES_GUIDE.md) for the complete Korean design, SVG conversion pipeline, and code integration guides.
 
 ## Preview
 
@@ -30,23 +34,27 @@ See [docs/CHIIKAWA_STAGES_GUIDE.md](docs/CHIIKAWA_STAGES_GUIDE.md) and [docs/MOM
 
 ![Example usage card with walking 7-day Chiikawa stage](docs/previews/chiikawa-claude.svg)
 
+**Usage card · Hachiware** (`claude&pet=hachiware-stages`) shows your dynamic 7-day Hachiware LV.1–5 stage with sky-blue accents and a compact `LV.X` badge above your username.
+
+![Example usage card with dynamic 7-day Hachiware stage](docs/previews/hachiware-claude.svg)
+
 **Usage card · Momonga** (`claude&pet=momonga-stages`) shows your dynamic 7-day Momonga stage with the matching compact `LV.X` badge above your username.
 
 ![Example usage card with dynamic 7-day Momonga stage](docs/previews/momonga-claude.svg)
 
-**Usage card · Hachiware** (`hachiware`) shows the animated `hachiware-svg` character with the same compact `LV.X` badge above your username.
-
-![Example usage card with animated Hachiware](docs/previews/hachiware-claude.svg)
-
-**Annual activity heatmap** (`grass-claude`) shows **Chiikawa (LV.1–5) + Hachiware (`hachiware-svg`) walking together** (or Momonga patrolling when `pet=momonga-stages`) across the starry night camping scene above your purple heatmap.
+**Annual activity heatmap** (`grass-claude`) shows **Chiikawa (LV.1–5) + Hachiware (`hachiware-svg`) walking together**, or Hachiware / Momonga LV.1–5 patrolling when selected via `pet`.
 
 ![Example annual activity badge with Chiikawa and Hachiware walking together](docs/previews/chiikawa-grass.svg)
 
+![Example annual activity badge with Hachiware above a sky-blue heatmap](docs/previews/hachiware-grass.svg)
+
 ![Example annual activity badge with Momonga above a purple heatmap](docs/previews/momonga-grass.svg)
 
-**7-Day Effort Reports** (`chiikawa` / `momonga`) visualize the 7 completed days (`D-7 ~ D-1`, excluding today), effort score (`/100`), streak, and progress toward the next level.
+**7-Day Effort Reports** (`chiikawa` / `hachiware` / `momonga`) visualize the 7 completed days (`D-7 ~ D-1`, excluding today), effort score (`/100`), streak, and progress toward the next level.
 
 ![Example 7-day Chiikawa effort report badge](docs/previews/chiikawa-weekly.svg)
+
+![Example 7-day Hachiware effort report badge](docs/previews/hachiware-weekly.svg)
 
 ![Example 7-day Momonga effort report badge](docs/previews/momonga-weekly.svg)
 
@@ -58,10 +66,12 @@ See [docs/CHIIKAWA_STAGES_GUIDE.md](docs/CHIIKAWA_STAGES_GUIDE.md) and [docs/MOM
 
 ```markdown
 ![TokenPhage usage card (Chiikawa)](https://OWNER.github.io/REPOSITORY/badges/USERNAME.svg)
+![TokenPhage usage card (Hachiware)](https://OWNER.github.io/REPOSITORY/badges/USERNAME-hachiware-claude.svg)
 ![TokenPhage usage card (Momonga)](https://OWNER.github.io/REPOSITORY/badges/USERNAME-momonga-claude.svg)
-![TokenPhage usage card (Hachiware)](https://OWNER.github.io/REPOSITORY/badges/USERNAME-hachiware.svg)
 ![TokenPhage annual activity](https://OWNER.github.io/REPOSITORY/badges/USERNAME-grass-claude.svg)
+![TokenPhage annual activity (Hachiware)](https://OWNER.github.io/REPOSITORY/badges/USERNAME-hachiware-grass-claude.svg)
 ![TokenPhage 7-day Chiikawa report](https://OWNER.github.io/REPOSITORY/badges/USERNAME-chiikawa.svg)
+![TokenPhage 7-day Hachiware report](https://OWNER.github.io/REPOSITORY/badges/USERNAME-hachiware.svg)
 ![TokenPhage 7-day Momonga report](https://OWNER.github.io/REPOSITORY/badges/USERNAME-momonga.svg)
 ```
 
@@ -70,7 +80,7 @@ See [docs/CHIIKAWA_STAGES_GUIDE.md](docs/CHIIKAWA_STAGES_GUIDE.md) and [docs/MOM
 | Variable | When to use it |
 | --- | --- |
 | `TOKENPHAGE_USERNAME` | Set this if the TokenPhage username differs from the fork owner. |
-| `TOKENPHAGE_PET_URL` | Defaults to `chiikawa-stages` (auto `D-7 ~ D-1` LV.1–LV.5). Set to `momonga-stages`, `hachiware`, `chiikawa-1`..`5`, `momonga-1`..`5`, or any Codex Pets URL (`https://codex-pets.net/#/pets/momonga`). |
+| `TOKENPHAGE_PET_URL` | Defaults to `chiikawa-stages` (auto `D-7 ~ D-1` LV.1–LV.5). Set to `hachiware-stages`, `momonga-stages`, `chiikawa-1`..`5`, `hachiware-1`..`5`, `momonga-1`..`5`, or any Codex Pets URL (`https://codex-pets.net/#/pets/hachiware-svg`). |
 | `TOKENPHAGE_STAGE` | Optional `1`–`5` to pin a specific stage while keeping live stats (`TOKENPHAGE_CHIIKAWA_STAGE` is also supported). |
 
 ## Preview locally
@@ -83,10 +93,12 @@ python3 -m http.server 8000 --directory _site
 
 Run the interactive local server with `python3 server.py` (`http://localhost:8787`):
 - `/badge/YOUR_USERNAME?theme=claude`
+- `/badge/YOUR_USERNAME?theme=claude&pet=hachiware-stages`
 - `/badge/YOUR_USERNAME?theme=claude&pet=momonga-stages`
-- `/badge/YOUR_USERNAME?theme=hachiware`
 - `/badge/YOUR_USERNAME?theme=grass-claude`
+- `/badge/YOUR_USERNAME?theme=grass-claude&pet=hachiware-stages`
 - `/badge/YOUR_USERNAME?theme=grass-claude&pet=momonga-stages`
 - `/badge/YOUR_USERNAME?theme=chiikawa`
+- `/badge/YOUR_USERNAME?theme=hachiware`
+- `/badge/YOUR_USERNAME?theme=hachiware&stage=5`
 - `/badge/YOUR_USERNAME?theme=momonga`
-- `/badge/YOUR_USERNAME?theme=momonga&stage=5`
