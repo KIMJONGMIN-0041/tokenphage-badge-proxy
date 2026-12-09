@@ -98,11 +98,11 @@ STAGES: dict[int, StageInfo] = {
 }
 
 MOMONGA_STAGES: dict[int, StageInfo] = {
-    1: StageInfo(1, "LV.1", "RESTING", "휴식 중", "Recharging energy", "#9ec5e8", 0, 24),
-    2: StageInfo(2, "LV.2", "WARMING UP", "워밍업", "Steady warm-up pace", "#9fd5ff", 25, 44),
-    3: StageInfo(3, "LV.3", "FOCUSED", "집중 코딩", "Diligent coding flow", "#b6a6ff", 45, 64),
-    4: StageInfo(4, "LV.4", "OVERDRIVE", "풀파워 몰입", "High-intensity grind", "#e88cf5", 65, 81),
-    5: StageInfo(5, "LV.5", "AWAKENED", "전설의 각성", "Legendary weekly streak", "#ffd166", 82, 100),
+    1: StageInfo(1, "LV.1", "RESTING", "꼬리 뒹굴기", "Lounging on fluffy blue tail", "#9ec5e8", 0, 24),
+    2: StageInfo(2, "LV.2", "WARMING UP", "귀여운 척 어필", "Shameless cute pose charm", "#9fd5ff", 25, 44),
+    3: StageInfo(3, "LV.3", "FOCUSED", "카니 머리띠·간식", "Kani crab headband & peach snack", "#b6a6ff", 45, 64),
+    4: StageInfo(4, "LV.4", "OVERDRIVE", "다크 매지컬 폭주", "Dark Magical skull-wing wand", "#e88cf5", 65, 81),
+    5: StageInfo(5, "LV.5", "AWAKENED", "하늘다람쥐 활강", "Full-spread flying-squirrel glide", "#ffd166", 82, 100),
 }
 
 HACHIWARE_STAGES: dict[int, StageInfo] = {

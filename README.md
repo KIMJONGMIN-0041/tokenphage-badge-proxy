@@ -22,13 +22,13 @@ Your completed 7-day TokenPhage activity (`[-8:-1]`, excluding today's in-progre
 
 ![Usagi 5-stage weekly effort evolution from LV.1 Resting to LV.5 Awakened](docs/previews/usagi-stages.svg)
 
-| Stage | Score | Title | Chiikawa | Hachiware | Momonga | Usagi |
+| Stage | Score | Title | Chiikawa | Hachiware | Momonga (Canon Lore) | Usagi |
 | --- | --- | --- | --- | --- | --- | --- |
-| **LV.1** | `0–24` | `RESTING` (휴식 중) | Sleeping on a lavender pillow & sleepy waddle | Sleeping on a sky-blue pillow with breathing & `z Z` | Curled up asleep on a lavender pillow with fluffy blue tail | Curled up on a cream pillow & sleepy pillow-hugging waddle |
-| **LV.2** | `25–44` | `WARMING UP` (워밍업) | Holding a warm mug & cheerful waddle | Holding a heart mug with rising steam & cozy sway | Smug cozy warm-up holding a steaming mug | Holding a terracotta mug & cheerful waddle |
-| **LV.3** | `45–64` | `FOCUSED` (집중 코딩) | Glasses on, laptop coding & brisk study walk | Round glasses, rhythmic laptop typing & cyan sparkles | Round glasses & determined brows coding on a laptop | Round glasses, laptop coding & brisk study walk |
-| **LV.4** | `65–81` | `OVERDRIVE` (풀파워 몰입) | Wielding the Sasumata with flames & charging run | Iconic **blue Sasumata** with electric sky-blue flames & aura ring | Pastel-blue/lavender Sasumata with chaotic overdrive flames | Canon **yellow-and-white explosive Subjugation Staff (討伐棒)** firing sparks & charging run |
-| **LV.5** | `82–100` | `AWAKENED` (전설의 각성) | Golden crown, cosmic halo & joyful prance | Crowned 8-frame animated **puking Hachiware** (`hachiware-svg`) with sky-blue halo & golden rays | Crowned Momonga leaping with ice-blue halo & golden rays | Crowned starry-eyed Usagi with golden sunburst halo & joyful prance |
+| **LV.1** | `0–24` | `RESTING` (휴식 중) | Sleeping on a lavender pillow & sleepy waddle | Sleeping on a sky-blue pillow with breathing & `z Z` | Lounging lazily atop its own fluffy blue tail (`꼬리 뒹굴기`) | Curled up on a cream pillow & sleepy pillow-hugging waddle |
+| **LV.2** | `25–44` | `WARMING UP` (워밍업) | Holding a warm mug & cheerful waddle | Holding a heart mug with rising steam & cozy sway | Signature cheek-cupping "Praise me!" charm pose (`귀여운 척 어필`) | Holding a terracotta mug & cheerful waddle |
+| **LV.3** | `45–64` | `FOCUSED` (집중 코딩) | Glasses on, laptop coding & brisk study walk | Round glasses, rhythmic laptop typing & cyan sparkles | Canon red Kani (crab) headband hugging a peach (`카니 머리띠·간식`) | Round glasses, laptop coding & brisk study walk |
+| **LV.4** | `65–81` | `OVERDRIVE` (풀파워 몰입) | Wielding the Sasumata with flames & charging run | Iconic **blue Sasumata** with electric sky-blue flames & aura ring | Dark Magical Demon-Wing Skull Wand & fang overdrive (`다크 매지컬 폭주`) | Canon **yellow-and-white explosive Subjugation Staff (討伐棒)** firing sparks & charging run |
+| **LV.5** | `82–100` | `AWAKENED` (전설의 각성) | Golden crown, cosmic halo & joyful prance | Crowned 8-frame animated **puking Hachiware** (`hachiware-svg`) with sky-blue halo & golden rays | Flying-squirrel full-spread mid-air glide & imp wings (`하늘다람쥐 활강`) | Crowned starry-eyed Usagi with golden sunburst halo & joyful prance |
 
 See [docs/CHIIKAWA_STAGES_GUIDE.md](docs/CHIIKAWA_STAGES_GUIDE.md), [docs/HACHIWARE_STAGES_GUIDE.md](docs/HACHIWARE_STAGES_GUIDE.md), [docs/MOMONGA_STAGES_GUIDE.md](docs/MOMONGA_STAGES_GUIDE.md), and [docs/USAGI_STAGES_GUIDE.md](docs/USAGI_STAGES_GUIDE.md) for the complete Korean design, SVG conversion pipeline, and code integration guides.
 
