@@ -1,8 +1,8 @@
 {
-  "collectedDate": "2026-12-09",
-  "collectedAt": "2026-12-08T19:00:17.978Z",
-  "pcCodexTokens": 24322268040,
-  "pcClaudeTokens": 4370792008,
+  "collectedDate": "2026-12-11",
+  "collectedAt": "2026-12-10T19:00:26.338Z",
+  "pcCodexTokens": 24325821813,
+  "pcClaudeTokens": 5328601624,
   "pcAntigravityTokens": 586869708,
   "antigravityTokens": 26481064,
   "topModels": [
@@ -11,12 +11,12 @@
       "tokens": 385465910
     },
     {
-      "model": "codex-auto-review",
-      "tokens": 149169344
+      "model": "claude-opus-5-5",
+      "tokens": 168674498
     },
     {
-      "model": "claude-opus-5-5",
-      "tokens": 143954801
+      "model": "codex-auto-review",
+      "tokens": 149185046
     },
     {
       "model": "gpt-5.6-sol",
@@ -33,12 +33,12 @@
       "tokens": 385465910
     },
     {
-      "model": "codex-auto-review",
-      "tokens": 149169344
+      "model": "claude-opus-5-5",
+      "tokens": 168674498
     },
     {
-      "model": "claude-opus-5-5",
-      "tokens": 143954801
+      "model": "codex-auto-review",
+      "tokens": 149185046
     },
     {
       "model": "gpt-5.6-sol",
@@ -50,7 +50,7 @@
     },
     {
       "model": "gpt-6.2-sol",
-      "tokens": 36586295
+      "tokens": 36918862
     },
     {
       "model": "gpt-6-sol",
@@ -73,6 +73,10 @@
       "tokens": 4546560
     },
     {
+      "model": "claude-sonnet-5-5",
+      "tokens": 3836284
+    },
+    {
       "model": "gpt-6.1-terra",
       "tokens": 3601074
     },
@@ -89,16 +93,16 @@
       "tokens": 2410314
     },
     {
+      "model": "claude-haiku-5-5",
+      "tokens": 1761479
+    },
+    {
       "model": "claude-fable-5-2",
       "tokens": 1569778
     },
     {
       "model": "gpt-5.4",
       "tokens": 1432124
-    },
-    {
-      "model": "claude-haiku-5-5",
-      "tokens": 1270644
     },
     {
       "model": "gpt-6-luna",
@@ -117,13 +121,11 @@
       "tokens": 74658
     }
   ],
-  "inputTokens": 29142614901,
-  "cacheReadTokens": 28273377429,
+  "inputTokens": 30097155148,
+  "cacheReadTokens": 29205345733,
   "leadingModelCacheReadTokens": 15765941632,
-  "cacheHitRate": 0.9701729760711976,
+  "cacheHitRate": 0.9703689797054037,
   "dailyTokens": [
-    8974944,
-    8710453,
     7016092,
     106216,
     6683670,
@@ -151,8 +153,10 @@
     10247577,
     14736855,
     23430882,
-    1919673
+    18427970,
+    12886788,
+    0
   ],
-  "pcAgentRuntimeMs": 5195438530,
+  "pcAgentRuntimeMs": 5276028846,
   "pcAntigravityRuntimeMs": 110391098
 }
