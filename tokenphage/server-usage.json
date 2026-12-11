@@ -1,18 +1,18 @@
 {
-  "snapshotAt": "2026-12-11T03:55:08.649602+09:00",
-  "uncachedInputTokens": 94424074,
-  "outputTokens": 27485684,
-  "cacheWriteTokens": 35127924,
-  "cacheReadTokens": 8330687793,
-  "totalTokens": 157037682,
+  "snapshotAt": "2026-12-12T03:55:07.148127+09:00",
+  "uncachedInputTokens": 94425356,
+  "outputTokens": 28695660,
+  "cacheWriteTokens": 41090876,
+  "cacheReadTokens": 8432593656,
+  "totalTokens": 164211892,
   "modelTotals": [
+    {
+      "model": "claude-opus-5-5",
+      "tokens": 46350841
+    },
     {
       "model": "gpt-6.2-sol",
       "tokens": 42977411
-    },
-    {
-      "model": "claude-opus-5-5",
-      "tokens": 39357828
     },
     {
       "model": "gpt-6.2-astra",
@@ -40,7 +40,7 @@
     },
     {
       "model": "claude-haiku-5-5",
-      "tokens": 463468
+      "tokens": 644665
     }
   ],
   "dailyTotals": {
@@ -90,7 +90,9 @@
     "2026-12-07": 5638229,
     "2026-12-08": 6495432,
     "2026-12-09": 3785873,
-    "2026-12-10": 8225774
+    "2026-12-10": 8225774,
+    "2026-12-11": 6429930,
+    "2026-12-12": 744280
   },
   "sourceTotals": {
     "antigravity": {
@@ -98,8 +100,8 @@
       "cacheReadTokens": 77704711
     },
     "claude": {
-      "totalTokens": 43351313,
-      "cacheReadTokens": 1355465514
+      "totalTokens": 50525523,
+      "cacheReadTokens": 1457371377
     },
     "codex": {
       "totalTokens": 111000885,
@@ -700,6 +702,33 @@
       "outputTok": 1195143,
       "cacheReadTok": 160679208,
       "cacheCreateTok": 7027864
+    },
+    {
+      "date": "2026-12-11",
+      "source": "claude",
+      "model": "claude-haiku-5-5",
+      "inputTok": 14,
+      "outputTok": 21004,
+      "cacheReadTok": 37062,
+      "cacheCreateTok": 160179
+    },
+    {
+      "date": "2026-12-11",
+      "source": "claude",
+      "model": "claude-opus-5-5",
+      "inputTok": 940,
+      "outputTok": 1005392,
+      "cacheReadTok": 65823357,
+      "cacheCreateTok": 5242401
+    },
+    {
+      "date": "2026-12-12",
+      "source": "claude",
+      "model": "claude-opus-5-5",
+      "inputTok": 328,
+      "outputTok": 183580,
+      "cacheReadTok": 36045444,
+      "cacheCreateTok": 560372
     }
   ]
 }
