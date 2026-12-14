@@ -1,7 +1,7 @@
 {
-  "collectedDate": "2026-12-14",
-  "collectedAt": "2026-12-13T19:00:21.810Z",
-  "pcCodexTokens": 24432487892,
+  "collectedDate": "2026-12-15",
+  "collectedAt": "2026-12-14T19:00:22.173Z",
+  "pcCodexTokens": 24471480581,
   "pcClaudeTokens": 5541535071,
   "pcAntigravityTokens": 592097561,
   "antigravityTokens": 26893483,
@@ -16,7 +16,7 @@
     },
     {
       "model": "codex-auto-review",
-      "tokens": 149576689
+      "tokens": 149711145
     },
     {
       "model": "gpt-5.6-sol",
@@ -38,7 +38,7 @@
     },
     {
       "model": "codex-auto-review",
-      "tokens": 149576689
+      "tokens": 149711145
     },
     {
       "model": "gpt-5.6-sol",
@@ -50,7 +50,7 @@
     },
     {
       "model": "gpt-6.2-sol",
-      "tokens": 40107474
+      "tokens": 40874611
     },
     {
       "model": "gpt-6-sol",
@@ -105,6 +105,10 @@
       "tokens": 1432124
     },
     {
+      "model": "gpt-6.3-astra",
+      "tokens": 589726
+    },
+    {
       "model": "gpt-6-luna",
       "tokens": 435798
     },
@@ -121,12 +125,11 @@
       "tokens": 74658
     }
   ],
-  "inputTokens": 30419481326,
-  "cacheReadTokens": 29512516329,
+  "inputTokens": 30458269751,
+  "cacheReadTokens": 29550017699,
   "leadingModelCacheReadTokens": 15765941632,
-  "cacheHitRate": 0.9701847317092549,
+  "cacheHitRate": 0.9701804449358066,
   "dailyTokens": [
-    1916470,
     18494014,
     16986776,
     16757027,
@@ -155,8 +158,9 @@
     13785281,
     3777224,
     23305,
-    647796
+    2058212,
+    80903
   ],
-  "pcAgentRuntimeMs": 5316249253,
+  "pcAgentRuntimeMs": 5332250439,
   "pcAntigravityRuntimeMs": 111950517
 }
