@@ -1,8 +1,8 @@
 {
-  "collectedDate": "2026-12-15",
-  "collectedAt": "2026-12-14T19:00:22.173Z",
-  "pcCodexTokens": 24471480581,
-  "pcClaudeTokens": 5541535071,
+  "collectedDate": "2026-12-16",
+  "collectedAt": "2026-12-15T19:00:22.810Z",
+  "pcCodexTokens": 24534721857,
+  "pcClaudeTokens": 5637358036,
   "pcAntigravityTokens": 592097561,
   "antigravityTokens": 26893483,
   "topModels": [
@@ -12,11 +12,11 @@
     },
     {
       "model": "claude-opus-5-5",
-      "tokens": 182338607
+      "tokens": 190587052
     },
     {
       "model": "codex-auto-review",
-      "tokens": 149711145
+      "tokens": 149967502
     },
     {
       "model": "gpt-5.6-sol",
@@ -34,11 +34,11 @@
     },
     {
       "model": "claude-opus-5-5",
-      "tokens": 182338607
+      "tokens": 190587052
     },
     {
       "model": "codex-auto-review",
-      "tokens": 149711145
+      "tokens": 149967502
     },
     {
       "model": "gpt-5.6-sol",
@@ -50,7 +50,7 @@
     },
     {
       "model": "gpt-6.2-sol",
-      "tokens": 40874611
+      "tokens": 41726440
     },
     {
       "model": "gpt-6-sol",
@@ -94,7 +94,7 @@
     },
     {
       "model": "claude-haiku-5-5",
-      "tokens": 1761479
+      "tokens": 1782042
     },
     {
       "model": "claude-fable-5-2",
@@ -106,7 +106,7 @@
     },
     {
       "model": "gpt-6.3-astra",
-      "tokens": 589726
+      "tokens": 1248803
     },
     {
       "model": "gpt-6-luna",
@@ -125,12 +125,11 @@
       "tokens": 74658
     }
   ],
-  "inputTokens": 30458269751,
-  "cacheReadTokens": 29550017699,
+  "inputTokens": 30615032217,
+  "cacheReadTokens": 29699045669,
   "leadingModelCacheReadTokens": 15765941632,
-  "cacheHitRate": 0.9701804449358066,
+  "cacheHitRate": 0.9700804970085457,
   "dailyTokens": [
-    18494014,
     16986776,
     16757027,
     7259060,
@@ -159,8 +158,9 @@
     3777224,
     23305,
     2058212,
-    80903
+    10117174,
+    0
   ],
-  "pcAgentRuntimeMs": 5332250439,
+  "pcAgentRuntimeMs": 5361313321,
   "pcAntigravityRuntimeMs": 111950517
 }
