@@ -47,6 +47,15 @@ PIXEL_GLYPHS = {
 }
 PIXEL = 3.6575  # cell pitch in the API's yearly total
 
+# Antigravity logs name the reasoning effort as part of the model (gemini-4-neon-xhigh,
+# claude-opus-5-5-high). Those are one model, so the ranking drops the suffix.
+# "-max" is left alone: names such as gpt-5.1-codex-max are separate models.
+EFFORT_SUFFIX = re.compile(r"-(?:minimal|low|medium|high|xhigh)$")
+
+
+def model_name(model):
+    return EFFORT_SUFFIX.sub("", model)
+
 
 def tag(name):
     return f"{{{SVG_NS}}}{name}"
@@ -85,7 +94,8 @@ def load_usage():
 
     models = {}
     for row in [*pc["modelTotals"], *server["modelTotals"]]:
-        models[row["model"]] = models.get(row["model"], 0) + _int(row["tokens"], "model tokens")
+        model = model_name(row["model"])
+        models[model] = models.get(model, 0) + _int(row["tokens"], "model tokens")
     if sum(row["tokens"] for row in pc["modelTotals"]) != pc_total:
         raise ValueError("PC model totals do not match the PC total")
 
