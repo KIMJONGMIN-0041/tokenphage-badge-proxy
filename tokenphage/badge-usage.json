@@ -1,8 +1,8 @@
 {
-  "collectedDate": "2026-12-20",
-  "collectedAt": "2026-12-19T19:00:34.463Z",
-  "pcCodexTokens": 24714381396,
-  "pcClaudeTokens": 7261300016,
+  "collectedDate": "2026-12-21",
+  "collectedAt": "2026-12-20T19:00:29.152Z",
+  "pcCodexTokens": 24749081186,
+  "pcClaudeTokens": 7339075799,
   "pcAntigravityTokens": 862203938,
   "antigravityTokens": 52557019,
   "topModels": [
@@ -12,11 +12,11 @@
     },
     {
       "model": "claude-opus-5-5",
-      "tokens": 265854012
+      "tokens": 271336679
     },
     {
       "model": "codex-auto-review",
-      "tokens": 150511464
+      "tokens": 150663271
     },
     {
       "model": "gpt-5.6-sol",
@@ -34,11 +34,11 @@
     },
     {
       "model": "claude-opus-5-5",
-      "tokens": 265854012
+      "tokens": 271336679
     },
     {
       "model": "codex-auto-review",
-      "tokens": 150511464
+      "tokens": 150663271
     },
     {
       "model": "gpt-5.6-sol",
@@ -69,12 +69,12 @@
       "tokens": 8440238
     },
     {
-      "model": "gpt-6.2-astra",
-      "tokens": 4546560
+      "model": "gpt-6.3-astra",
+      "tokens": 5125622
     },
     {
-      "model": "gpt-6.3-astra",
-      "tokens": 4496853
+      "model": "gpt-6.2-astra",
+      "tokens": 4546560
     },
     {
       "model": "claude-sonnet-5-5",
@@ -125,12 +125,11 @@
       "tokens": 74658
     }
   ],
-  "inputTokens": 32672930663,
-  "cacheReadTokens": 31664313396,
+  "inputTokens": 32784479084,
+  "cacheReadTokens": 31770525726,
   "leadingModelCacheReadTokens": 15765941632,
-  "cacheHitRate": 0.9691298807136944,
+  "cacheHitRate": 0.9690721528500709,
   "dailyTokens": [
-    4909707,
     6498520,
     7289341,
     2077357,
@@ -159,8 +158,9 @@
     49413100,
     28014550,
     11888207,
-    7576249
+    13116154,
+    723338
   ],
-  "pcAgentRuntimeMs": 5801659253,
+  "pcAgentRuntimeMs": 5817051007,
   "pcAntigravityRuntimeMs": 160830772
 }
