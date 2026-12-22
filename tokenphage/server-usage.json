@@ -1,14 +1,14 @@
 {
-  "snapshotAt": "2026-12-19T03:55:09.698558+09:00",
-  "uncachedInputTokens": 94437927,
-  "outputTokens": 35188555,
-  "cacheWriteTokens": 63300455,
-  "cacheReadTokens": 9743991475,
-  "totalTokens": 192926937,
+  "snapshotAt": "2026-12-23T03:55:10.050224+09:00",
+  "uncachedInputTokens": 95926436,
+  "outputTokens": 35530008,
+  "cacheWriteTokens": 63407858,
+  "cacheReadTokens": 9799890958,
+  "totalTokens": 194864302,
   "modelTotals": [
     {
       "model": "claude-opus-5-5",
-      "tokens": 74881109
+      "tokens": 75011680
     },
     {
       "model": "gpt-6.2-sol",
@@ -37,6 +37,10 @@
     {
       "model": "gemini-4-neon-high",
       "tokens": 2685484
+    },
+    {
+      "model": "gemini-4-neon-xhigh",
+      "tokens": 1806794
     },
     {
       "model": "claude-haiku-5-5",
@@ -98,16 +102,18 @@
     "2026-12-15": 2306121,
     "2026-12-16": 3634997,
     "2026-12-17": 8431161,
-    "2026-12-18": 1913512
+    "2026-12-18": 1913512,
+    "2026-12-22": 1601717,
+    "2026-12-23": 335648
   },
   "sourceTotals": {
     "antigravity": {
-      "totalTokens": 2685484,
-      "cacheReadTokens": 77704711
+      "totalTokens": 4492278,
+      "cacheReadTokens": 132013044
     },
     "claude": {
-      "totalTokens": 79240568,
-      "cacheReadTokens": 2768769196
+      "totalTokens": 79371139,
+      "cacheReadTokens": 2770360346
     },
     "codex": {
       "totalTokens": 111000885,
@@ -816,6 +822,33 @@
       "outputTok": 471710,
       "cacheReadTok": 83871871,
       "cacheCreateTok": 1384441
+    },
+    {
+      "date": "2026-12-22",
+      "source": "antigravity",
+      "model": "gemini-4-neon-xhigh",
+      "inputTok": 1176232,
+      "outputTok": 294914,
+      "cacheReadTok": 47623445,
+      "cacheCreateTok": 0
+    },
+    {
+      "date": "2026-12-22",
+      "source": "claude",
+      "model": "claude-opus-5-5",
+      "inputTok": 32,
+      "outputTok": 23136,
+      "cacheReadTok": 1591150,
+      "cacheCreateTok": 107403
+    },
+    {
+      "date": "2026-12-23",
+      "source": "antigravity",
+      "model": "gemini-4-neon-xhigh",
+      "inputTok": 312245,
+      "outputTok": 23403,
+      "cacheReadTok": 6684888,
+      "cacheCreateTok": 0
     }
   ]
 }
