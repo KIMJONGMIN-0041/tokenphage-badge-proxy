@@ -1,8 +1,8 @@
 {
-  "collectedDate": "2026-12-22",
-  "collectedAt": "2026-12-21T19:00:28.560Z",
-  "pcCodexTokens": 24798114091,
-  "pcClaudeTokens": 7404177149,
+  "collectedDate": "2026-12-23",
+  "collectedAt": "2026-12-22T19:00:30.129Z",
+  "pcCodexTokens": 24854301075,
+  "pcClaudeTokens": 7593039746,
   "pcAntigravityTokens": 862203938,
   "antigravityTokens": 52557019,
   "topModels": [
@@ -16,7 +16,7 @@
     },
     {
       "model": "codex-auto-review",
-      "tokens": 150931404
+      "tokens": 151094049
     },
     {
       "model": "gpt-5.6-sol",
@@ -38,7 +38,7 @@
     },
     {
       "model": "codex-auto-review",
-      "tokens": 150931404
+      "tokens": 151094049
     },
     {
       "model": "gpt-5.6-sol",
@@ -65,12 +65,16 @@
       "tokens": 21773401
     },
     {
+      "model": "claude-opus-5-6",
+      "tokens": 12411010
+    },
+    {
       "model": "gemini-4-neon-high",
       "tokens": 8440238
     },
     {
       "model": "gpt-6.3-astra",
-      "tokens": 5199001
+      "tokens": 6290175
     },
     {
       "model": "gpt-6.2-astra",
@@ -85,6 +89,10 @@
       "tokens": 3601074
     },
     {
+      "model": "claude-haiku-5-5",
+      "tokens": 3092588
+    },
+    {
       "model": "gpt-5.3-codex",
       "tokens": 2750022
     },
@@ -95,10 +103,6 @@
     {
       "model": "gemini-4-hydrogen-tiered-xhigh",
       "tokens": 2410314
-    },
-    {
-      "model": "claude-haiku-5-5",
-      "tokens": 2284535
     },
     {
       "model": "claude-fable-5-2",
@@ -125,12 +129,11 @@
       "tokens": 74658
     }
   ],
-  "inputTokens": 32897866483,
-  "cacheReadTokens": 31880458023,
+  "inputTokens": 33140564819,
+  "cacheReadTokens": 32111034722,
   "leadingModelCacheReadTokens": 15765941632,
-  "cacheHitRate": 0.9690737251752861,
+  "cacheHitRate": 0.9689344432533704,
   "dailyTokens": [
-    7289341,
     2077357,
     3991641,
     2860414,
@@ -159,8 +162,9 @@
     11673243,
     13116154,
     5140260,
-    0
+    13722950,
+    749932
   ],
-  "pcAgentRuntimeMs": 5827163285,
+  "pcAgentRuntimeMs": 5865433188,
   "pcAntigravityRuntimeMs": 160830772
 }
