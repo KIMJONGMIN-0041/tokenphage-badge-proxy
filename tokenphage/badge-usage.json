@@ -1,8 +1,8 @@
 {
-  "collectedDate": "2026-12-25",
-  "collectedAt": "2026-12-24T19:00:41.989Z",
+  "collectedDate": "2026-12-26",
+  "collectedAt": "2026-12-25T19:00:54.108Z",
   "pcCodexTokens": 24903639618,
-  "pcClaudeTokens": 8178850434,
+  "pcClaudeTokens": 8442490691,
   "pcAntigravityTokens": 862203938,
   "antigravityTokens": 52557019,
   "topModels": [
@@ -23,8 +23,8 @@
       "tokens": 140271321
     },
     {
-      "model": "gpt-5.5",
-      "tokens": 60227689
+      "model": "claude-opus-5-6",
+      "tokens": 68595112
     }
   ],
   "modelTotals": [
@@ -45,12 +45,12 @@
       "tokens": 140271321
     },
     {
-      "model": "gpt-5.5",
-      "tokens": 60227689
+      "model": "claude-opus-5-6",
+      "tokens": 68595112
     },
     {
-      "model": "claude-opus-5-6",
-      "tokens": 53774292
+      "model": "gpt-5.5",
+      "tokens": 60227689
     },
     {
       "model": "gpt-6.2-sol",
@@ -86,7 +86,7 @@
     },
     {
       "model": "claude-haiku-5-5",
-      "tokens": 3606121
+      "tokens": 3834214
     },
     {
       "model": "gpt-6.1-terra",
@@ -133,12 +133,11 @@
       "tokens": 74658
     }
   ],
-  "inputTokens": 33769824447,
-  "cacheReadTokens": 32702214035,
+  "inputTokens": 34031713105,
+  "cacheReadTokens": 32950805379,
   "leadingModelCacheReadTokens": 15765941632,
-  "cacheHitRate": 0.9683856688779784,
+  "cacheHitRate": 0.9682382217238077,
   "dailyTokens": [
-    2860414,
     707520,
     0,
     2924234,
@@ -167,8 +166,9 @@
     13722950,
     17916174,
     26547289,
-    256387
+    14604103,
+    701197
   ],
-  "pcAgentRuntimeMs": 5981578997,
+  "pcAgentRuntimeMs": 6033839645,
   "pcAntigravityRuntimeMs": 160830772
 }
