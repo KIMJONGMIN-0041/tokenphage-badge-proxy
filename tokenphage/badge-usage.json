@@ -1,8 +1,8 @@
 {
-  "collectedDate": "2026-12-26",
-  "collectedAt": "2026-12-25T19:00:54.108Z",
-  "pcCodexTokens": 24903639618,
-  "pcClaudeTokens": 8442490691,
+  "collectedDate": "2026-12-27",
+  "collectedAt": "2026-12-26T19:00:38.739Z",
+  "pcCodexTokens": 24961578638,
+  "pcClaudeTokens": 8862790639,
   "pcAntigravityTokens": 862203938,
   "antigravityTokens": 52557019,
   "topModels": [
@@ -16,7 +16,7 @@
     },
     {
       "model": "codex-auto-review",
-      "tokens": 151312969
+      "tokens": 151410072
     },
     {
       "model": "gpt-5.6-sol",
@@ -24,7 +24,7 @@
     },
     {
       "model": "claude-opus-5-6",
-      "tokens": 68595112
+      "tokens": 99604048
     }
   ],
   "modelTotals": [
@@ -38,7 +38,7 @@
     },
     {
       "model": "codex-auto-review",
-      "tokens": 151312969
+      "tokens": 151410072
     },
     {
       "model": "gpt-5.6-sol",
@@ -46,7 +46,7 @@
     },
     {
       "model": "claude-opus-5-6",
-      "tokens": 68595112
+      "tokens": 99604048
     },
     {
       "model": "gpt-5.5",
@@ -69,24 +69,24 @@
       "tokens": 21773401
     },
     {
-      "model": "gemini-4-neon-high",
-      "tokens": 8440238
+      "model": "gpt-6.3-astra",
+      "tokens": 8766213
     },
     {
-      "model": "gpt-6.3-astra",
-      "tokens": 7791918
+      "model": "gemini-4-neon-high",
+      "tokens": 8440238
     },
     {
       "model": "gpt-6.2-astra",
       "tokens": 4546560
     },
     {
-      "model": "claude-sonnet-5-5",
-      "tokens": 3836284
+      "model": "claude-haiku-5-5",
+      "tokens": 3879310
     },
     {
-      "model": "claude-haiku-5-5",
-      "tokens": 3834214
+      "model": "claude-sonnet-5-5",
+      "tokens": 3836284
     },
     {
       "model": "gpt-6.1-terra",
@@ -133,12 +133,11 @@
       "tokens": 74658
     }
   ],
-  "inputTokens": 34031713105,
-  "cacheReadTokens": 32950805379,
+  "inputTokens": 34506149860,
+  "cacheReadTokens": 33396918917,
   "leadingModelCacheReadTokens": 15765941632,
-  "cacheHitRate": 0.9682382217238077,
+  "cacheHitRate": 0.9678541086878593,
   "dailyTokens": [
-    707520,
     0,
     2924234,
     14801164,
@@ -167,8 +166,9 @@
     17916174,
     26547289,
     14604103,
-    701197
+    32041431,
+    785196
   ],
-  "pcAgentRuntimeMs": 6033839645,
+  "pcAgentRuntimeMs": 6099084974,
   "pcAntigravityRuntimeMs": 160830772
 }
