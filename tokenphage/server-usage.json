@@ -1,14 +1,14 @@
 {
-  "snapshotAt": "2026-12-27T03:55:10.164987+09:00",
-  "uncachedInputTokens": 102022278,
-  "outputTokens": 38013045,
-  "cacheWriteTokens": 72387391,
-  "cacheReadTokens": 10076228936,
-  "totalTokens": 212422714,
+  "snapshotAt": "2026-12-28T03:55:08.249901+09:00",
+  "uncachedInputTokens": 102023856,
+  "outputTokens": 38722238,
+  "cacheWriteTokens": 78103126,
+  "cacheReadTokens": 10193631939,
+  "totalTokens": 218849220,
   "modelTotals": [
     {
       "model": "claude-opus-5-5",
-      "tokens": 85807934
+      "tokens": 92133586
     },
     {
       "model": "gpt-6.2-sol",
@@ -44,7 +44,7 @@
     },
     {
       "model": "claude-haiku-5-5",
-      "tokens": 858960
+      "tokens": 959814
     }
   ],
   "dailyTotals": {
@@ -107,7 +107,9 @@
     "2026-12-23": 2024329,
     "2026-12-24": 3831426,
     "2026-12-25": 8207463,
-    "2026-12-26": 3830842
+    "2026-12-26": 3830842,
+    "2026-12-27": 5816290,
+    "2026-12-28": 610216
   },
   "sourceTotals": {
     "antigravity": {
@@ -115,8 +117,8 @@
       "cacheReadTokens": 207821968
     },
     "claude": {
-      "totalTokens": 90196911,
-      "cacheReadTokens": 2970889400
+      "totalTokens": 96623417,
+      "cacheReadTokens": 3088292403
     },
     "codex": {
       "totalTokens": 111000885,
@@ -915,6 +917,33 @@
       "outputTok": 701721,
       "cacheReadTok": 114729508,
       "cacheCreateTok": 2075163
+    },
+    {
+      "date": "2026-12-27",
+      "source": "claude",
+      "model": "claude-opus-5-5",
+      "inputTok": 1270,
+      "outputTok": 565759,
+      "cacheReadTok": 93344416,
+      "cacheCreateTok": 5249261
+    },
+    {
+      "date": "2026-12-28",
+      "source": "claude",
+      "model": "claude-haiku-5-5",
+      "inputTok": 6,
+      "outputTok": 5135,
+      "cacheReadTok": 88335,
+      "cacheCreateTok": 95713
+    },
+    {
+      "date": "2026-12-28",
+      "source": "claude",
+      "model": "claude-opus-5-5",
+      "inputTok": 302,
+      "outputTok": 138299,
+      "cacheReadTok": 23970252,
+      "cacheCreateTok": 370761
     }
   ]
 }
