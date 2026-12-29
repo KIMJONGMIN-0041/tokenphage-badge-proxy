@@ -1,6 +1,6 @@
 {
-  "collectedDate": "2026-12-29",
-  "collectedAt": "2026-12-28T19:00:40.043Z",
+  "collectedDate": "2026-12-30",
+  "collectedAt": "2026-12-29T19:00:39.193Z",
   "pcCodexTokens": 25040406916,
   "pcClaudeTokens": 8928921172,
   "pcAntigravityTokens": 862203938,
@@ -138,7 +138,6 @@
   "leadingModelCacheReadTokens": 15765941632,
   "cacheHitRate": 0.9678068955384742,
   "dailyTokens": [
-    14801164,
     11111678,
     14480049,
     6433550,
@@ -167,6 +166,7 @@
     32041431,
     3597436,
     4300713,
+    0,
     0
   ],
   "pcAgentRuntimeMs": 6119389188,
